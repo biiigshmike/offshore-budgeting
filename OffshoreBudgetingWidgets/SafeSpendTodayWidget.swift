@@ -43,12 +43,10 @@ struct SafeSpendTodayWidgetProvider: TimelineProvider {
     }
 
     func getSnapshot(in context: Context, completion: @escaping (SafeSpendTodayWidgetEntry) -> Void) {
-        completion(
-            SafeSpendTodayWidgetEntry(
-                date: .now,
-                snapshot: loadSnapshot() ?? .placeholder
-            )
-        )
+        let entry = context.isPreview
+            ? placeholder(in: context)
+            : SafeSpendTodayWidgetEntry(date: .now, snapshot: loadSnapshot())
+        completion(entry)
     }
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<SafeSpendTodayWidgetEntry>) -> Void) {
@@ -212,7 +210,7 @@ private struct SafeSpendTodayWidgetEntryView: View {
     }
 
     private var mediumBody: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: 6) {
             WidgetHeaderView(
                 title: widgetLocalized(snapshot.title),
                 periodToken: "",
@@ -228,7 +226,7 @@ private struct SafeSpendTodayWidgetEntryView: View {
             } else {
                 HStack(alignment: .lastTextBaseline, spacing: 8) {
                     Text(safeAmountText)
-                        .font(.system(size: 30, weight: .bold, design: .rounded))
+                        .font(.system(size: 22, weight: .bold, design: .rounded))
                         .lineLimit(1)
                         .minimumScaleFactor(0.65)
                     Text("today")
@@ -244,12 +242,13 @@ private struct SafeSpendTodayWidgetEntryView: View {
                 }
 
                 Text(secondarySummaryText)
-                    .font(.subheadline)
+                    .font(.footnote)
                     .foregroundStyle(.secondary)
                     .lineLimit(2)
             }
         }
-        .padding(14)
+        .padding(.horizontal, 14)
+        .padding(.vertical, 4)
     }
 
     private var rectangularBody: some View {
@@ -286,10 +285,12 @@ private struct SafeSpendTodayWidgetEntryView: View {
     }
 
     private func summaryPill(title: LocalizedStringKey, value: String) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: 3) {
             Text(title)
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(.secondary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.75)
             Text(value)
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(.primary)
@@ -297,7 +298,8 @@ private struct SafeSpendTodayWidgetEntryView: View {
                 .minimumScaleFactor(0.8)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(10)
+        .padding(.horizontal, 10)
+        .padding(.vertical, 6)
         .background(
             RoundedRectangle(cornerRadius: 12, style: .continuous)
                 .fill(Color.primary.opacity(0.06))

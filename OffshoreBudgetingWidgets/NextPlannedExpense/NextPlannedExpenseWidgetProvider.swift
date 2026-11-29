@@ -16,13 +16,13 @@ struct NextPlannedExpenseWidgetProvider: AppIntentTimelineProvider {
     }
 
     func snapshot(for configuration: Intent, in context: Context) async -> Entry {
+        if context.isPreview {
+            return placeholder(in: context)
+        }
+
         let now = Date()
         let source = loadSnapshots(for: configuration)
-        var entry = makeEntry(for: configuration, source: source, date: now)
-        if context.isPreview, entry.snapshot == nil, !entry.configurationNeedsReview {
-            entry = placeholder(in: context)
-        }
-        return entry
+        return makeEntry(for: configuration, source: source, date: now)
     }
 
     func timeline(for configuration: Intent, in context: Context) async -> Timeline<Entry> {

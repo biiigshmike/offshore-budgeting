@@ -21,13 +21,17 @@ struct CardWidgetProvider: AppIntentTimelineProvider {
     }
 
     func snapshot(for configuration: CardWidgetConfigurationIntent, in context: Context) async -> CardWidgetEntry {
+        if context.isPreview {
+            return placeholder(in: context)
+        }
+
         let resolved = loadSnapshot(configuration: configuration)
 
         return CardWidgetEntry(
             date: .now,
             periodToken: configuration.resolvedPeriodToken,
             cardID: resolved.cardID,
-            snapshot: resolved.snapshot ?? .placeholder
+            snapshot: resolved.snapshot
         )
     }
 

@@ -184,6 +184,8 @@ private struct SpendTrendsBarChartView: View {
 }
 
 private struct SpendTrendsBarView: View {
+    @Environment(\.redactionReasons) private var redactionReasons
+
     let bucket: SpendTrendsWidgetSnapshot.Bucket
     let maxTotal: Double
     let barWidth: CGFloat
@@ -197,13 +199,19 @@ private struct SpendTrendsBarView: View {
         VStack(spacing: 0) {
             Spacer(minLength: 0)
             if bucket.total > 0 {
-                SpendTrendsSatinBar(
-                    segments: bucket.slices.map {
-                        SpendTrendsBarSegment(amount: $0.amount, color: spendTrendsColor(fromHex: $0.hexColor))
-                    },
-                    width: barWidth,
-                    height: barHeight
-                )
+                if redactionReasons.contains(.placeholder) {
+                    RoundedRectangle(cornerRadius: SpendTrendsBarStyle.cornerRadius(width: barWidth, height: barHeight))
+                        .fill(.secondary.opacity(0.35))
+                        .frame(width: barWidth, height: barHeight)
+                } else {
+                    SpendTrendsSatinBar(
+                        segments: bucket.slices.map {
+                            SpendTrendsBarSegment(amount: $0.amount, color: spendTrendsColor(fromHex: $0.hexColor))
+                        },
+                        width: barWidth,
+                        height: barHeight
+                    )
+                }
             } else {
                 Color.clear.frame(width: barWidth, height: 2)
             }

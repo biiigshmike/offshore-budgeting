@@ -21,13 +21,17 @@ struct SpendTrendsWidgetProvider: AppIntentTimelineProvider {
     }
 
     func snapshot(for configuration: SpendTrendsWidgetConfigurationIntent, in context: Context) async -> SpendTrendsWidgetEntry {
+        if context.isPreview {
+            return placeholder(in: context)
+        }
+
         let resolved = loadSnapshot(configuration: configuration)
 
         return SpendTrendsWidgetEntry(
             date: .now,
             periodToken: configuration.resolvedPeriodToken,
             cardID: resolved.cardID,
-            snapshot: resolved.snapshot ?? .placeholder
+            snapshot: resolved.snapshot
         )
     }
 

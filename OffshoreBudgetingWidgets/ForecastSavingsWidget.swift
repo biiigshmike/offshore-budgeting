@@ -41,12 +41,10 @@ struct ForecastSavingsWidgetProvider: TimelineProvider {
     }
 
     func getSnapshot(in context: Context, completion: @escaping (ForecastSavingsWidgetEntry) -> Void) {
-        completion(
-            ForecastSavingsWidgetEntry(
-                date: .now,
-                snapshot: loadSnapshot() ?? .placeholder
-            )
-        )
+        let entry = context.isPreview
+            ? placeholder(in: context)
+            : ForecastSavingsWidgetEntry(date: .now, snapshot: loadSnapshot())
+        completion(entry)
     }
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<ForecastSavingsWidgetEntry>) -> Void) {

@@ -21,12 +21,16 @@ struct IncomeWidgetProvider: AppIntentTimelineProvider {
     }
 
     func snapshot(for configuration: IncomeWidgetConfigurationIntent, in context: Context) async -> IncomeWidgetEntry {
+        if context.isPreview {
+            return placeholder(in: context)
+        }
+
         let snap = loadSnapshot(configuration: configuration)
 
         return IncomeWidgetEntry(
             date: .now,
             periodToken: configuration.resolvedPeriodToken,
-            snapshot: snap ?? .placeholder
+            snapshot: snap
         )
     }
 

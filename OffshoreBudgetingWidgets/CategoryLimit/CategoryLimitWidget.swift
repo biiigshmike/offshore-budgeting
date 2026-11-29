@@ -20,6 +20,19 @@ private struct CategoryLimitWidgetEntry: TimelineEntry {
     let date: Date
     let metric: CategoryLimitWidgetMetric?
     var hasSelection = true
+
+    static var sample: Self {
+        Self(
+            date: .now,
+            metric: CategoryLimitWidgetMetric(
+                id: UUID(),
+                name: String(localized: "Groceries"),
+                fractionUsed: 0.68,
+                limitAmount: 500,
+                spentAmount: 340
+            )
+        )
+    }
 }
 
 private struct CategoryLimitWidgetProvider: AppIntentTimelineProvider {
@@ -29,25 +42,17 @@ private struct CategoryLimitWidgetProvider: AppIntentTimelineProvider {
     }
 
     func placeholder(in context: Context) -> CategoryLimitWidgetEntry {
-        CategoryLimitWidgetEntry(date: .now, metric: nil, hasSelection: false)
+        .sample
     }
 
     func snapshot(
         for configuration: CategoryLimitWidgetConfigurationIntent,
         in context: Context
     ) async -> CategoryLimitWidgetEntry {
-        let now = Date()
-        if context.isPreview,
-           configuration.category?.id != CategoryLimitWidgetCategory.topCategoryID,
-           let options = CategoryLimitWidgetSnapshotStore.loadSelectedPickerOptions(),
-           let first = CategoryLimitWidgetCategoryQuery.eligibleCategories(in: options, asOf: now).first,
-           let id = UUID(uuidString: first.id) {
-            let current = CategoryLimitWidgetSnapshotStore.loadSelected()?.days.first {
-                $0.date <= now && now < $0.validUntil
-            }
-            return entry(for: current, selection: .fixed(id), date: now)
+        if context.isPreview {
+            return placeholder(in: context)
         }
-        return makeTimeline(for: configuration, now: now).entries[0]
+        return makeTimeline(for: configuration, now: .now).entries[0]
     }
 
     func timeline(
@@ -231,9 +236,7 @@ private struct CategoryLimitWidgetEntryView: View {
 #Preview("Category remaining", as: .accessoryRectangular) {
     CategoryLimitWidget()
 } timeline: {
-    CategoryLimitWidgetEntry(date: .now, metric: CategoryLimitWidgetMetric(
-        id: UUID(), name: "Groceries", fractionUsed: 0.68, limitAmount: 500, spentAmount: 340
-    ))
+    CategoryLimitWidgetEntry.sample
     CategoryLimitWidgetEntry(date: .now, metric: CategoryLimitWidgetMetric(
         id: UUID(), name: "Dining and Entertainment", fractionUsed: 1.25, limitAmount: 100, spentAmount: 125
     ))
