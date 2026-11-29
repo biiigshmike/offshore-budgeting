@@ -3,12 +3,36 @@ import SwiftUI
 struct OnboardingStepHeader: View {
     let title: String
     let subtitle: String
+    let addTitle: LocalizedStringKey?
+    let onAdd: (() -> Void)?
+
+    init(title: String, subtitle: String, addTitle: LocalizedStringKey? = nil, onAdd: (() -> Void)? = nil) {
+        self.title = title
+        self.subtitle = subtitle
+        self.addTitle = addTitle
+        self.onAdd = onAdd
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(title)
-                .font(.title2.weight(.bold))
-                .accessibilityAddTraits(.isHeader)
+            HStack {
+                Text(title)
+                    .font(.title2.weight(.bold))
+                    .accessibilityAddTraits(.isHeader)
+
+                if let addTitle, let onAdd {
+                    Spacer()
+                    Button(action: onAdd) {
+                        Label(addTitle, systemImage: "plus")
+                            .labelStyle(.iconOnly)
+                            .font(.headline)
+                            .frame(width: 44, height: 44)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.borderless)
+                    .accessibilityIdentifier("onboarding.toolbarAdd")
+                }
+            }
             descriptionText
         }
     }
@@ -36,10 +60,27 @@ extension View {
         modifier(OnboardingContentPadding())
     }
 
+    func onboardingNavigationTitle(_ header: OnboardingStepHeader) -> some View {
+        onboardingNavigationTitle(header.title, addTitle: header.addTitle, onAdd: header.onAdd)
+    }
+
     @ViewBuilder
-    func onboardingNavigationTitle(_ title: String) -> some View {
+    func onboardingNavigationTitle(
+        _ title: String,
+        addTitle: LocalizedStringKey? = nil,
+        onAdd: (() -> Void)? = nil
+    ) -> some View {
         if #available(iOS 26.0, macCatalyst 26.0, *) {
             modifier(OnboardingNavigationTitle(title: title))
+                .toolbar {
+                    if let addTitle, let onAdd {
+                        ToolbarItem(placement: .topBarTrailing) {
+                            Button(addTitle, systemImage: "plus", action: onAdd)
+                                .labelStyle(.iconOnly)
+                                .accessibilityIdentifier("onboarding.toolbarAdd")
+                        }
+                    }
+                }
         } else {
             self
         }

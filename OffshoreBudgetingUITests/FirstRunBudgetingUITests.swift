@@ -1,9 +1,62 @@
+import UIKit
 import XCTest
 
 @MainActor
 final class FirstRunBudgetingUITests: XCTestCase {
     override func setUpWithError() throws {
         continueAfterFailure = false
+    }
+
+    func testEmptyStateAddButtonsKeepHorizontalLayout() {
+        #if os(iOS) && !targetEnvironment(macCatalyst)
+        let isPad = UIDevice.current.userInterfaceIdiom == .pad
+        if isPad { XCUIDevice.shared.orientation = .landscapeLeft }
+        defer {
+            if isPad { XCUIDevice.shared.orientation = .portrait }
+        }
+        #endif
+
+        let app = makeApp(arguments: ["-uiTestFreshBudgetingOnboarding"])
+        app.launch()
+
+        tap(app.buttons["Get Started"], in: app)
+        tap(app.buttons["On Device"], in: app)
+        for title in ["Workspaces", "Privacy"] {
+            XCTAssertTrue(app.navigationBars[title].waitForExistence(timeout: 5))
+            tap(app.buttons["Next"], in: app)
+        }
+
+        let button = app.buttons["onboarding.emptyStateAdd"]
+        var frames: [(String, CGRect)] = []
+        for (step, addTitle) in [("Categories", "Add Category"), ("Cards", "Add Card"), ("Presets", "Add Preset")] {
+            XCTAssertTrue(app.navigationBars[step].waitForExistence(timeout: 5))
+            XCTAssertTrue(button.waitForExistence(timeout: 5))
+            XCTAssertEqual(button.label, addTitle)
+            frames.append((step, button.frame))
+
+            let screenshot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+            screenshot.name = "\(step) empty state"
+            screenshot.lifetime = .keepAlways
+            add(screenshot)
+
+            tap(button, in: app)
+            if step == "Cards" {
+                let cardName = app.textFields["Credit Card, Checking, or Cash"]
+                tap(cardName, in: app)
+                cardName.typeText("Checking")
+                tap(app.navigationBars[addTitle].buttons["Save"], in: app)
+            } else {
+                tap(app.navigationBars[addTitle].buttons["Cancel"], in: app)
+            }
+
+            if step != "Presets" {
+                tap(app.buttons["Next"], in: app)
+            }
+        }
+
+        for (step, frame) in frames {
+            XCTAssertGreaterThan(frame.width, frame.height, "\(step) Add button frame: \(frame)")
+        }
     }
 
     func testCreatePresetFromFirstBudgetAfterOnboarding() {
@@ -18,14 +71,23 @@ final class FirstRunBudgetingUITests: XCTestCase {
         }
 
         XCTAssertTrue(app.navigationBars["Cards"].waitForExistence(timeout: 5))
-        tap(app.buttons["Add Card"], in: app)
+        let toolbarAdd = app.buttons["onboarding.toolbarAdd"]
+        let emptyStateAdd = app.buttons["onboarding.emptyStateAdd"]
+        XCTAssertTrue(toolbarAdd.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["No Cards Yet"].exists)
+        tap(emptyStateAdd, in: app)
         let cardName = app.textFields["Credit Card, Checking, or Cash"]
         tap(cardName, in: app)
         cardName.typeText("Checking")
         tap(app.navigationBars["Add Card"].buttons["Save"], in: app)
+        tap(toolbarAdd, in: app)
+        tap(app.navigationBars["Add Card"].buttons["Cancel"], in: app)
+        XCTAssertFalse(emptyStateAdd.exists)
         tap(app.buttons["Next"], in: app)
         XCTAssertTrue(app.navigationBars["Presets"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.staticTexts["No Presets Yet"].exists)
+        XCTAssertTrue(toolbarAdd.exists)
+        XCTAssertTrue(emptyStateAdd.exists)
         tap(app.buttons["Done"], in: app)
         tap(app.buttons["workspaceProgressSkip"], in: app)
         XCTAssertTrue(app.navigationBars["Home"].waitForExistence(timeout: 10))

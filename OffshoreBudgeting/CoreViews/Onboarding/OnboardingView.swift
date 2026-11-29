@@ -620,8 +620,11 @@ private struct OnboardingWorkspaceStep: View {
     var body: some View {
         let header = OnboardingStepHeader(
             title: "Workspaces",
-            subtitle: "A workspace keeps a complete set of finances separate. Use Personal for everyday budgeting or Work for business expenses."
-        )
+            subtitle: "A workspace keeps a complete set of finances separate. Use Personal for everyday budgeting or Work for business expenses.",
+            addTitle: "Add Workspace"
+        ) {
+            sheetRoute = .add
+        }
 
         VStack(alignment: .leading, spacing: 14) {
             if #unavailable(iOS 26.0, macCatalyst 26.0) {
@@ -634,22 +637,33 @@ private struct OnboardingWorkspaceStep: View {
                 }
 
                 Section("Workspaces") {
-                    WorkspaceListRows(
-                        workspaces: workspaces,
-                        selectedWorkspaceID: selectedWorkspaceID,
-                        usesICloud: usesICloud,
-                        discoveryPhase: discoveryPhase,
-                        showsSelectionHint: false,
-                        onSelect: { workspace in
-                            selectedWorkspaceID = workspace.id.uuidString
-                        },
-                        onEdit: { workspace in
-                            sheetRoute = .edit(workspace)
-                        },
-                        onDelete: { workspace in
-                            requestDelete(workspace)
+                    if workspaces.isEmpty, discoveryPhase == .loaded(hasWorkspaces: false) {
+                        OnboardingEmptyState(
+                            title: usesICloud ? "No iCloud Workspaces Found" : "No Workspaces Yet",
+                            systemImage: usesICloud ? "icloud.slash" : "person.fill",
+                            description: usesICloud ? "Nothing was found in iCloud. Create a workspace to begin." : "Create a workspace to begin.",
+                            addTitle: "Add Workspace"
+                        ) {
+                            sheetRoute = .add
                         }
-                    )
+                    } else {
+                        WorkspaceListRows(
+                            workspaces: workspaces,
+                            selectedWorkspaceID: selectedWorkspaceID,
+                            usesICloud: usesICloud,
+                            discoveryPhase: discoveryPhase,
+                            showsSelectionHint: false,
+                            onSelect: { workspace in
+                                selectedWorkspaceID = workspace.id.uuidString
+                            },
+                            onEdit: { workspace in
+                                sheetRoute = .edit(workspace)
+                            },
+                            onDelete: { workspace in
+                                requestDelete(workspace)
+                            }
+                        )
+                    }
                 }
 
                 Section {
@@ -671,23 +685,8 @@ private struct OnboardingWorkspaceStep: View {
             .listStyle(.insetGrouped)
             .scrollContentBackground(.hidden)
             .background(Color(.systemBackground))
-            .onboardingNavigationTitle(header.title)
-            .onboardingControls(navigationButtons, legacyMinHeight: 340, addTitle: "Add Workspace") {
-                sheetRoute = .add
-            }
-
-            if #unavailable(iOS 26.0, macCatalyst 26.0) {
-                Button {
-                    sheetRoute = .add
-                } label: {
-                    Label("Add Workspace", systemImage: "plus")
-                        .frame(maxWidth: .infinity, minHeight: 44)
-                }
-                .buttonStyle(.borderedProminent)
-                .tint(.accentColor)
-
-                Spacer(minLength: 0)
-            }
+            .onboardingNavigationTitle(header)
+            .onboardingControls(navigationButtons, legacyMinHeight: 340)
         }
         .onAppear {
             seedStartingWorkspacesIfNeeded()
@@ -1029,8 +1028,11 @@ private struct OnboardingCategoriesStep: View {
     var body: some View {
         let header = OnboardingStepHeader(
             title: "Categories",
-            subtitle: "Categories help you understand where money goes, such as groceries, rent, fuel, and more."
-        )
+            subtitle: "Categories help you understand where money goes, such as groceries, rent, fuel, and more.",
+            addTitle: "Add Category"
+        ) {
+            sheetRoute = .add
+        }
 
         VStack(alignment: .leading, spacing: 14) {
             if #unavailable(iOS 26.0, macCatalyst 26.0) {
@@ -1042,36 +1044,32 @@ private struct OnboardingCategoriesStep: View {
                     header.subtitleRow
                 }
 
-                CategoryListRows(
-                    categories: categories,
-                    onEdit: { category in
-                        sheetRoute = .edit(category)
-                    },
-                    onDelete: { category in
-                        deleteCategoryWithOptionalConfirm(category)
+                if categories.isEmpty {
+                    OnboardingEmptyState(
+                        title: "No Categories Yet",
+                        systemImage: "tag",
+                        description: "Create categories to organize expenses and presets.",
+                        addTitle: "Add Category"
+                    ) {
+                        sheetRoute = .add
                     }
-                )
+                } else {
+                    CategoryListRows(
+                        categories: categories,
+                        onEdit: { category in
+                            sheetRoute = .edit(category)
+                        },
+                        onDelete: { category in
+                            deleteCategoryWithOptionalConfirm(category)
+                        }
+                    )
+                }
             }
             .listStyle(.insetGrouped)
             .scrollContentBackground(.hidden)
             .background(Color(.systemBackground))
-            .onboardingNavigationTitle(header.title)
-            .onboardingControls(navigationButtons, legacyMinHeight: 260, addTitle: "Add Category") {
-                sheetRoute = .add
-            }
-
-            if #unavailable(iOS 26.0, macCatalyst 26.0) {
-                Button {
-                    sheetRoute = .add
-                } label: {
-                    Label("Add Category", systemImage: "plus")
-                        .frame(maxWidth: .infinity, minHeight: 44)
-                }
-                .buttonStyle(.borderedProminent)
-                .tint(.accentColor)
-
-                Spacer(minLength: 0)
-            }
+            .onboardingNavigationTitle(header)
+            .onboardingControls(navigationButtons, legacyMinHeight: 260)
         }
         .appSheet(item: $sheetRoute) { route in
             switch route {
@@ -1153,8 +1151,11 @@ private struct OnboardingCardsStep: View {
     var body: some View {
         let header = OnboardingStepHeader(
             title: "Cards",
-            subtitle: "A card can represent a credit card, checking account, or cash. Name it whatever makes sense to you. No bank connection is needed."
-        )
+            subtitle: "A card can represent a credit card, checking account, or cash. Name it whatever makes sense to you. No bank connection is needed.",
+            addTitle: "Add Card"
+        ) {
+            sheetRoute = .add
+        }
 
         VStack(alignment: .leading, spacing: 14) {
             if #unavailable(iOS 26.0, macCatalyst 26.0) {
@@ -1162,23 +1163,8 @@ private struct OnboardingCardsStep: View {
             }
 
             cardsGrid(header: header)
-                .onboardingNavigationTitle(header.title)
-                .onboardingControls(navigationButtons, legacyMinHeight: 260, addTitle: "Add Card") {
-                    sheetRoute = .add
-                }
-
-            if #unavailable(iOS 26.0, macCatalyst 26.0) {
-                Button {
-                    sheetRoute = .add
-                } label: {
-                    Label("Add Card", systemImage: "plus")
-                        .frame(maxWidth: .infinity, minHeight: 44)
-                }
-                .buttonStyle(.borderedProminent)
-                .tint(.accentColor)
-
-                Spacer(minLength: 0)
-            }
+                .onboardingNavigationTitle(header)
+                .onboardingControls(navigationButtons, legacyMinHeight: 260)
         }
         .appSheet(item: $sheetRoute) { route in
             switch route {
@@ -1218,12 +1204,14 @@ private struct OnboardingCardsStep: View {
             }
 
             if cards.isEmpty {
-                ContentUnavailableView(
-                    "No Cards Yet",
+                OnboardingEmptyState(
+                    title: "No Cards Yet",
                     systemImage: "creditcard",
-                    description: Text("Create at least one card to continue.")
-                )
-                .frame(maxWidth: .infinity, minHeight: 220, alignment: .top)
+                    description: "Create at least one card to continue.",
+                    addTitle: "Add Card"
+                ) {
+                    sheetRoute = .add
+                }
             } else {
                 LazyVGrid(columns: columns, spacing: 14) {
                     ForEach(cards) { card in
@@ -1358,8 +1346,11 @@ private struct OnboardingPresetsStep: View {
     var body: some View {
         let header = OnboardingStepHeader(
             title: "Presets",
-            subtitle: "Presets are reusable expense templates, such as rent or subscriptions. Include them in a budget to create its dated planned expenses."
-        )
+            subtitle: "Presets are reusable expense templates, such as rent or subscriptions. Include them in a budget to create its dated planned expenses.",
+            addTitle: "Add Preset"
+        ) {
+            sheetRoute = .add
+        }
 
         VStack(alignment: .leading, spacing: 14) {
             if #unavailable(iOS 26.0, macCatalyst 26.0) {
@@ -1372,12 +1363,14 @@ private struct OnboardingPresetsStep: View {
                 }
 
                 if presets.isEmpty {
-                    ContentUnavailableView(
-                        "No Presets Yet",
+                    OnboardingEmptyState(
+                        title: "No Presets Yet",
                         systemImage: "list.bullet.rectangle",
-                        description: Text("Add presets now, or skip and add them later from the Presets screen.")
-                    )
-                    .frame(maxWidth: .infinity, alignment: .center)
+                        description: "Add presets now, or skip and add them later from the Presets screen.",
+                        addTitle: "Add Preset"
+                    ) {
+                        sheetRoute = .add
+                    }
                 } else {
                     ForEach(presets) { preset in
                         VStack(alignment: .leading, spacing: 4) {
@@ -1432,23 +1425,8 @@ private struct OnboardingPresetsStep: View {
             .listStyle(.insetGrouped)
             .scrollContentBackground(.hidden)
             .background(Color(.systemBackground))
-            .onboardingNavigationTitle(header.title)
-            .onboardingControls(navigationButtons, legacyMinHeight: 260, addTitle: "Add Preset") {
-                sheetRoute = .add
-            }
-
-            if #unavailable(iOS 26.0, macCatalyst 26.0) {
-                Button {
-                    sheetRoute = .add
-                } label: {
-                    Label("Add Preset", systemImage: "plus")
-                        .frame(maxWidth: .infinity, minHeight: 44)
-                }
-                .buttonStyle(.borderedProminent)
-                .tint(.accentColor)
-
-                Spacer(minLength: 0)
-            }
+            .onboardingNavigationTitle(header)
+            .onboardingControls(navigationButtons, legacyMinHeight: 260)
         }
         .appSheet(item: $sheetRoute) { route in
             switch route {
