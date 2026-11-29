@@ -2,16 +2,7 @@
   "sourceLanguage" : "en",
   "strings" : {
     "Add expense in ${applicationName}" : {
-      "extractionState" : "extracted_with_value",
       "localizations" : {
-        "en" : {
-          "stringSet" : {
-            "state" : "translated",
-            "values" : [
-              "Add expense in ${applicationName}"
-            ]
-          }
-        },
         "ar" : {
           "stringSet" : {
             "state" : "translated",
@@ -25,6 +16,14 @@
             "state" : "translated",
             "values" : [
               "Ausgabe in ${applicationName} hinzufügen"
+            ]
+          }
+        },
+        "en" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Add expense in ${applicationName}"
             ]
           }
         },
@@ -63,16 +62,7 @@
       }
     },
     "Add income in ${applicationName}" : {
-      "extractionState" : "extracted_with_value",
       "localizations" : {
-        "en" : {
-          "stringSet" : {
-            "state" : "translated",
-            "values" : [
-              "Add income in ${applicationName}"
-            ]
-          }
-        },
         "ar" : {
           "stringSet" : {
             "state" : "translated",
@@ -86,6 +76,14 @@
             "state" : "translated",
             "values" : [
               "Einkommen in ${applicationName} hinzufügen"
+            ]
+          }
+        },
+        "en" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Add income in ${applicationName}"
             ]
           }
         },
@@ -126,14 +124,6 @@
     "Check projected savings in ${applicationName}" : {
       "extractionState" : "extracted_with_value",
       "localizations" : {
-        "en" : {
-          "stringSet" : {
-            "state" : "translated",
-            "values" : [
-              "Check projected savings in ${applicationName}"
-            ]
-          }
-        },
         "ar" : {
           "stringSet" : {
             "state" : "translated",
@@ -147,6 +137,14 @@
             "state" : "translated",
             "values" : [
               "Erwartete Ersparnisse in ${applicationName} prüfen"
+            ]
+          }
+        },
+        "en" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Check projected savings in ${applicationName}"
             ]
           }
         },
@@ -187,14 +185,6 @@
     "Check safe spending in ${applicationName}" : {
       "extractionState" : "extracted_with_value",
       "localizations" : {
-        "en" : {
-          "stringSet" : {
-            "state" : "translated",
-            "values" : [
-              "Check safe spending in ${applicationName}"
-            ]
-          }
-        },
         "ar" : {
           "stringSet" : {
             "state" : "translated",
@@ -208,6 +198,14 @@
             "state" : "translated",
             "values" : [
               "Sicheren Ausgabebetrag in ${applicationName} prüfen"
+            ]
+          }
+        },
+        "en" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Check safe spending in ${applicationName}"
             ]
           }
         },
@@ -248,14 +246,6 @@
     "Check today's spending in ${applicationName}" : {
       "extractionState" : "extracted_with_value",
       "localizations" : {
-        "en" : {
-          "stringSet" : {
-            "state" : "translated",
-            "values" : [
-              "Check today's spending in ${applicationName}"
-            ]
-          }
-        },
         "ar" : {
           "stringSet" : {
             "state" : "translated",
@@ -269,6 +259,14 @@
             "state" : "translated",
             "values" : [
               "Heutige Ausgaben in ${applicationName} anzeigen"
+            ]
+          }
+        },
+        "en" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Check today's spending in ${applicationName}"
             ]
           }
         },
@@ -309,14 +307,6 @@
     "Enable excursion mode in ${applicationName}" : {
       "extractionState" : "extracted_with_value",
       "localizations" : {
-        "en" : {
-          "stringSet" : {
-            "state" : "translated",
-            "values" : [
-              "Enable excursion mode in ${applicationName}"
-            ]
-          }
-        },
         "ar" : {
           "stringSet" : {
             "state" : "translated",
@@ -330,6 +320,14 @@
             "state" : "translated",
             "values" : [
               "Ausflugsmodus in ${applicationName} aktivieren"
+            ]
+          }
+        },
+        "en" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Enable excursion mode in ${applicationName}"
             ]
           }
         },
@@ -370,14 +368,6 @@
     "Enable shopping mode in ${applicationName}" : {
       "extractionState" : "extracted_with_value",
       "localizations" : {
-        "en" : {
-          "stringSet" : {
-            "state" : "translated",
-            "values" : [
-              "Enable shopping mode in ${applicationName}"
-            ]
-          }
-        },
         "ar" : {
           "stringSet" : {
             "state" : "translated",
@@ -391,6 +381,14 @@
             "state" : "translated",
             "values" : [
               "Einkaufsmodus in ${applicationName} aktivieren"
+            ]
+          }
+        },
+        "en" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Enable shopping mode in ${applicationName}"
             ]
           }
         },
@@ -431,14 +429,6 @@
     "Enable spending session in ${applicationName}" : {
       "extractionState" : "extracted_with_value",
       "localizations" : {
-        "en" : {
-          "stringSet" : {
-            "state" : "translated",
-            "values" : [
-              "Enable spending session in ${applicationName}"
-            ]
-          }
-        },
         "ar" : {
           "stringSet" : {
             "state" : "translated",
@@ -452,6 +442,14 @@
             "state" : "translated",
             "values" : [
               "Ausgabensitzung in ${applicationName} aktivieren"
+            ]
+          }
+        },
+        "en" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Enable spending session in ${applicationName}"
             ]
           }
         },
@@ -490,16 +488,7 @@
       }
     },
     "Forecast savings in ${applicationName}" : {
-      "extractionState" : "extracted_with_value",
       "localizations" : {
-        "en" : {
-          "stringSet" : {
-            "state" : "translated",
-            "values" : [
-              "Forecast savings in ${applicationName}"
-            ]
-          }
-        },
         "ar" : {
           "stringSet" : {
             "state" : "translated",
@@ -513,6 +502,14 @@
             "state" : "translated",
             "values" : [
               "Ersparnisse in ${applicationName} prognostizieren"
+            ]
+          }
+        },
+        "en" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Forecast savings in ${applicationName}"
             ]
           }
         },
@@ -553,14 +550,6 @@
     "Log expense in ${applicationName}" : {
       "extractionState" : "extracted_with_value",
       "localizations" : {
-        "en" : {
-          "stringSet" : {
-            "state" : "translated",
-            "values" : [
-              "Log expense in ${applicationName}"
-            ]
-          }
-        },
         "ar" : {
           "stringSet" : {
             "state" : "translated",
@@ -574,6 +563,14 @@
             "state" : "translated",
             "values" : [
               "Ausgabe in ${applicationName} erfassen"
+            ]
+          }
+        },
+        "en" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Log expense in ${applicationName}"
             ]
           }
         },
@@ -614,14 +611,6 @@
     "Log income in ${applicationName}" : {
       "extractionState" : "extracted_with_value",
       "localizations" : {
-        "en" : {
-          "stringSet" : {
-            "state" : "translated",
-            "values" : [
-              "Log income in ${applicationName}"
-            ]
-          }
-        },
         "ar" : {
           "stringSet" : {
             "state" : "translated",
@@ -635,6 +624,14 @@
             "state" : "translated",
             "values" : [
               "Einkommen in ${applicationName} erfassen"
+            ]
+          }
+        },
+        "en" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Log income in ${applicationName}"
             ]
           }
         },
@@ -673,16 +670,7 @@
       }
     },
     "Review today's spending in ${applicationName}" : {
-      "extractionState" : "extracted_with_value",
       "localizations" : {
-        "en" : {
-          "stringSet" : {
-            "state" : "translated",
-            "values" : [
-              "Review today's spending in ${applicationName}"
-            ]
-          }
-        },
         "ar" : {
           "stringSet" : {
             "state" : "translated",
@@ -696,6 +684,14 @@
             "state" : "translated",
             "values" : [
               "Heutige Ausgaben in ${applicationName} prüfen"
+            ]
+          }
+        },
+        "en" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Review today's spending in ${applicationName}"
             ]
           }
         },
@@ -734,16 +730,7 @@
       }
     },
     "Start excursion mode in ${applicationName}" : {
-      "extractionState" : "extracted_with_value",
       "localizations" : {
-        "en" : {
-          "stringSet" : {
-            "state" : "translated",
-            "values" : [
-              "Start excursion mode in ${applicationName}"
-            ]
-          }
-        },
         "ar" : {
           "stringSet" : {
             "state" : "translated",
@@ -757,6 +744,14 @@
             "state" : "translated",
             "values" : [
               "Ausflugsmodus in ${applicationName} starten"
+            ]
+          }
+        },
+        "en" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Start excursion mode in ${applicationName}"
             ]
           }
         },
@@ -797,14 +792,6 @@
     "Start shopping mode in ${applicationName}" : {
       "extractionState" : "extracted_with_value",
       "localizations" : {
-        "en" : {
-          "stringSet" : {
-            "state" : "translated",
-            "values" : [
-              "Start shopping mode in ${applicationName}"
-            ]
-          }
-        },
         "ar" : {
           "stringSet" : {
             "state" : "translated",
@@ -818,6 +805,14 @@
             "state" : "translated",
             "values" : [
               "Einkaufsmodus in ${applicationName} starten"
+            ]
+          }
+        },
+        "en" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Start shopping mode in ${applicationName}"
             ]
           }
         },
@@ -858,14 +853,6 @@
     "Start spending mode in ${applicationName}" : {
       "extractionState" : "extracted_with_value",
       "localizations" : {
-        "en" : {
-          "stringSet" : {
-            "state" : "translated",
-            "values" : [
-              "Start spending mode in ${applicationName}"
-            ]
-          }
-        },
         "ar" : {
           "stringSet" : {
             "state" : "translated",
@@ -879,6 +866,14 @@
             "state" : "translated",
             "values" : [
               "Ausgabenmodus in ${applicationName} starten"
+            ]
+          }
+        },
+        "en" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Start spending mode in ${applicationName}"
             ]
           }
         },
@@ -917,16 +912,7 @@
       }
     },
     "What can I spend today in ${applicationName}" : {
-      "extractionState" : "extracted_with_value",
       "localizations" : {
-        "en" : {
-          "stringSet" : {
-            "state" : "translated",
-            "values" : [
-              "What can I spend today in ${applicationName}"
-            ]
-          }
-        },
         "ar" : {
           "stringSet" : {
             "state" : "translated",
@@ -940,6 +926,14 @@
             "state" : "translated",
             "values" : [
               "Wie viel kann ich heute laut ${applicationName} ausgeben"
+            ]
+          }
+        },
+        "en" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "What can I spend today in ${applicationName}"
             ]
           }
         },
