@@ -349,9 +349,15 @@ struct HomeView: View {
                     isEditingWidgets = true
                     #endif
                 } label: {
+                    let editWidgetsSymbol = if #available(iOS 27.0, macCatalyst 27.0, *) {
+                        "widget.grid.2x1.rectangle"
+                    } else {
+                        "square.grid.2x2"
+                    }
+
                     Label(
                         String(localized: "homeEdit.navigationTitle", defaultValue: "Edit", comment: "Navigation title for editing Home pinned items."),
-                        systemImage: "widget.grid.2x1.rectangle"
+                        systemImage: editWidgetsSymbol
                     )
                 }
                 .labelStyle(.iconOnly)
