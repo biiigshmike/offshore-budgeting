@@ -312,7 +312,7 @@ struct BudgetsView: View {
 
                 if !activeBudgets.isEmpty {
                     Section {
-                        BudgetDisclosureRow(
+                        TrailingDisclosureRow(
                             title: activeBudgetTitle,
                             isExpanded: $activeExpanded
                         )
@@ -327,7 +327,7 @@ struct BudgetsView: View {
 
                 if !upcomingBudgets.isEmpty {
                     Section {
-                        BudgetDisclosureRow(
+                        TrailingDisclosureRow(
                             title: upcomingBudgetTitle,
                             isExpanded: $upcomingExpanded
                         )
@@ -342,7 +342,7 @@ struct BudgetsView: View {
 
                 if !pastBudgets.isEmpty {
                     Section {
-                        BudgetDisclosureRow(
+                        TrailingDisclosureRow(
                             title: pastBudgetTitle,
                             isExpanded: $pastExpanded
                         )
@@ -384,7 +384,7 @@ struct BudgetsView: View {
     private func budgetGalleryBucket(_ budgets: [Budget], title: String, isExpanded: Binding<Bool>) -> some View {
         if !budgets.isEmpty {
             VStack(alignment: .leading) {
-                BudgetDisclosureRow(
+                TrailingDisclosureRow(
                     title: title,
                     isExpanded: isExpanded
                 )

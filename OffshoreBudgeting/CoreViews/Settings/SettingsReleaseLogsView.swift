@@ -523,6 +523,7 @@ struct SettingsReleaseLogsView: View {
     }
 
     var body: some View {
+        let pastReleaseSections = self.pastReleaseSections
         List {
             if let featuredReleaseSection {
                 Section("Current Version") {
@@ -537,21 +538,34 @@ struct SettingsReleaseLogsView: View {
             }
 
             if pastReleaseSections.isEmpty == false {
+                let pastVersionRows = ForEach(pastReleaseSections) { section in
+                    NavigationLink {
+                        ReleaseSectionDetailView(section: section)
+                    } label: {
+                        ReleaseSectionSummaryRow(section: section)
+                    }
+                }
                 Section {
+                    #if targetEnvironment(macCatalyst)
+                    TrailingDisclosureRow(
+                        title: String(localized: "Past Versions"),
+                        isExpanded: $isPastVersionsExpanded,
+                        detail: pastReleaseSections.count.formatted()
+                    )
+
+                    if isPastVersionsExpanded {
+                        pastVersionRows
+                    }
+                    #else
                     DisclosureGroup(isExpanded: $isPastVersionsExpanded) {
-                        ForEach(pastReleaseSections) { section in
-                            NavigationLink {
-                                ReleaseSectionDetailView(section: section)
-                            } label: {
-                                ReleaseSectionSummaryRow(section: section)
-                            }
-                        }
+                        pastVersionRows
                     } label: {
                         LabeledContent("Past Versions") {
                             Text(pastReleaseSections.count, format: .number)
                                 .foregroundStyle(.secondary)
                         }
                     }
+                    #endif
                 }
             }
         }

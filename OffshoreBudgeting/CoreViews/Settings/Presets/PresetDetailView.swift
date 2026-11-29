@@ -175,7 +175,7 @@ struct PresetDetailView: View, Equatable {
             }
             Section {
                 #if targetEnvironment(macCatalyst)
-                BudgetDisclosureRow(
+                TrailingDisclosureRow(
                     title: String(localized: "Linked Budgets (\(linkedBudgets.count))"),
                     isExpanded: $showingLinkedBudgets
                 )

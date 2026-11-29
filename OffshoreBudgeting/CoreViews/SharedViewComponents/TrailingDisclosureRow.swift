@@ -1,8 +1,9 @@
 import SwiftUI
 
-struct BudgetDisclosureRow: View {
+struct TrailingDisclosureRow: View {
     let title: String
     @Binding var isExpanded: Bool
+    var detail: String? = nil
 
     var body: some View {
         Button {
@@ -16,16 +17,21 @@ struct BudgetDisclosureRow: View {
 
                 Spacer(minLength: 0)
 
+                if let detail {
+                    Text(detail)
+                        .foregroundStyle(.secondary)
+                }
+
                 Image(systemName: isExpanded ? "chevron.down" : "chevron.forward")
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(.secondary)
                     .animation(.easeInOut(duration: 0.18), value: isExpanded)
+                    .accessibilityHidden(true)
             }
             .frame(minHeight: 44)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(title)
         .accessibilityValue(isExpanded ? "Expanded" : "Collapsed")
     }
 }
