@@ -6,6 +6,9 @@
 
 import SwiftUI
 import SwiftData
+#if DEBUG && !OFFSHORE_SCREENSHOTS
+import CoreData
+#endif
 #if canImport(UIKit)
 import UIKit
 #endif
@@ -24,6 +27,19 @@ struct AppWindowContext: Codable, Hashable {
 struct OffshoreBudgetingApp: App {
 
     init() {
+        #if DEBUG && !OFFSHORE_SCREENSHOTS
+        if ProcessInfo.processInfo.arguments.contains("-initializeCloudKitSchema") {
+            do {
+                try Self.initializeDevelopmentCloudKitSchema()
+                print("Offshore CloudKit schema initialized successfully.")
+                exit(EXIT_SUCCESS)
+            } catch {
+                print("Offshore CloudKit schema initialization failed: \(String(reflecting: error))")
+                exit(EXIT_FAILURE)
+            }
+        }
+        #endif
+
         #if DEBUG
         StartupDiagnostics.beginLaunch()
         StartupDiagnostics.log("launch pid=\(ProcessInfo.processInfo.processIdentifier) arguments=\(ProcessInfo.processInfo.arguments)")
@@ -254,8 +270,8 @@ struct OffshoreBudgetingApp: App {
 
     private static let cloudKitContainerIdentifier: String = "iCloud.com.mb.offshore-budgeting"
 
-    static var modelSchema: Schema {
-        Schema([
+    private static var modelTypes: [any PersistentModel.Type] {
+        [
             Workspace.self,
             Budget.self,
             BudgetCategoryLimit.self,
@@ -276,8 +292,46 @@ struct OffshoreBudgetingApp: App {
             MarinaChatSession.self,
             IncomeSeries.self,
             Income.self
-        ])
+        ]
     }
+
+    static var modelSchema: Schema {
+        Schema(modelTypes)
+    }
+
+    #if DEBUG && !OFFSHORE_SCREENSHOTS
+    private static func initializeDevelopmentCloudKitSchema() throws {
+        guard let model = NSManagedObjectModel.makeManagedObjectModel(for: modelTypes) else {
+            throw CocoaError(.persistentStoreInvalidType)
+        }
+
+        let directory = FileManager.default.temporaryDirectory
+            .appendingPathComponent(UUID().uuidString, isDirectory: true)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: false)
+        defer { try? FileManager.default.removeItem(at: directory) }
+
+        // Register the app's model without opening any of its regular stores.
+        let description = NSPersistentStoreDescription(url: directory.appendingPathComponent("Schema.store"))
+        description.cloudKitContainerOptions = NSPersistentCloudKitContainerOptions(
+            containerIdentifier: cloudKitContainerIdentifier
+        )
+        description.shouldAddStoreAsynchronously = false
+
+        let container = NSPersistentCloudKitContainer(name: "OffshoreSchema", managedObjectModel: model)
+        container.persistentStoreDescriptions = [description]
+        var loadError: Error?
+        container.loadPersistentStores { _, error in loadError = error }
+        if let loadError { throw loadError }
+
+        let coordinator = container.persistentStoreCoordinator
+        guard let store = coordinator.persistentStores.first else {
+            throw CocoaError(.persistentStoreOpen)
+        }
+        defer { try? coordinator.remove(store) }
+
+        try container.initializeCloudKitSchema()
+    }
+    #endif
 
     #if DEBUG
     static func makeScreenshotContainer() throws -> ModelContainer {
