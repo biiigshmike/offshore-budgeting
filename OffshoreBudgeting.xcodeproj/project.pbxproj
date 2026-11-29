@@ -97,6 +97,10 @@
 			membershipExceptions = (
 				Info.plist,
 			);
+			platformFiltersByRelativePath = {
+				AppShortcuts.xcstrings = (ios, );
+				"MacCatalyst/AppShortcuts.xcstrings" = (maccatalyst, );
+			};
 			target = 4C96F8502F20523700541774 /* OffshoreBudgeting */;
 		};
 		4CAD3C562F28AF7F001E3F5B /* Exceptions for "OffshoreBudgetingWidgets" folder in "OffshoreBudgetingWidgetsExtension" target */ = {
