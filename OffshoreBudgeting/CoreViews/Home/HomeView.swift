@@ -391,7 +391,11 @@ struct HomeView: View {
             }
         }
         #if !targetEnvironment(macCatalyst)
-        .appSheet(isPresented: $isEditingWidgets) {
+        .appSheet(
+            isPresented: $isEditingWidgets,
+            onDismiss: persistPinnedItems,
+            usesPageSizing: false
+        ) {
             NavigationStack {
                 HomeEditPinnedCardsView(
                     cards: cards,
@@ -401,9 +405,9 @@ struct HomeView: View {
                     pinnedItems: $pinnedItems
                 )
             }
-            .onDisappear {
-                persistPinnedItems()
-            }
+            .presentationDetents([.medium, .large])
+            .presentationDragIndicator(.visible)
+            .presentationBackgroundInteraction(.enabled(upThrough: .medium))
         }
         #endif
         .onAppear {
