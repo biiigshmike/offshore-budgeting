@@ -135,6 +135,7 @@ struct PresetDetailView: View, Equatable {
         let derived = result(now: now)
         let expensesByID = Dictionary(expenses.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         let budgetsByID = Dictionary(budgets.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        let linkedBudgets = self.linkedBudgets
         List {
             summarySection
             Section {
@@ -173,23 +174,22 @@ struct PresetDetailView: View, Equatable {
                 Text("History reflects surviving expense records, not a log of changes to this preset. Future visibility follows your planned expense settings.")
             }
             Section {
+                #if targetEnvironment(macCatalyst)
+                BudgetDisclosureRow(
+                    title: String(localized: "Linked Budgets (\(linkedBudgets.count))"),
+                    isExpanded: $showingLinkedBudgets
+                )
+                .accessibilityIdentifier("presetDetail.linkedBudgets")
+
+                if showingLinkedBudgets {
+                    linkedBudgetRows(linkedBudgets)
+                }
+                #else
                 DisclosureGroup("Linked Budgets (\(linkedBudgets.count))", isExpanded: $showingLinkedBudgets) {
-                    if linkedBudgets.isEmpty {
-                        Text("No linked budgets").foregroundStyle(.secondary)
-                    }
-                    ForEach(linkedBudgets) { budget in
-                        NavigationLink {
-                            BudgetDetailView(workspace: workspace, budget: budget)
-                        } label: {
-                            VStack(alignment: .leading, spacing: 4) {
-                                Text(budget.name)
-                                Text("\(AppDateFormat.abbreviatedDate(budget.startDate)) – \(AppDateFormat.abbreviatedDate(budget.endDate))")
-                                    .font(.subheadline).foregroundStyle(.secondary)
-                            }
-                        }
-                    }
+                    linkedBudgetRows(linkedBudgets)
                 }
                 .accessibilityIdentifier("presetDetail.linkedBudgets")
+                #endif
             }
         }
         .listStyle(.insetGrouped)
@@ -226,6 +226,24 @@ struct PresetDetailView: View, Equatable {
                 NavigationStack { EditPlannedExpenseView(workspace: workspace, plannedExpense: expense) }
             case .help:
                 FinancialCalculationHelpView(sections: calculationSections(derived), dateRange: dateRangeText)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func linkedBudgetRows(_ budgets: [Budget]) -> some View {
+        if budgets.isEmpty {
+            Text("No linked budgets").foregroundStyle(.secondary)
+        }
+        ForEach(budgets) { budget in
+            NavigationLink {
+                BudgetDetailView(workspace: workspace, budget: budget)
+            } label: {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(budget.name)
+                    Text("\(AppDateFormat.abbreviatedDate(budget.startDate)) – \(AppDateFormat.abbreviatedDate(budget.endDate))")
+                        .font(.subheadline).foregroundStyle(.secondary)
+                }
             }
         }
     }

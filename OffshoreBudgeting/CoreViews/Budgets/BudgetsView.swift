@@ -312,7 +312,7 @@ struct BudgetsView: View {
 
                 if !activeBudgets.isEmpty {
                     Section {
-                        BucketDisclosureRow(
+                        BudgetDisclosureRow(
                             title: activeBudgetTitle,
                             isExpanded: $activeExpanded
                         )
@@ -327,7 +327,7 @@ struct BudgetsView: View {
 
                 if !upcomingBudgets.isEmpty {
                     Section {
-                        BucketDisclosureRow(
+                        BudgetDisclosureRow(
                             title: upcomingBudgetTitle,
                             isExpanded: $upcomingExpanded
                         )
@@ -342,7 +342,7 @@ struct BudgetsView: View {
 
                 if !pastBudgets.isEmpty {
                     Section {
-                        BucketDisclosureRow(
+                        BudgetDisclosureRow(
                             title: pastBudgetTitle,
                             isExpanded: $pastExpanded
                         )
@@ -384,7 +384,7 @@ struct BudgetsView: View {
     private func budgetGalleryBucket(_ budgets: [Budget], title: String, isExpanded: Binding<Bool>) -> some View {
         if !budgets.isEmpty {
             VStack(alignment: .leading) {
-                BucketDisclosureRow(
+                BudgetDisclosureRow(
                     title: title,
                     isExpanded: isExpanded
                 )
@@ -726,37 +726,6 @@ private enum BudgetsListSortMode: String {
     case za
     case dateAsc
     case dateDesc
-}
-
-private struct BucketDisclosureRow: View {
-    let title: String
-    @Binding var isExpanded: Bool
-
-    var body: some View {
-        Button {
-            withAnimation(.easeInOut(duration: 0.18)) {
-                isExpanded.toggle()
-            }
-        } label: {
-            HStack(spacing: 10) {
-                Text(title)
-                    .foregroundStyle(.primary)
-
-                Spacer(minLength: 0)
-
-                Image(systemName: isExpanded ? "chevron.down" : "chevron.forward")
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(.secondary)
-                    .animation(.easeInOut(duration: 0.18), value: isExpanded)
-            }
-            .frame(minHeight: 44)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(title)
-        .accessibilityValue(isExpanded ? "Expanded" : "Collapsed")
-    }
-
 }
 
 #Preview("Budgets") {
