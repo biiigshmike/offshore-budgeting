@@ -99,7 +99,7 @@
 			);
 			platformFiltersByRelativePath = {
 				AppShortcuts.xcstrings = (ios, );
-				"MacCatalyst/AppShortcuts.xcstrings" = (maccatalyst, );
+				MacCatalyst/AppShortcuts.xcstrings = (maccatalyst, );
 			};
 			target = 4C96F8502F20523700541774 /* OffshoreBudgeting */;
 		};
