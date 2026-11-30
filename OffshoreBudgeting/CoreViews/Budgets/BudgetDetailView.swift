@@ -37,6 +37,8 @@ struct BudgetDetailView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
     @Environment(\.appCommandHub) private var commandHub
+    @ScaledMetric(relativeTo: .subheadline) private var twoColumnCardWidth: CGFloat = 240
+    @ScaledMetric(relativeTo: .subheadline) private var threeColumnCardWidth: CGFloat = 304
 
     init(workspace: Workspace, budget: Budget) {
         self.workspace = workspace
@@ -839,7 +841,10 @@ struct BudgetDetailView: View {
     @ViewBuilder
     private func summarySection(_ derived: BudgetDetailDerivedState) -> some View {
         Section {
-            VStack(spacing: 12) {
+            BudgetDetailOverviewLayout(
+                twoColumnCardWidth: twoColumnCardWidth,
+                threeColumnCardWidth: threeColumnCardWidth
+            ) {
                 BudgetSummaryBucketCard(
                     title: String(localized: "app.section.income", defaultValue: "Income", comment: "Main tab title for the Income section."),
                     titleColor: .blue,
@@ -858,19 +863,21 @@ struct BudgetDetailView: View {
                 BudgetSummaryBucketCard(
                     title: String(localized: "accounts.segment.savings", defaultValue: "Savings Outlook", comment: "Accounts section segment for Offshore Savings."),
                     titleColor: .green,
-                    rows: savingsRows(derived)
+                    rows: savingsRows(derived),
+                    footnote: derived.goalMaximumSavings.map { _ in
+                        String(localized: "Full-budget estimate if you use your remaining category allowances. Spending already above a maximum is included.")
+                    }
                 )
-                if derived.goalMaximumSavings != nil {
-                    Text("Full-budget estimate if you use your remaining category allowances. Spending already above a maximum is included.")
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                }
             }
-            .padding(.vertical, 4)
+            .listRowInsets(EdgeInsets())
+            .listRowBackground(Color.clear)
+            .listRowSeparator(.hidden)
+
             Button("How is this calculated?", systemImage: "info.circle") {
                 activeModal = .calculations
             }
+            .listRowBackground(Color.clear)
+            .listRowSeparator(.hidden)
         } header: {
             Text("Overview")
         } footer: {
@@ -1613,9 +1620,7 @@ private struct BudgetSummaryBucketCard: View {
     let title: String
     let titleColor: Color
     let rows: [Row]
-
-    private let cornerRadius: CGFloat = 14
-    private let fixedHeight: CGFloat = 104
+    var footnote: String? = nil
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -1623,6 +1628,7 @@ private struct BudgetSummaryBucketCard: View {
             Text(title)
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(titleColor)
+                .accessibilityAddTraits(.isHeader)
 
             ForEach(rows) { row in
                 ViewThatFits(in: .horizontal) {
@@ -1634,15 +1640,22 @@ private struct BudgetSummaryBucketCard: View {
                     VStack(alignment: .leading, spacing: 4) {
                         rowLabel(row)
                         rowValue(row)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                 }
                 .accessibilityElement(children: .combine)
             }
+
+            if let footnote {
+                Text(footnote)
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
         .padding(12)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .frame(minHeight: fixedHeight)
-        .background(.clear, in: RoundedRectangle(cornerRadius: cornerRadius))
+        .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity, alignment: .topLeading)
+        .background(Color(.secondarySystemGroupedBackground), in: .rect(cornerRadius: 14))
     }
 
     private func rowLabel(_ row: Row) -> some View {
