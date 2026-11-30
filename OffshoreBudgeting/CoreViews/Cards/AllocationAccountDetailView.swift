@@ -605,19 +605,14 @@ struct AllocationAccountDetailView: View {
             )
             .font(.body.weight(.semibold))
             .fixedSize(horizontal: false, vertical: true)
-        } details: { alignment in
-            VStack(alignment: alignment, spacing: 2) {
-                Text(runningBalance, format: CurrencyFormatter.currencyStyle())
-                    .foregroundStyle(runningBalanceColor(for: runningBalance))
-                    .accessibilityLabel(
-                        Text("Running balance \(runningBalance, format: CurrencyFormatter.currencyStyle())")
-                    )
-
-                Text(row.type == .charge ? String(localized: "Charge") : String(localized: "Settlement"))
-                    .foregroundStyle(.secondary)
-            }
-            .font(.caption)
-            .fixedSize(horizontal: false, vertical: true)
+        } details: { _ in
+            Text(runningBalance, format: CurrencyFormatter.currencyStyle())
+                .font(.caption)
+                .foregroundStyle(runningBalanceColor(for: runningBalance))
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityLabel(
+                    Text("Running balance \(runningBalance, format: CurrencyFormatter.currencyStyle())")
+                )
         }
         .padding(.vertical, 2)
         .accessibilityElement(children: .combine)
