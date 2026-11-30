@@ -34,17 +34,29 @@ struct ContentView: View {
         }
     }
 
-    private func migrateWorkspaceProgressPreferences() {
+    private func restoreWorkspaceProgressPreferences() {
         for workspace in workspaces {
             do {
-                try WorkspaceProgressPreferences.migrateLegacyChoice(for: workspace) {
+                try WorkspaceProgressPreferences.restoreChoice(for: workspace) {
                     try modelContext.save()
                 }
             } catch {
                 #if DEBUG
-                print("Workspace progress preference migration failed: \(error)")
+                print("Workspace progress preference restore failed: \(error)")
                 #endif
             }
+        }
+    }
+
+    private func migrateLegacyCategoryGoalSettings() {
+        do {
+            try BudgetCategoryGoalStore.migrateLegacyAutoConfigurations(
+                workspaceIDs: Set(workspaces.map(\.id)), modelContainer: modelContext.container
+            )
+        } catch {
+            #if DEBUG
+            print("Category goal settings migration failed: \(error)")
+            #endif
         }
     }
 
@@ -328,7 +340,8 @@ struct ContentView: View {
                     metadata: ["phase": debugScenePhase(newPhase)]
                 )
                 if newPhase == .active {
-                    migrateWorkspaceProgressPreferences()
+                    restoreWorkspaceProgressPreferences()
+                    migrateLegacyCategoryGoalSettings()
                     backfillSelectedWorkspaceProgress()
                     TabFlickerDiagnostics.beginWatch(
                         reason: "sceneResume",
@@ -415,7 +428,8 @@ struct ContentView: View {
             }
         }
         .onChange(of: workspaces.map(\.id), initial: true) { previousIDs, currentIDs in
-            migrateWorkspaceProgressPreferences()
+            restoreWorkspaceProgressPreferences()
+            migrateLegacyCategoryGoalSettings()
             let store = WorkspaceProgressHandoffStore()
             if let requestedID = store.pendingWorkspaceID,
                previousIDs.contains(requestedID), !currentIDs.contains(requestedID) {

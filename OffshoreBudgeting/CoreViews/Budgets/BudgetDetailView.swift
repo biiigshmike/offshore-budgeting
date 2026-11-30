@@ -780,15 +780,14 @@ struct BudgetDetailView: View {
                     ),
                     autoConfiguration: BudgetCategoryGoalStore.autoConfiguration(for: budget)
                 ) { drafts, autoConfiguration in
-                    if BudgetCategoryGoalStore.apply(
+                    try BudgetCategoryGoalStore.save(
                         drafts,
-                        categories: derived.categoriesInBudget,
-                        budget: budget,
+                        autoConfiguration: autoConfiguration,
+                        categoryIDs: Set(derived.categoriesInBudget.map(\.id)),
+                        budgetID: budget.id,
                         workspaceID: workspace.id,
-                        modelContext: modelContext
-                    ), (try? modelContext.save()) != nil {
-                        BudgetCategoryGoalStore.saveAutoConfiguration(autoConfiguration, for: budget)
-                    }
+                        modelContainer: modelContext.container
+                    )
                 }
             case .calculations:
                 FinancialCalculationHelpView(

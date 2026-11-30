@@ -50,10 +50,13 @@ struct BudgetBatchCreationServiceTests {
         try context.save()
         let plan = try preview(workspace, context, presets: [preset])
         #expect(plan.plannedExpenseCount == 2)
+        var goals = [category.id: CategoryGoalDraft(minimum: 50, maximum: 200)]
+        var autoConfiguration = CategoryGoalAutoConfigurationDraft()
+        autoConfiguration.apply(to: &goals, categoryIDs: [category.id], plannedContributions: [category.id: 100], suggestions: [:])
         var saveCount = 0
         let created = try BudgetBatchCreationService.create(
             workspace: workspace, preview: plan, cards: [card], presets: [preset], categories: [category],
-            categoryGoalDrafts: [category.id: CategoryGoalDraft(minimum: 50, maximum: 200)],
+            categoryGoalDrafts: goals, categoryGoalAutoConfiguration: autoConfiguration,
             allowOverlaps: false, modelContext: context, save: {
                 saveCount += 1
                 try context.save()
@@ -61,6 +64,14 @@ struct BudgetBatchCreationServiceTests {
         )
         #expect(saveCount == 1)
         #expect(created.count == 2)
+        for budget in created {
+            var savedConfiguration = BudgetCategoryGoalStore.autoConfiguration(for: budget)
+            var savedGoals = BudgetCategoryGoalStore.drafts(for: budget)
+            #expect(savedConfiguration.isEnabled)
+            #expect(savedGoals[category.id]?.minimum == 100)
+            savedConfiguration.restore(in: &savedGoals)
+            #expect(savedGoals[category.id]?.minimum == 50)
+        }
         let allExpenses = try context.fetch(FetchDescriptor<PlannedExpense>())
         #expect(allExpenses.count == plan.plannedExpenseCount + 1)
         let expenses = allExpenses.filter { $0.id != recorded.id }

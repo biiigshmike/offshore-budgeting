@@ -100,6 +100,105 @@ struct CategoryGoalAutoConfigurationPersistenceTests {
         #expect(imported.categoryGoalCushionPercent == 100)
     }
 
+    @Test func migratesLegacyBudgetSettingsAndRestoresOnlyUneditedAmounts() throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let url = directory.appendingPathComponent("Local.store")
+        let container = try makeContainer(at: url)
+        let context = ModelContext(container)
+        let workspace = Workspace(name: "Personal", hexColor: "#123456")
+        let otherWorkspace = Workspace(name: "Work", hexColor: "#654321")
+        let budget = Budget(name: "Existing", startDate: .now, endDate: .now, workspace: workspace)
+        let otherBudget = Budget(name: "Other", startDate: .now, endDate: .now, workspace: otherWorkspace)
+        let category = Category(name: "Bills", hexColor: "#123456", workspace: workspace)
+        context.insert(workspace)
+        context.insert(otherWorkspace)
+        context.insert(budget)
+        context.insert(otherBudget)
+        context.insert(category)
+
+        var drafts = [category.id: CategoryGoalDraft(minimum: 300, maximum: 800)]
+        var legacy = CategoryGoalAutoConfigurationDraft()
+        let suggestion = CategoryGoalSuggestion(averageAmount: 700, cushionPercent: 0, samples: [])
+        legacy.apply(to: &drafts, categoryIDs: [category.id], plannedContributions: [category.id: 400],
+                     suggestions: [category.id: suggestion], replacesExistingGoals: true)
+        context.insert(BudgetCategoryLimit(minAmount: 400, maxAmount: 900, budget: budget, category: category))
+        try context.save()
+
+        let suiteName = "BudgetCategoryGoalTests.\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suiteName))
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+        let encoded = try JSONEncoder().encode(legacy.normalizedForStorage())
+        var json = try #require(JSONSerialization.jsonObject(with: encoded) as? [String: Any])
+        json.removeValue(forKey: "enabled")
+        let legacyData = try JSONSerialization.data(withJSONObject: json)
+        defaults.set(legacyData, forKey: "categoryGoals.autoConfiguration.\(workspace.id).\(budget.id)")
+        defaults.set(legacyData, forKey: "categoryGoals.autoConfiguration.\(otherWorkspace.id).\(otherBudget.id)")
+
+        #expect(BudgetCategoryGoalStore.autoConfiguration(for: budget, defaults: defaults).isEnabled)
+        try BudgetCategoryGoalStore.migrateLegacyAutoConfigurations(
+            workspaceIDs: [workspace.id], modelContainer: container, defaults: defaults
+        )
+
+        defaults.removePersistentDomain(forName: suiteName)
+        let reopened = ModelContext(try makeContainer(at: url))
+        let budgets = try reopened.fetch(FetchDescriptor<Budget>())
+        let migratedBudget = try #require(budgets.first { $0.id == budget.id })
+        let unaffectedBudget = try #require(budgets.first { $0.id == otherBudget.id })
+        #expect(unaffectedBudget.categoryGoalAutoConfigurationData == nil)
+        var migrated = BudgetCategoryGoalStore.autoConfiguration(for: migratedBudget, defaults: defaults)
+        #expect(migrated.isEnabled)
+        var savedDrafts = BudgetCategoryGoalStore.drafts(for: migratedBudget)
+        #expect(savedDrafts[category.id]?.minimum == 400)
+        migrated.restore(in: &savedDrafts)
+        #expect(savedDrafts[category.id]?.minimum == 300)
+        #expect(savedDrafts[category.id]?.maximum == 900)
+        #expect(!migrated.isEnabled)
+    }
+
+    @Test func budgetSavesOnWithoutSuggestionsAndExplicitOffWinsOverLegacy() throws {
+        let container = try makeContainer()
+        let context = ModelContext(container)
+        let workspace = Workspace(name: "Personal", hexColor: "#123456")
+        let budget = Budget(name: "Existing", startDate: .now, endDate: .now, workspace: workspace)
+        context.insert(workspace)
+        context.insert(budget)
+        try context.save()
+
+        var configuration = CategoryGoalAutoConfigurationDraft()
+        var drafts: [UUID: CategoryGoalDraft] = [:]
+        try BudgetCategoryGoalStore.save(drafts, autoConfiguration: configuration, categoryIDs: [],
+                                         budgetID: budget.id, workspaceID: workspace.id, modelContainer: container)
+        let freshRead = ModelContext(container)
+        let unconfiguredBudget = try #require(freshRead.fetch(FetchDescriptor<Budget>()).first)
+        #expect(unconfiguredBudget.categoryGoalAutoConfigurationData == nil)
+
+        configuration.apply(to: &drafts, categoryIDs: [], plannedContributions: [:], suggestions: [:])
+        try BudgetCategoryGoalStore.save(drafts, autoConfiguration: configuration, categoryIDs: [],
+                                         budgetID: budget.id, workspaceID: workspace.id, modelContainer: container)
+        let firstRead = ModelContext(container)
+        let enabledBudget = try #require(firstRead.fetch(FetchDescriptor<Budget>()).first)
+        #expect(BudgetCategoryGoalStore.autoConfiguration(for: enabledBudget).isEnabled)
+        #expect(!BudgetCategoryGoalStore.autoConfiguration(for: enabledBudget).hasGeneratedValues)
+
+        let suiteName = "BudgetCategoryGoalTests.\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suiteName))
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+        let oldData = try JSONEncoder().encode(configuration.normalizedForStorage())
+        defaults.set(oldData, forKey: "categoryGoals.autoConfiguration.\(workspace.id).\(budget.id)")
+        configuration.restore(in: &drafts)
+        try BudgetCategoryGoalStore.save(drafts, autoConfiguration: configuration, categoryIDs: [],
+                                         budgetID: budget.id, workspaceID: workspace.id, modelContainer: container)
+        try BudgetCategoryGoalStore.migrateLegacyAutoConfigurations(
+            workspaceIDs: [workspace.id], modelContainer: container, defaults: defaults
+        )
+        let secondRead = ModelContext(container)
+        let disabledBudget = try #require(secondRead.fetch(FetchDescriptor<Budget>()).first)
+        let stored = try #require(BudgetCategoryGoalStore.storedAutoConfiguration(for: disabledBudget, defaults: defaults))
+        #expect(!stored.isEnabled)
+    }
+
     private func writeStore(at url: URL) throws -> UUID {
         let container = try makeContainer(at: url)
         let context = ModelContext(container)

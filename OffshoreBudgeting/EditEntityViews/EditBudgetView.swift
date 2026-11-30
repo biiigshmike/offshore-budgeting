@@ -32,6 +32,8 @@ struct EditBudgetView: View {
     @State private var selectedPresetIDs: Set<UUID> = []
     @State private var categoryGoalDrafts: [UUID: CategoryGoalDraft] = [:]
     @State private var categoryGoalAutoConfiguration = CategoryGoalAutoConfigurationDraft()
+    @State private var initialCategoryGoalDrafts: [UUID: CategoryGoalDraft] = [:]
+    @State private var initialCategoryGoalAutoConfiguration = CategoryGoalAutoConfigurationDraft()
     @State private var didSeedForm: Bool = false
 
     // MARK: - Alerts
@@ -158,8 +160,12 @@ struct EditBudgetView: View {
             || endDate != Calendar.current.startOfDay(for: budget.endDate)
             || selectedCardIDs != Set((budget.cardLinks ?? []).compactMap { $0.card?.id })
             || selectedPresetIDs != linkedPresetIDs
-            || categoryGoalDrafts != BudgetCategoryGoalStore.drafts(for: budget)
-            || categoryGoalAutoConfiguration != BudgetCategoryGoalStore.autoConfiguration(for: budget)
+            || hasCategoryGoalChanges
+    }
+
+    private var hasCategoryGoalChanges: Bool {
+        categoryGoalDrafts != initialCategoryGoalDrafts
+            || categoryGoalAutoConfiguration != initialCategoryGoalAutoConfiguration
     }
 
     // MARK: - Seed
@@ -177,6 +183,8 @@ struct EditBudgetView: View {
         selectedPresetIDs = Set((budget.presetLinks ?? []).compactMap { $0.preset?.id })
         categoryGoalDrafts = BudgetCategoryGoalStore.drafts(for: budget)
         categoryGoalAutoConfiguration = BudgetCategoryGoalStore.autoConfiguration(for: budget)
+        initialCategoryGoalDrafts = categoryGoalDrafts
+        initialCategoryGoalAutoConfiguration = categoryGoalAutoConfiguration
     }
 
     private func applyScreenshotPrefillIfNeeded() {
@@ -251,13 +259,16 @@ struct EditBudgetView: View {
         budget.name = trimmedName
         budget.startDate = startDate
         budget.endDate = endDate
-        BudgetCategoryGoalStore.apply(
-            categoryGoalDrafts,
-            categories: categories,
-            budget: budget,
-            workspaceID: workspace.id,
-            modelContext: modelContext
-        )
+        if hasCategoryGoalChanges {
+            BudgetCategoryGoalStore.apply(
+                categoryGoalDrafts,
+                autoConfiguration: categoryGoalAutoConfiguration,
+                categories: categories,
+                budget: budget,
+                workspaceID: workspace.id,
+                modelContext: modelContext
+            )
+        }
 
         // Update Card Links
         let currentCardIDs = Set((budget.cardLinks ?? []).compactMap { $0.card?.id })
@@ -311,9 +322,7 @@ struct EditBudgetView: View {
             selectedCardIDs: selectedCardIDs
         )
 
-        if (try? modelContext.save()) != nil {
-            BudgetCategoryGoalStore.saveAutoConfiguration(categoryGoalAutoConfiguration, for: budget)
-        }
+        try? modelContext.save()
 
         Task {
             await LocalNotificationService.syncFromUserDefaultsIfPossible(

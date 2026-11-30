@@ -170,6 +170,7 @@ struct AddBudgetView: View {
                         cards: cards.filter { selectedCardIDs.contains($0.id) },
                         presets: presets.filter { selectedPresetIDs.contains($0.id) },
                         categories: categories, categoryGoalDrafts: categoryGoalDrafts,
+                        categoryGoalAutoConfiguration: categoryGoalAutoConfiguration,
                         excludedArchivedPresetNames: excludedArchivedPresetNames
                     ) { firstBudgetID in
                         onCreated?(firstBudgetID)
@@ -372,6 +373,7 @@ struct AddBudgetView: View {
         modelContext.insert(budget)
         BudgetCategoryGoalStore.apply(
             categoryGoalDrafts,
+            autoConfiguration: categoryGoalAutoConfiguration,
             categories: categories,
             budget: budget,
             workspaceID: workspace.id,
@@ -414,8 +416,6 @@ struct AddBudgetView: View {
             showingBudgetSaveError = true
             return
         }
-
-        BudgetCategoryGoalStore.saveAutoConfiguration(categoryGoalAutoConfiguration, for: budget)
 
         Task {
             await LocalNotificationService.syncFromUserDefaultsIfPossible(

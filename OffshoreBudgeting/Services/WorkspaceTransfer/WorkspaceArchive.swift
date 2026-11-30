@@ -162,6 +162,7 @@ struct BudgetPayload: Codable, Equatable {
     var name: String
     var startDate: Date
     var endDate: Date
+    var categoryGoalAutoConfiguration: CategoryGoalAutoConfigurationDraft? = nil
 }
 
 struct BudgetCardLinkPayload: Codable, Equatable {

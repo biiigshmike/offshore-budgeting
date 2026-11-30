@@ -75,11 +75,6 @@ struct SettingsView: View {
         Color(hex: workspace.hexColor) ?? Color(.systemBlue)
     }
 
-    private var isWorkspaceProgressHidden: Bool {
-        WorkspaceProgressPreferences.savedChoice(for: workspace) == true
-            && WorkspaceProgressService.canHideProgress(in: workspace)
-    }
-
     // MARK: - Body
 
     var body: some View {
@@ -87,7 +82,7 @@ struct SettingsView: View {
             ForEach(displayedSectionModels) { section in
                 Section {
                     ForEach(section.rows) { row in
-                        if row.id != .workspaceProgress || !isWorkspaceProgressHidden {
+                        if row.id != .workspaceProgress || !WorkspaceProgressPreferences.isHidden(for: workspace) {
                             settingsRow(for: row)
                         }
                     }

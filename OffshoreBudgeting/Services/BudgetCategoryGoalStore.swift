@@ -3,26 +3,63 @@ import SwiftData
 
 @MainActor
 enum BudgetCategoryGoalStore {
-    static func autoConfiguration(for budget: Budget) -> CategoryGoalAutoConfigurationDraft {
-        guard let key = autoConfigurationKey(for: budget),
-              let data = UserDefaults.standard.data(forKey: key),
-              let configuration = try? JSONDecoder().decode(CategoryGoalAutoConfigurationDraft.self, from: data)
-        else { return CategoryGoalAutoConfigurationDraft() }
-        return configuration.formattedForEditing()
-    }
+    private enum SaveError: LocalizedError {
+        case missingBudget, invalidGoals
 
-    static func saveAutoConfiguration(_ configuration: CategoryGoalAutoConfigurationDraft, for budget: Budget) {
-        guard let key = autoConfigurationKey(for: budget) else { return }
-        if configuration.hasGeneratedValues, let data = try? JSONEncoder().encode(configuration.normalizedForStorage()) {
-            UserDefaults.standard.set(data, forKey: key)
-        } else {
-            UserDefaults.standard.removeObject(forKey: key)
+        var errorDescription: String? {
+            switch self {
+            case .missingBudget: String(localized: "This budget is no longer available.")
+            case .invalidGoals: String(localized: "Check the category goal amounts and try again.")
+            }
         }
     }
 
-    private static func autoConfigurationKey(for budget: Budget) -> String? {
+    private static let legacyKeyPrefix = "categoryGoals.autoConfiguration."
+
+    static func autoConfiguration(for budget: Budget, defaults: UserDefaults = .standard) -> CategoryGoalAutoConfigurationDraft {
+        storedAutoConfiguration(for: budget, defaults: defaults)?.formattedForEditing() ?? CategoryGoalAutoConfigurationDraft()
+    }
+
+    static func storedAutoConfiguration(
+        for budget: Budget,
+        defaults: UserDefaults = .standard
+    ) -> CategoryGoalAutoConfigurationDraft? {
+        guard let data = budget.categoryGoalAutoConfigurationData ?? legacyData(for: budget, defaults: defaults) else { return nil }
+        return try? JSONDecoder().decode(CategoryGoalAutoConfigurationDraft.self, from: data)
+    }
+
+    static func migrateLegacyAutoConfigurations(
+        workspaceIDs: Set<UUID>,
+        modelContainer: ModelContainer,
+        defaults: UserDefaults = .standard
+    ) throws {
+        guard !workspaceIDs.isEmpty else { return }
+        let budgetIDs = defaults.dictionaryRepresentation().keys.compactMap { key -> UUID? in
+            guard key.hasPrefix(legacyKeyPrefix) else { return nil }
+            let identifiers = key.dropFirst(legacyKeyPrefix.count).split(separator: ".")
+            guard identifiers.count == 2, let workspaceID = UUID(uuidString: String(identifiers[0])),
+                  workspaceIDs.contains(workspaceID) else { return nil }
+            return UUID(uuidString: String(identifiers[1]))
+        }
+        guard !budgetIDs.isEmpty else { return }
+
+        let context = ModelContext(modelContainer)
+        context.autosaveEnabled = false
+        let descriptor = FetchDescriptor<Budget>(predicate: #Predicate {
+            budgetIDs.contains($0.id) && $0.categoryGoalAutoConfigurationData == nil
+        })
+        for budget in try context.fetch(descriptor) {
+            guard let workspaceID = budget.workspace?.id, workspaceIDs.contains(workspaceID),
+                  let data = legacyData(for: budget, defaults: defaults),
+                  (try? JSONDecoder().decode(CategoryGoalAutoConfigurationDraft.self, from: data)) != nil else { continue }
+            budget.categoryGoalAutoConfigurationData = data
+        }
+        if context.hasChanges { try context.save() }
+    }
+
+    private static func legacyData(for budget: Budget, defaults: UserDefaults) -> Data? {
         guard let workspaceID = budget.workspace?.id else { return nil }
-        return "categoryGoals.autoConfiguration.\(workspaceID.uuidString).\(budget.id.uuidString)"
+        return defaults.data(forKey: "\(legacyKeyPrefix)\(workspaceID.uuidString).\(budget.id.uuidString)")
     }
 
     /// Shared on-demand history lookup for creation and existing-budget editors.
@@ -92,17 +129,46 @@ enum BudgetCategoryGoalStore {
         return result
     }
 
+    static func save(
+        _ drafts: [UUID: CategoryGoalDraft],
+        autoConfiguration: CategoryGoalAutoConfigurationDraft,
+        categoryIDs: Set<UUID>,
+        budgetID: UUID,
+        workspaceID: UUID,
+        modelContainer: ModelContainer
+    ) throws {
+        let context = ModelContext(modelContainer)
+        context.autosaveEnabled = false
+        var budgetDescriptor = FetchDescriptor<Budget>(predicate: #Predicate {
+            $0.id == budgetID && $0.workspace?.id == workspaceID
+        })
+        budgetDescriptor.fetchLimit = 1
+        guard let budget = try context.fetch(budgetDescriptor).first else { throw SaveError.missingBudget }
+        let categories = try context.fetch(FetchDescriptor<Category>(predicate: #Predicate { $0.workspace?.id == workspaceID }))
+        guard apply(
+            drafts, autoConfiguration: autoConfiguration,
+            categories: categories.filter { categoryIDs.contains($0.id) },
+            budget: budget, workspaceID: workspaceID, modelContext: context
+        ) else { throw SaveError.invalidGoals }
+        try context.save()
+    }
+
     /// Applies only explicitly supplied categories in this budget's workspace.
     /// Other budgets, hidden categories, and historical expenses are untouched.
     @discardableResult
     static func apply(
         _ drafts: [UUID: CategoryGoalDraft],
+        autoConfiguration: CategoryGoalAutoConfigurationDraft? = nil,
         categories: [Category],
         budget: Budget,
         workspaceID: UUID,
         modelContext: ModelContext
     ) -> Bool {
         guard budget.workspace?.id == workspaceID, drafts.values.allSatisfy(\.isValid) else { return false }
+        if let autoConfiguration, autoConfiguration.hasChoice {
+            guard let data = try? JSONEncoder().encode(autoConfiguration.normalizedForStorage()) else { return false }
+            budget.categoryGoalAutoConfigurationData = data
+        }
 
         for category in categories where category.workspace?.id == workspaceID {
             guard let draft = drafts[category.id] else { continue }

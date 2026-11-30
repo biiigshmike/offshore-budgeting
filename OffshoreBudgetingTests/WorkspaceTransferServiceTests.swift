@@ -310,6 +310,8 @@ struct WorkspaceTransferServiceTests {
         #expect(imported.id != source.workspace.id)
         #expect(imported.hideWorkspaceProgress == choice)
         #expect(!WorkspaceProgressService.canHideProgress(in: imported))
+        #expect(WorkspaceProgressPreferences.isHidden(for: imported) == (choice == true))
+        #expect(WorkspaceProgressPreferences.canChangeVisibility(for: imported) == (choice == true))
     }
 
     @Test func legacyVersionOneArchive_ignoresAliasesAndPreservesFinancialRecords() throws {
@@ -552,6 +554,79 @@ struct WorkspaceTransferServiceTests {
         #expect(importedCardLinks.isEmpty)
         #expect(importedPresetLinks.isEmpty)
         #expect(importedLimits.isEmpty)
+    }
+
+    @Test(arguments: [true, false])
+    func budgetAutoConfigurationRoundTrip_remapsIncludedCategories(includesCategories: Bool) throws {
+        let context = try makeContext()
+        let source = try seedTransferWorkspace(in: context)
+        let omittedCategoryID = UUID()
+        var sourceDrafts = BudgetCategoryGoalStore.drafts(for: source.budget)
+        var sourceConfiguration = CategoryGoalAutoConfigurationDraft()
+        sourceConfiguration.apply(
+            to: &sourceDrafts,
+            categoryIDs: [source.category.id, omittedCategoryID],
+            plannedContributions: [source.category.id: 75, omittedCategoryID: 125],
+            suggestions: [:]
+        )
+        let sourceLimit = try #require(source.budget.categoryLimits?.first)
+        sourceLimit.minAmount = sourceDrafts[source.category.id]?.minimum
+        source.budget.categoryGoalAutoConfigurationData = try JSONEncoder().encode(
+            sourceConfiguration.normalizedForStorage()
+        )
+        try context.save()
+
+        let archive = try WorkspaceExportService().exportArchive(
+            for: source.workspace,
+            sections: includesCategories ? [.budgets, .categories] : [.budgets],
+            modelContext: context
+        )
+        let decoded = try WorkspaceArchiveCoding.decode(WorkspaceArchiveCoding.encode(archive))
+        let exportedConfiguration = try #require(decoded.budgets.first?.categoryGoalAutoConfiguration)
+        #expect(exportedConfiguration.isEnabled)
+        #expect(exportedConfiguration.hasGeneratedValues == includesCategories)
+        #expect(!exportedConfiguration.remappingCategories([omittedCategoryID: omittedCategoryID]).hasGeneratedValues)
+
+        let imported = try WorkspaceImportService().importArchive(
+            decoded,
+            existingWorkspaces: [source.workspace],
+            modelContext: context
+        )
+        let importedBudget = try #require(imported.budgets?.first)
+        var importedConfiguration = BudgetCategoryGoalStore.autoConfiguration(for: importedBudget)
+        #expect(importedConfiguration.isEnabled)
+        #expect(importedConfiguration.hasGeneratedValues == includesCategories)
+        #expect(!importedConfiguration.remappingCategories([source.category.id: source.category.id]).hasGeneratedValues)
+
+        if includesCategories {
+            let importedCategory = try #require(imported.categories?.first)
+            var importedDrafts = BudgetCategoryGoalStore.drafts(for: importedBudget)
+            #expect(importedCategory.id != source.category.id)
+            #expect(importedDrafts[importedCategory.id]?.minimum == 75)
+            importedConfiguration.restore(in: &importedDrafts)
+            #expect(importedDrafts[importedCategory.id]?.minimum == 25)
+            #expect(importedDrafts[importedCategory.id]?.maximum == 500)
+        }
+    }
+
+    @Test func legacyBudgetArchiveWithoutAutoConfigurationStillImports() throws {
+        let context = try makeContext()
+        let sourceWorkspaceID = UUID()
+        let archive = WorkspaceArchive(
+            exportedAt: date(2026, 6, 30),
+            sourceWorkspaceID: sourceWorkspaceID,
+            selectedSections: [.budgets],
+            workspace: WorkspacePayload(id: sourceWorkspaceID, name: "Legacy", hexColor: "#3B82F6"),
+            budgets: [BudgetPayload(id: UUID(), name: "June", startDate: date(2026, 6, 1), endDate: date(2026, 6, 30))]
+        )
+        let decoded = try WorkspaceArchiveCoding.decode(WorkspaceArchiveCoding.encode(archive))
+        #expect(decoded.schemaVersion == 1)
+        #expect(decoded.budgets.first?.categoryGoalAutoConfiguration == nil)
+
+        let imported = try WorkspaceImportService().importArchive(decoded, existingWorkspaces: [], modelContext: context)
+        let budget = try #require(imported.budgets?.first)
+        #expect(budget.categoryGoalAutoConfigurationData == nil)
+        #expect(!BudgetCategoryGoalStore.autoConfiguration(for: budget).isEnabled)
     }
 
     @Test func invalidArchivesFailWithoutInsertingWorkspace() throws {

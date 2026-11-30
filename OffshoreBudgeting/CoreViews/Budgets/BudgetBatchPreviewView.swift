@@ -8,6 +8,7 @@ struct BudgetBatchPreviewView: View {
     let presets: [Preset]
     let categories: [Category]
     let categoryGoalDrafts: [UUID: CategoryGoalDraft]
+    let categoryGoalAutoConfiguration: CategoryGoalAutoConfigurationDraft
     let excludedArchivedPresetNames: [String]
     let onCreated: (UUID) -> Void
 
@@ -110,6 +111,7 @@ struct BudgetBatchPreviewView: View {
             let budgets = try BudgetBatchCreationService.create(
                 workspace: workspace, preview: preview, cards: cards, presets: presets,
                 categories: categories, categoryGoalDrafts: categoryGoalDrafts,
+                categoryGoalAutoConfiguration: categoryGoalAutoConfiguration,
                 allowOverlaps: allowOverlaps, modelContext: modelContext
             )
             Task {

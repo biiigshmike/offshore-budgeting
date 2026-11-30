@@ -297,7 +297,7 @@ private struct SettingsMaintenanceView: View {
 
     private var hideWorkspaceProgress: Binding<Bool> {
         Binding(
-            get: { WorkspaceProgressPreferences.savedChoice(for: workspace) ?? false },
+            get: { WorkspaceProgressPreferences.isHidden(for: workspace) },
             set: { isHidden in
                 do {
                     try WorkspaceProgressPreferences.saveChoice(isHidden, for: workspace) {
@@ -312,7 +312,7 @@ private struct SettingsMaintenanceView: View {
 
     var body: some View {
         List {
-            if WorkspaceProgressService.canHideProgress(in: workspace) {
+            if WorkspaceProgressPreferences.canChangeVisibility(for: workspace) {
                 Section {
                     Toggle("Hide Workspace Progress", isOn: hideWorkspaceProgress)
                         .toggleStyle(.switch)

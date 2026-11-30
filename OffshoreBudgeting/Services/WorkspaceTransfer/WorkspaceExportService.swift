@@ -30,6 +30,7 @@ struct WorkspaceExportService {
         let budgetCardLinks = sections.contains(.budgets) ? try fetchBudgetCardLinks(workspaceID: workspaceID, modelContext: modelContext) : []
         let budgetPresetLinks = sections.contains(.budgets) || sections.contains(.presets) ? try fetchBudgetPresetLinks(workspaceID: workspaceID, modelContext: modelContext) : []
         let budgetCategoryLimits = sections.contains(.budgets) ? try fetchBudgetCategoryLimits(workspaceID: workspaceID, modelContext: modelContext) : []
+        let exportedCategoryIDs = Dictionary(uniqueKeysWithValues: Set(categories.map(\.id)).map { ($0, $0) })
 
         var completedSteps = WorkspaceProgressService.completedSteps(in: workspace)
         if !cards.isEmpty { completedSteps.insert(.card) }
@@ -53,12 +54,14 @@ struct WorkspaceExportService {
                 categoryGoalAutoConfiguration: workspace.categoryGoalAutoConfiguration,
                 hideWorkspaceProgress: WorkspaceProgressPreferences.savedChoice(for: workspace)
             ),
-            budgets: budgets.map {
-                BudgetPayload(
-                    id: $0.id,
-                    name: $0.name,
-                    startDate: $0.startDate,
-                    endDate: $0.endDate
+            budgets: budgets.map { budget in
+                let configuration = BudgetCategoryGoalStore.storedAutoConfiguration(for: budget)
+                return BudgetPayload(
+                    id: budget.id,
+                    name: budget.name,
+                    startDate: budget.startDate,
+                    endDate: budget.endDate,
+                    categoryGoalAutoConfiguration: configuration?.remappingCategories(exportedCategoryIDs)
                 )
             },
             budgetCardLinks: budgetCardLinks.map {

@@ -12,13 +12,15 @@ struct CategoryGoalsEditorView: View {
     let replacesExistingGoals: Bool
     let persistsGoals: Bool
     let autoConfigurePlannedContributions: [UUID: Double]?
-    let onSave: ([UUID: CategoryGoalDraft], CategoryGoalAutoConfigurationDraft) -> Void
+    let onSave: ([UUID: CategoryGoalDraft], CategoryGoalAutoConfigurationDraft) throws -> Void
 
     @Environment(\.dismiss) private var dismiss
     @State private var autoConfigure: Bool
     @State private var generatedValues: CategoryGoalAutoConfigurationDraft
     @State private var maximumSuggestions: [UUID: CategoryGoalSuggestion]?
     @State private var showingHistoryError = false
+    @State private var showingSaveError = false
+    @State private var saveErrorMessage = ""
     @State private var showingAddCategory = false
     @State private var drafts: [UUID: CategoryGoalDraft]
 
@@ -34,7 +36,7 @@ struct CategoryGoalsEditorView: View {
         persistsGoals: Bool = false,
         autoConfigurePlannedContributions: [UUID: Double]? = nil,
         autoConfiguration: CategoryGoalAutoConfigurationDraft = CategoryGoalAutoConfigurationDraft(),
-        onSave: @escaping ([UUID: CategoryGoalDraft], CategoryGoalAutoConfigurationDraft) -> Void
+        onSave: @escaping ([UUID: CategoryGoalDraft], CategoryGoalAutoConfigurationDraft) throws -> Void
     ) {
         self.workspace = workspace
         self.categories = categories
@@ -47,7 +49,7 @@ struct CategoryGoalsEditorView: View {
         self.autoConfigurePlannedContributions = autoConfigurePlannedContributions
         self.onSave = onSave
         _drafts = State(initialValue: drafts)
-        _autoConfigure = State(initialValue: autoConfiguration.hasGeneratedValues)
+        _autoConfigure = State(initialValue: autoConfiguration.isEnabled)
         _generatedValues = State(initialValue: autoConfiguration)
     }
 
@@ -146,14 +148,24 @@ struct CategoryGoalsEditorView: View {
             } message: {
                 Text("Minimums are still configured from your presets. Maximums were left unchanged. Turn Auto-Configure off and on to try again.")
             }
+            .alert("Couldn’t Save Category Goals", isPresented: $showingSaveError) {
+                Button("OK", role: .cancel) { }
+            } message: {
+                Text(saveErrorMessage)
+            }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel") { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button(persistsGoals ? "Save" : "Done") {
-                        onSave(drafts, generatedValues)
-                        dismiss()
+                        do {
+                            try onSave(drafts, generatedValues)
+                            dismiss()
+                        } catch {
+                            saveErrorMessage = error.localizedDescription
+                            showingSaveError = true
+                        }
                     }
                     .disabled(!drafts.values.allSatisfy(\.isValid))
                     .tint(.accentColor)

@@ -1,8 +1,11 @@
 import Foundation
 
-/// Tracks only generated fields so turning Auto-Configure off preserves manual edits.
+/// Tracks the switch and generated fields so turning Auto-Configure off preserves manual edits.
 struct CategoryGoalAutoConfigurationDraft: Codable, Equatable {
+    var isEnabled: Bool { enabled ?? hasGeneratedValues }
+    var hasChoice: Bool { enabled != nil || hasGeneratedValues }
     var hasGeneratedValues: Bool { !generatedMinimums.isEmpty || !generatedMaximums.isEmpty }
+    private var enabled: Bool? = nil
     private var previousMinimums: [UUID: String] = [:]
     private var generatedMinimums: [UUID: String] = [:]
     private var previousMaximums: [UUID: String] = [:]
@@ -11,16 +14,36 @@ struct CategoryGoalAutoConfigurationDraft: Codable, Equatable {
     /// Persist amounts in a locale-independent format; drafts still restore the original
     /// input verbatim when the toggle is turned off before saving.
     func normalizedForStorage() -> Self {
-        mapAmounts { text in
+        var result = mapAmounts { text in
             guard let amount = CurrencyFormatter.parseAmount(text), amount.isFinite, amount >= 0 else { return "" }
             return String(amount)
         }
+        result.enabled = isEnabled
+        return result
     }
 
     func formattedForEditing() -> Self {
         mapAmounts { text in
             Double(text).map { CurrencyFormatter.editingString(from: $0) } ?? ""
         }
+    }
+
+    func remappingCategories(_ categoryIDs: [UUID: UUID]) -> Self {
+        func remap(_ amounts: [UUID: String]) -> [UUID: String] {
+            amounts.reduce(into: [:]) { result, entry in
+                if let categoryID = categoryIDs[entry.key] {
+                    result[categoryID] = entry.value
+                }
+            }
+        }
+
+        var result = self
+        result.enabled = isEnabled
+        result.previousMinimums = remap(previousMinimums)
+        result.generatedMinimums = remap(generatedMinimums)
+        result.previousMaximums = remap(previousMaximums)
+        result.generatedMaximums = remap(generatedMaximums)
+        return result
     }
 
     private func mapAmounts(_ transform: (String) -> String) -> Self {
@@ -39,6 +62,7 @@ struct CategoryGoalAutoConfigurationDraft: Codable, Equatable {
         suggestions: [UUID: CategoryGoalSuggestion],
         replacesExistingGoals: Bool = false
     ) {
+        enabled = true
         for categoryID in categoryIDs {
             var draft = drafts[categoryID] ?? CategoryGoalDraft()
             let enteredMinimum = draft.minimum
@@ -78,5 +102,6 @@ struct CategoryGoalAutoConfigurationDraft: Codable, Equatable {
             drafts[categoryID] = draft
         }
         self = CategoryGoalAutoConfigurationDraft()
+        enabled = false
     }
 }

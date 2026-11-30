@@ -364,7 +364,7 @@ struct WorkspaceProgressServiceTests {
                 if let legacyChoice {
                     defaults.set(legacyChoice, forKey: WorkspaceProgressPreferences.hiddenKey(workspaceID: workspace.id))
                 }
-                try WorkspaceProgressPreferences.migrateLegacyChoice(for: workspace, defaults: defaults) {
+                try WorkspaceProgressPreferences.restoreChoice(for: workspace, defaults: defaults) {
                     try context.save()
                 }
             }
@@ -381,10 +381,42 @@ struct WorkspaceProgressServiceTests {
         #expect(unset.hideWorkspaceProgress == nil)
 
         defaults.set(true, forKey: WorkspaceProgressPreferences.hiddenKey(workspaceID: visible.id))
-        WorkspaceProgressPreferences.migrateLegacyChoice(for: visible, defaults: defaults) {
+        WorkspaceProgressPreferences.restoreChoice(for: visible, defaults: defaults) {
             Issue.record("A persisted choice should prevent migration")
         }
         #expect(WorkspaceProgressPreferences.savedChoice(for: visible, defaults: defaults) == false)
+        #expect(defaults.object(forKey: WorkspaceProgressPreferences.hiddenKey(workspaceID: visible.id)) as? Bool == false)
+    }
+
+    @Test(arguments: [true, false])
+    func recoversChoiceForCompletedWorkspaceWhenModelValueIsMissing(isHidden: Bool) throws {
+        let context = try makeContext()
+        let workspace = Workspace(name: "Personal", hexColor: "#3B82F6")
+        let other = Workspace(name: "Work", hexColor: "#10B981")
+        context.insert(workspace)
+        context.insert(other)
+        for step in WorkspaceProgressStep.allCases {
+            WorkspaceProgressService.markCompleted(step, in: workspace)
+        }
+        let suiteName = UUID().uuidString
+        let defaults = try #require(UserDefaults(suiteName: suiteName))
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+
+        try WorkspaceProgressPreferences.saveChoice(isHidden, for: workspace, defaults: defaults) {
+            try context.save()
+        }
+
+        // A restored workspace can contain the milestones while its optional choice is absent.
+        workspace.hideWorkspaceProgress = nil
+        try context.save()
+        #expect(WorkspaceProgressService.percentage(in: workspace) == 100)
+        #expect(WorkspaceProgressPreferences.isHidden(for: workspace, defaults: defaults) == isHidden)
+        #expect(WorkspaceProgressPreferences.savedChoice(for: other, defaults: defaults) == nil)
+
+        try WorkspaceProgressPreferences.restoreChoice(for: workspace, defaults: defaults) {
+            try context.save()
+        }
+        #expect(workspace.hideWorkspaceProgress == isHidden)
     }
 
     @Test func failedChoiceSaveRestoresPriorValueAndCanRetryMigration() throws {
@@ -396,22 +428,23 @@ struct WorkspaceProgressServiceTests {
         defaults.set(true, forKey: WorkspaceProgressPreferences.hiddenKey(workspaceID: workspace.id))
 
         #expect(throws: SaveError.unavailable) {
-            try WorkspaceProgressPreferences.migrateLegacyChoice(for: workspace, defaults: defaults) {
+            try WorkspaceProgressPreferences.restoreChoice(for: workspace, defaults: defaults) {
                 throw SaveError.unavailable
             }
         }
         #expect(workspace.hideWorkspaceProgress == nil)
         #expect(WorkspaceProgressPreferences.savedChoice(for: workspace, defaults: defaults) == true)
 
-        WorkspaceProgressPreferences.migrateLegacyChoice(for: workspace, defaults: defaults) {}
+        WorkspaceProgressPreferences.restoreChoice(for: workspace, defaults: defaults) {}
         #expect(workspace.hideWorkspaceProgress == true)
 
         #expect(throws: SaveError.unavailable) {
-            try WorkspaceProgressPreferences.saveChoice(false, for: workspace) {
+            try WorkspaceProgressPreferences.saveChoice(false, for: workspace, defaults: defaults) {
                 throw SaveError.unavailable
             }
         }
         #expect(workspace.hideWorkspaceProgress == true)
+        #expect(defaults.bool(forKey: WorkspaceProgressPreferences.hiddenKey(workspaceID: workspace.id)))
     }
 
     private func insertCoreRecords(in workspace: Workspace, context: ModelContext) {

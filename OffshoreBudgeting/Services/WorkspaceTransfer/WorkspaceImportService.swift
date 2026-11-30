@@ -114,6 +114,11 @@ struct WorkspaceImportService {
                     endDate: payload.endDate,
                     workspace: importedWorkspace
                 )
+                if let configuration = payload.categoryGoalAutoConfiguration {
+                    budget.categoryGoalAutoConfigurationData = try JSONEncoder().encode(
+                        configuration.remappingCategories(categoryIDMap)
+                    )
+                }
                 modelContext.insert(budget)
                 budgetsByOldID[payload.id] = budget
             }

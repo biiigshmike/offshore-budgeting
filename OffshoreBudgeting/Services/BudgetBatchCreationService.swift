@@ -66,6 +66,7 @@ enum BudgetBatchCreationService {
         presets: [Preset],
         categories: [Category],
         categoryGoalDrafts: [UUID: CategoryGoalDraft],
+        categoryGoalAutoConfiguration: CategoryGoalAutoConfigurationDraft? = nil,
         allowOverlaps: Bool,
         modelContext: ModelContext,
         save: (() throws -> Void)? = nil
@@ -102,7 +103,10 @@ enum BudgetBatchCreationService {
         for draft in preview.drafts {
             let budget = Budget(name: draft.name, startDate: draft.startDate, endDate: draft.endDate, workspace: workspace)
             modelContext.insert(budget)
-            BudgetCategoryGoalStore.apply(categoryGoalDrafts, categories: categories, budget: budget, workspaceID: workspace.id, modelContext: modelContext)
+            BudgetCategoryGoalStore.apply(
+                categoryGoalDrafts, autoConfiguration: categoryGoalAutoConfiguration,
+                categories: categories, budget: budget, workspaceID: workspace.id, modelContext: modelContext
+            )
             for card in cards { modelContext.insert(BudgetCardLink(budget: budget, card: card)) }
             var expenses: [PlannedExpense] = []
             for preset in activePresets {

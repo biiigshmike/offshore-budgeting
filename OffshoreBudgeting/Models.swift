@@ -395,6 +395,7 @@ final class Budget {
 
     var startDate: Date = Date.now
     var endDate: Date = Date.now
+    var categoryGoalAutoConfigurationData: Data? = nil
 
     @Relationship(inverse: \Workspace.budgets)
     var workspace: Workspace? = nil
