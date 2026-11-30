@@ -344,6 +344,7 @@ private struct AllocationAccountTileView: View {
             RoundedRectangle(cornerRadius: 18, style: .continuous)
                 .stroke(backgroundColor.opacity(0.6), lineWidth: 1)
         )
+        .shadow(radius: 6, y: 3)
     }
 }
 
