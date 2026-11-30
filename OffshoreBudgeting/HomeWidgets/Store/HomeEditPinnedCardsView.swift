@@ -57,6 +57,7 @@ struct HomeEditPinnedCardsView: View {
                 } else {
                     ForEach($pinnedItems) { $item in
                         row(item: $item)
+                            .swipeActionRowHeight(isEnabled: isEditing)
                             .moveDisabled(!isEditing)
                             .deleteDisabled(!isEditing)
                     }

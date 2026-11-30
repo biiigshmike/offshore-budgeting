@@ -112,11 +112,9 @@ struct AllocationAccountView: View {
                             }
                         }
                     }
-                    .contextMenu { accountActions(account) }
-                    .swipeActions(edge: .leading, allowsFullSwipe: false) {
+                    .rowActions(allowsFullLeadingSwipe: false, allowsFullTrailingSwipe: false) {
                         editAccountButton(account)
-                    }
-                    .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                    } trailing: {
                         archiveOrDeleteAccountButton(account)
                     }
                 }

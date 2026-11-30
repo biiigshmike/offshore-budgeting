@@ -97,11 +97,9 @@ struct CardsView: View {
                         CardMenuLabel(card: card)
                             .labelStyle(CardListLabelStyle())
                     }
-                    .contextMenu { cardActions(card) }
-                    .swipeActions(edge: .leading, allowsFullSwipe: false) {
+                    .rowActions(allowsFullLeadingSwipe: false, allowsFullTrailingSwipe: false) {
                         editCardButton(card)
-                    }
-                    .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                    } trailing: {
                         deleteCardButton(card)
                     }
                 }

@@ -1,6 +1,15 @@
 import SwiftUI
 
 extension View {
+    /// Gives Catalyst's native swipe actions room to show captions below their buttons.
+    func swipeActionRowHeight(isEnabled: Bool = true) -> some View {
+        #if targetEnvironment(macCatalyst)
+        frame(minHeight: isEnabled ? 64 : nil)
+        #else
+        self
+        #endif
+    }
+
     /// Keeps the native context menu and both swipe edges backed by the same actions.
     func rowActions<Leading: View, Trailing: View>(
         allowsFullLeadingSwipe: Bool = true,
@@ -11,16 +20,17 @@ extension View {
         let leadingActions = leading()
         let trailingActions = trailing()
 
-        return contextMenu {
-            leadingActions
-            trailingActions
-        }
-        .swipeActions(edge: .leading, allowsFullSwipe: allowsFullLeadingSwipe) {
-            leadingActions
-        }
-        .swipeActions(edge: .trailing, allowsFullSwipe: allowsFullTrailingSwipe) {
-            trailingActions
-        }
+        return swipeActionRowHeight()
+            .contextMenu {
+                leadingActions
+                trailingActions
+            }
+            .swipeActions(edge: .leading, allowsFullSwipe: allowsFullLeadingSwipe) {
+                leadingActions
+            }
+            .swipeActions(edge: .trailing, allowsFullSwipe: allowsFullTrailingSwipe) {
+                trailingActions
+            }
     }
 
     func rowActions<Trailing: View>(
@@ -29,11 +39,12 @@ extension View {
     ) -> some View {
         let trailingActions = trailing()
 
-        return contextMenu {
-            trailingActions
-        }
-        .swipeActions(edge: .trailing, allowsFullSwipe: allowsFullTrailingSwipe) {
-            trailingActions
-        }
+        return swipeActionRowHeight()
+            .contextMenu {
+                trailingActions
+            }
+            .swipeActions(edge: .trailing, allowsFullSwipe: allowsFullTrailingSwipe) {
+                trailingActions
+            }
     }
 }
