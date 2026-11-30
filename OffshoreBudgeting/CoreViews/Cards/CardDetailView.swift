@@ -29,6 +29,7 @@ struct CardDetailView: View {
     @AppStorage("general_excludeFutureVariableExpensesFromCalculations")
     private var excludeFutureVariableExpensesFromCalculationsDefault: Bool = false
 
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
     @Environment(\.appCommandHub) private var commandHub
@@ -75,6 +76,7 @@ struct CardDetailView: View {
 
     // MARK: - Filters / UI State
 
+    @State private var hasRoomForSideBySideSummary = false
     @State private var didInitializeDateRange: Bool = false
     @State private var draftStartDate: Date = .now
     @State private var draftEndDate: Date = .now
@@ -620,47 +622,108 @@ struct CardDetailView: View {
 
     @ViewBuilder
     private func listContent(derived: CardDetailDerivedState) -> some View {
+        let showsSideBySideSummary = hasRoomForSideBySideSummary && !dynamicTypeSize.isAccessibilitySize
+
         List {
-            heroSection
-            totalSpentSection(derived)
+            heroSection(derived, showsSideBySideSummary: showsSideBySideSummary)
+            if !showsSideBySideSummary {
+                totalSpentSection(derived)
+            }
             expensesSection(derived)
         }
     }
 
-    private var heroSection: some View {
-        Section {
-            HeroCardRow(
-                title: card.name,
-                theme: cardThemeOption(from: card.theme),
-                effect: cardEffectOption(from: card.effect)
-            )
-            .listRowInsets(EdgeInsets(top: 10, leading: 16, bottom: 10, trailing: 16))
+    private func heroSection(_ derived: CardDetailDerivedState, showsSideBySideSummary: Bool) -> some View {
+        let compactArtworkWidth: CGFloat = 320
+        let heroHorizontalPadding: CGFloat = 16
+
+        return Section {
+            Group {
+                if showsSideBySideSummary {
+                    HStack(spacing: 16) {
+                        heroCard
+                            .frame(width: compactArtworkWidth)
+                            .padding(.horizontal, heroHorizontalPadding)
+                            .padding(.vertical, 18)
+                            .background(Color(.secondarySystemGroupedBackground), in: .rect(cornerRadius: 20))
+
+                        spendingSummaryColumn(derived)
+                    }
+                } else {
+                    heroCard
+                        .frame(maxWidth: 520)
+                        .frame(maxWidth: .infinity)
+                        .padding(.horizontal, heroHorizontalPadding)
+                        .padding(.vertical, 18)
+                }
+            }
+            .frame(minWidth: 0, maxWidth: .infinity)
+            .onGeometryChange(for: Bool.self) { proxy in
+                proxy.size.width >= 720
+            } action: { hasRoom in
+                hasRoomForSideBySideSummary = hasRoom
+            }
+            .listRowInsets(EdgeInsets())
+            .listRowBackground(showsSideBySideSummary ? Color.clear : nil)
             .listRowSeparator(.hidden)
         }
     }
 
+    private var heroCard: some View {
+        CardVisualView(
+            title: card.name,
+            theme: cardThemeOption(from: card.theme),
+            effect: cardEffectOption(from: card.effect)
+        )
+    }
+
+    private func spendingSummaryColumn(_ derived: CardDetailDerivedState) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("Total Spent")
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(.secondary)
+                .accessibilityAddTraits(.isHeader)
+                .padding(.horizontal, 16)
+
+            spendingStatement(derived)
+                .frame(idealHeight: 88)
+                .fixedSize(horizontal: false, vertical: true)
+
+            spendingFooter
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.horizontal, 16)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
     private func totalSpentSection(_ derived: CardDetailDerivedState) -> some View {
         Section {
-            TotalSpentStatementRow(
-                total: derived.displayTotal,
-                heatMapStops: derived.heatMapStops
-            )
-            .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0))
-
+            spendingStatement(derived)
+                .listRowInsets(EdgeInsets())
         } header: {
             Text("Total Spent")
         } footer: {
-            VStack(alignment: .leading, spacing: 8) {
-                Button("How is this calculated?", systemImage: "info.circle") {
-                    activeModal = .calculationHelp
-                }
-                .buttonStyle(.plain)
-                .foregroundStyle(.tint)
-                .font(.subheadline)
-                .padding(.vertical, 4)
+            spendingFooter
+        }
+    }
 
-                Text("Total Spent shows planned expenses and debit purchases for the selected view. Credits and adjustments remain in card history and do not contribute to this gross spending total.")
+    private func spendingStatement(_ derived: CardDetailDerivedState) -> some View {
+        TotalSpentStatementRow(total: derived.displayTotal, heatMapStops: derived.heatMapStops)
+    }
+
+    private var spendingFooter: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Button("How is this calculated?", systemImage: "info.circle") {
+                activeModal = .calculationHelp
             }
+            .buttonStyle(.plain)
+            .foregroundStyle(.tint)
+            .font(.subheadline)
+            .padding(.vertical, 4)
+
+            Text("Total Spent shows planned expenses and debit purchases for the selected view. Credits and adjustments remain in card history and do not contribute to this gross spending total.")
         }
     }
 
@@ -1349,28 +1412,6 @@ private struct CategorySpendSlice: Identifiable {
 
     var start: Double = 0
     var end: Double = 0
-}
-
-// MARK: - Hero Card Row
-
-private struct HeroCardRow: View {
-    let title: String
-    let theme: CardThemeOption
-    let effect: CardEffectOption
-
-    private let maxHeroWidth: CGFloat = 520
-
-    var body: some View {
-        HStack {
-            Spacer(minLength: 0)
-
-            CardVisualView(title: title, theme: theme, effect: effect)
-                .frame(maxWidth: maxHeroWidth)
-
-            Spacer(minLength: 0)
-        }
-        .padding(.vertical, 8)
-    }
 }
 
 // MARK: - Date Pill Button
