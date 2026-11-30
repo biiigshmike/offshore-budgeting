@@ -2643,6 +2643,47 @@
         }
       }
     },
+    "A positive balance means they owe you. A negative balance means you owe them." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الرصيد الموجب يعني أنهم مدينون لك. الرصيد السالب يعني أنك مدين لهم."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bei einem positiven Saldo schuldet dir die andere Person Geld. Bei einem negativen Saldo schuldest du ihr Geld."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un saldo positivo significa que te deben dinero. Un saldo negativo significa que les debes dinero."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un solde positif signifie que l’autre personne vous doit de l’argent. Un solde négatif signifie que vous lui en devez."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um saldo positivo significa que a outra pessoa deve a você. Um saldo negativo significa que você deve a ela."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "余额为正表示对方欠你钱。余额为负表示你欠对方钱。"
+          }
+        }
+      }
+    },
     "A positive difference means costs were higher than planned. A negative difference means they were lower. Each expense is compared with its own original planned amount, even if you have since changed the preset. Averages and comparisons include recorded costs and estimates for past expenses. Averages are per expense, not per chart period. Hiding future expenses does not exclude them from calculations." : {
       "localizations" : {
         "ar" : {
@@ -3086,6 +3127,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "辅助功能改进"
+          }
+        }
+      }
+    },
+    "Account Balance" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "رصيد الحساب"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kontostand"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saldo de la cuenta"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solde du compte"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saldo da conta"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "账户余额"
           }
         }
       }
@@ -3893,6 +3974,87 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "积极的"
+          }
+        }
+      }
+    },
+    "Activity" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "النشاط"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktivitäten"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Actividad"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activité"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Atividade"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "活动"
+          }
+        }
+      }
+    },
+    "Activity • %@" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "النشاط • %@"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktivitäten • %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Actividad • %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activité • %@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Atividade • %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "活动 • %@"
           }
         }
       }
@@ -10242,6 +10404,7 @@
       }
     },
     "Balance" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -16828,6 +16991,88 @@
         }
       }
     },
+    "Charge Subtotal" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المجموع الفرعي للرسوم"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zwischensumme der Belastungen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Subtotal de cargos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sous-total des charges"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Subtotal de cobranças"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "费用小计"
+          }
+        }
+      }
+    },
+    "Charges" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الرسوم"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Belastungen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cargos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Charges"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cobranças"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "费用"
+          }
+        }
+      }
+    },
     "Chart period total" : {
       "comment" : "The total amount spent during a given time period, before any expenses are subtracted.",
       "isCommentAutoGenerated" : true,
@@ -19317,6 +19562,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "结算金额"
+          }
+        }
+      }
+    },
+    "Closing Balance" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الرصيد الختامي"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Endsaldo"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saldo final"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solde final"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saldo final"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "期末余额"
           }
         }
       }
@@ -47743,6 +48029,47 @@
         }
       }
     },
+    "Net Settlements" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "صافي التسويات"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nettoausgleich"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Liquidaciones netas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Règlements nets"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acertos líquidos"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "结算净额"
+          }
+        }
+      }
+    },
     "New Actual Income" : {
       "localizations" : {
         "ar" : {
@@ -56238,6 +56565,47 @@
         }
       }
     },
+    "Opening Balance" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الرصيد الافتتاحي"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anfangssaldo"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saldo inicial"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solde initial"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saldo inicial"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "期初余额"
+          }
+        }
+      }
+    },
     "Opening Offshore quick add." : {
       "localizations" : {
         "ar" : {
@@ -57384,6 +57752,7 @@
     },
     "Period Activity • %@" : {
       "comment" : "A section header that describes the total charge activity for a given date range and categories. The value inside the parentheses is formatted as currency.",
+      "extractionState" : "stale",
       "isCommentAutoGenerated" : true,
       "localizations" : {
         "ar" : {
@@ -69984,6 +70353,47 @@
         }
       }
     },
+    "Selected Dates" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "التواريخ المحددة"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ausgewählter Zeitraum"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fechas seleccionadas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dates sélectionnées"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Datas selecionadas"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "所选日期"
+          }
+        }
+      }
+    },
     "Send Feedback" : {
       "localizations" : {
         "ar" : {
@@ -72104,6 +72514,7 @@
     },
     "Shows filtered charge activity for the selected date range and categories." : {
       "comment" : "A footer description for the \"Period Activity\" section in the allocation account detail view.",
+      "extractionState" : "stale",
       "isCommentAutoGenerated" : true,
       "localizations" : {
         "ar" : {
@@ -75200,6 +75611,47 @@
         }
       }
     },
+    "Start with the balance before the first selected day, then add all charges and signed settlements through the last selected day." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ابدأ بالرصيد قبل أول يوم محدد، ثم أضف كل الرسوم والتسويات الموجبة والسالبة حتى آخر يوم محدد."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zum Saldo vor dem ersten ausgewählten Tag kommen alle Belastungen sowie positiven und negativen Ausgleiche bis einschließlich zum letzten ausgewählten Tag hinzu."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parte del saldo anterior al primer día seleccionado y suma todos los cargos y las liquidaciones positivas y negativas hasta el último día seleccionado, inclusive."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Partez du solde avant le premier jour sélectionné, puis ajoutez toutes les charges et tous les règlements positifs et négatifs jusqu’au dernier jour sélectionné inclus."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parta do saldo anterior ao primeiro dia selecionado e some todas as cobranças e acertos positivos e negativos até o último dia selecionado, inclusive."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "从所选首日之前的余额开始，加上截至所选最后一天（含当天）的所有费用和正负结算金额。"
+          }
+        }
+      }
+    },
     "Start with the income you expect and subtract your share of the original planned costs." : {
       "localizations" : {
         "ar" : {
@@ -77037,6 +77489,88 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "每创建一条自动化后都进行测试。如果解析失败，请重新检查目标变量是否映射到了正确的“快捷指令输入”详情，以及已安装的快捷指令版本是否与你正在遵循的说明一致。\\n\\n避免一开始就创建大量几乎重复的自动化。先从一条开始，确认它能从真实消息或交易中运行，然后只在确有需要时再扩展。"
+          }
+        }
+      }
+    },
+    "The account balance adds charges and signed settlements across all dates." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يجمع رصيد الحساب الرسوم والتسويات الموجبة والسالبة عبر جميع التواريخ."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Kontostand ergibt sich aus allen Belastungen sowie positiven und negativen Ausgleichen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El saldo de la cuenta suma los cargos y las liquidaciones positivas y negativas de todas las fechas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le solde du compte additionne les charges et les règlements positifs et négatifs sur toutes les dates."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O saldo da conta soma as cobranças e os acertos positivos e negativos de todas as datas."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "账户余额是所有日期的费用与正负结算金额之和。"
+          }
+        }
+      }
+    },
+    "The activity total counts only charges that match the selected dates, categories, and search. The heat map colors reflect the categories in the activity list." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يحسب إجمالي النشاط الرسوم المطابقة للتواريخ والفئات والبحث فقط. تعكس ألوان الخريطة الحرارية الفئات في قائمة النشاط."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Aktivitätssumme enthält nur Belastungen, die zu den ausgewählten Daten, Kategorien und zur Suche passen. Die Farben der Heatmap zeigen die Kategorien in der Aktivitätenliste."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El total de actividad solo incluye los cargos que coinciden con las fechas, categorías y búsqueda. Los colores del mapa de calor reflejan las categorías de la lista de actividad."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le total de l’activité comprend uniquement les charges qui correspondent aux dates, aux catégories et à la recherche. Les couleurs de la carte thermique reflètent les catégories de la liste d’activité."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O total da atividade inclui apenas as cobranças que correspondem às datas, categorias e busca. As cores do mapa de calor refletem as categorias da lista de atividades."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "活动总额只包含符合所选日期、类别和搜索条件的费用。热图颜色反映活动列表中的类别。"
           }
         }
       }
@@ -79037,6 +79571,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "面板标签页上的支出趋势小组件现在支持按下图表中的任意柱形，以显示该期间的支出。"
+          }
+        }
+      }
+    },
+    "The smaller amount under each entry is the running balance after that entry, including earlier activity." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المبلغ الأصغر أسفل كل عملية هو الرصيد الجاري بعدها، ويشمل النشاط السابق."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der kleinere Betrag unter jedem Eintrag zeigt den Saldo direkt nach diesem Eintrag. Frühere Aktivitäten fließen mit ein."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El importe más pequeño debajo de cada movimiento es el saldo acumulado justo después de ese movimiento e incluye la actividad anterior."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le montant en plus petit sous chaque opération indique le solde après cette opération, en tenant compte de l’activité précédente."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O valor menor abaixo de cada lançamento é o saldo acumulado após esse lançamento, incluindo a atividade anterior."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每笔记录下方较小的金额是该笔记录之后的累计余额，包含此前的活动。"
           }
         }
       }

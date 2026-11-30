@@ -26,6 +26,14 @@ enum AllocationLedgerService {
         let isLinkedSettlement: Bool
     }
 
+    struct PeriodSummary {
+        var openingBalance: Double = 0
+        var charges: Double = 0
+        var settlements: Double = 0
+
+        var closingBalance: Double { openingBalance + charges + settlements }
+    }
+
     // MARK: - Balance
 
     static func balance(for account: AllocationAccount) -> Double {
@@ -46,6 +54,23 @@ enum AllocationLedgerService {
             .reduce(0) { partial, row in
                 partial + max(0, row.amount)
             }
+    }
+
+    static func periodSummary(in rows: [LedgerRow], during dates: Range<Date>) -> PeriodSummary {
+        var summary = PeriodSummary()
+
+        for row in rows where row.date < dates.upperBound {
+            if row.date < dates.lowerBound {
+                summary.openingBalance += row.amount
+            } else {
+                switch row.type {
+                case .charge: summary.charges += row.amount
+                case .settlement: summary.settlements += row.amount
+                }
+            }
+        }
+
+        return summary
     }
 
     static func chargeActivity(

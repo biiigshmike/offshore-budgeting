@@ -97,6 +97,7 @@ final class DetailListAccessoryUITests: XCTestCase {
         app.launchArguments = [
             "-uiTesting", "-uiTestingReset", "-uiTestScenarioBudgetMenus", "-uiTestCategoryDetailHistory",
             "-uiTestDetailListReconciliation", "-tips_seenKeys", "tip.home.v1,tip.cards.v1,tip.carddetail.v1",
+            "-general_defaultBudgetingPeriod", "monthly", "-general_currencyCode", "USD",
             "-AppleLanguages", "(en)", "-AppleLocale", "en_US"
         ]
         app.launch()
@@ -130,8 +131,33 @@ final class DetailListAccessoryUITests: XCTestCase {
         XCTAssertTrue(categories.waitForExistence(timeout: 5))
         XCTAssertEqual(categories.value as? String, "No category filter")
         XCTAssertFalse(app.buttons["detailList.expenseType"].exists)
+        let balance = app.staticTexts["reconciliation.accountBalance"]
+        XCTAssertEqual(balance.value as? String, "$5.00")
+        XCTAssertTrue(app.staticTexts["Activity • $5.00"].exists)
+        let runningBalance = app.staticTexts.matching(
+            NSPredicate(format: "label CONTAINS %@", "Running balance $5.00")
+        ).firstMatch
+        XCTAssertTrue(runningBalance.exists)
+
         categories.tap()
         app.buttons["Deselect All"].tap()
+        app.navigationBars.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        XCTAssertTrue(app.staticTexts["Activity • $0.00"].exists)
+        XCTAssertEqual(balance.value as? String, "$5.00")
+
+        let calculation = app.buttons["How is this calculated?"]
+        calculation.tap()
+        let sheet = app.navigationBars["How is this calculated?"]
+        XCTAssertTrue(sheet.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Opening Balance"].exists)
+        XCTAssertTrue(app.staticTexts["Closing Balance"].exists)
+        XCTAssertTrue(app.staticTexts[
+            "The smaller amount under each entry is the running balance after that entry, including earlier activity."
+        ].exists)
+        sheet.buttons["Close"].tap()
+        XCTAssertTrue(sheet.waitForNonExistence(timeout: 5))
+
+        categories.tap()
         XCTAssertTrue(dining.waitForExistence(timeout: 5))
         dining.tap()
         app.navigationBars.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()

@@ -14,6 +14,7 @@ struct AllocationAccountDetailView: View {
 
     @State private var showingAddSettlementSheet: Bool = false
     @State private var showingEditAccountSheet: Bool = false
+    @State private var showingCalculationHelp = false
     @State private var showingArchiveConfirm: Bool = false
     @State private var showingDeleteConfirm: Bool = false
 
@@ -57,6 +58,12 @@ struct AllocationAccountDetailView: View {
 
     private var isSearching: Bool {
         !searchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
+
+    private var activityDates: Range<Date> {
+        let start = normalizedStart(appliedStartDate)
+        let end = Calendar.current.dateInterval(of: .day, for: appliedEndDate)?.end ?? appliedEndDate
+        return start..<max(start, end)
     }
 
     var body: some View {
@@ -271,6 +278,13 @@ struct AllocationAccountDetailView: View {
                 EditAllocationAccountView(account: account)
             }
         }
+        .appSheet(isPresented: $showingCalculationHelp) {
+            FinancialCalculationHelpView(
+                sections: calculationSections(derived),
+                dateRange: "\(AppDateFormat.abbreviatedDate(appliedStartDate)) – \(AppDateFormat.abbreviatedDate(appliedEndDate))",
+                helpTopicID: "accounts-reconciliations"
+            )
+        }
         .appSheet(item: $editingSheetEntry, onDismiss: {
             editingSheetEntry = nil
         }) { entry in
@@ -297,12 +311,11 @@ struct AllocationAccountDetailView: View {
             $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending
         }
 
-        let start = normalizedStart(appliedStartDate)
-        let end = normalizedEnd(appliedEndDate)
+        let dates = activityDates
         let query = SearchQueryParser.parse(searchText)
 
         let dateFiltered = rows.filter { row in
-            row.date >= start && row.date <= end
+            dates.contains(row.date)
         }
 
         let categoryFiltered: [AllocationLedgerService.LedgerRow]
@@ -329,17 +342,58 @@ struct AllocationAccountDetailView: View {
             }
         }
 
-        let sortedRows = sortMode.sorted(searchedRows)
-        let slices = categoryHeatSlices(for: searchedRows, limit: 10)
-
         return ReconciliationDetailDerivedState(
             availableCategories: availableCategories,
-            filteredLedgerRows: sortedRows,
-            filteredAmountValue: CurrencyFormatter.normalizedCurrencyDisplayValue(
+            filteredLedgerRows: sortMode.sorted(searchedRows),
+            accountBalance: CurrencyFormatter.normalizedCurrencyDisplayValue(
+                AllocationLedgerService.balance(for: account)
+            ),
+            filteredChargeTotal: CurrencyFormatter.normalizedCurrencyDisplayValue(
                 AllocationLedgerService.chargeActivity(in: searchedRows)
             ),
-            heatMapStops: gradientStops(from: slices)
+            heatMapStops: categoryHeatMapStops(for: searchedRows)
         )
+    }
+
+    private func calculationSections(_ derived: ReconciliationDetailDerivedState) -> [FinancialCalculationSection] {
+        let period = AllocationLedgerService.periodSummary(in: ledgerRows, during: activityDates)
+        let displayValue = CurrencyFormatter.normalizedCurrencyDisplayValue
+
+        return [
+            FinancialCalculationSection(
+                id: "account",
+                title: "Account Balance",
+                explanation: "The account balance adds charges and signed settlements across all dates.",
+                rows: [
+                    .init(id: "balance", title: "Account Balance", amount: derived.accountBalance, isTotal: true)
+                ],
+                notes: [
+                    "A positive balance means they owe you. A negative balance means you owe them."
+                ]
+            ),
+            FinancialCalculationSection(
+                id: "period",
+                title: "Selected Dates",
+                explanation: "Start with the balance before the first selected day, then add all charges and signed settlements through the last selected day.",
+                rows: [
+                    .init(id: "opening", title: "Opening Balance", amount: displayValue(period.openingBalance)),
+                    .init(id: "charges", title: "Charges", amount: displayValue(period.charges)),
+                    .init(id: "settlements", title: "Net Settlements", amount: displayValue(period.settlements)),
+                    .init(id: "closing", title: "Closing Balance", amount: displayValue(period.closingBalance), isTotal: true)
+                ],
+                notes: [
+                    "The smaller amount under each entry is the running balance after that entry, including earlier activity."
+                ]
+            ),
+            FinancialCalculationSection(
+                id: "activity",
+                title: "Activity",
+                explanation: "The activity total counts only charges that match the selected dates, categories, and search. The heat map colors reflect the categories in the activity list.",
+                rows: [
+                    .init(id: "visible-charges", title: "Charge Subtotal", amount: derived.filteredChargeTotal, isTotal: true)
+                ]
+            )
+        ]
     }
 
     private func category(for row: AllocationLedgerService.LedgerRow) -> Category? {
@@ -356,84 +410,25 @@ struct AllocationAccountDetailView: View {
         return nil
     }
 
-    private func categoryHeatSlices(
-        for rows: [AllocationLedgerService.LedgerRow],
-        limit: Int
-    ) -> [ReconciliationCategorySpendSlice] {
-        var totalsByCategoryID: [UUID: (category: Category, total: Double)] = [:]
-
+    private func categoryHeatMapStops(for rows: [AllocationLedgerService.LedgerRow]) -> [Gradient.Stop] {
+        var totalsByCategory: [UUID: (hexColor: String, amount: Double)] = [:]
         for row in rows {
-            guard let category = category(for: row) else { continue }
             let amount = abs(row.amount)
-            guard amount > 0 else { continue }
-
-            if let existing = totalsByCategoryID[category.id] {
-                totalsByCategoryID[category.id] = (existing.category, existing.total + amount)
-            } else {
-                totalsByCategoryID[category.id] = (category, amount)
-            }
+            guard amount > 0, let category = category(for: row) else { continue }
+            totalsByCategory[category.id, default: (category.hexColor, 0)].amount += amount
         }
 
-        var slices = totalsByCategoryID.values
-            .map {
-                ReconciliationCategorySpendSlice(
-                    id: $0.category.id,
-                    hexColor: $0.category.hexColor,
-                    amount: $0.total
-                )
-            }
-            .sorted { $0.amount > $1.amount }
-
-        if slices.count > limit {
-            slices = Array(slices.prefix(limit))
-        }
-
-        let total = slices.reduce(0) { $0 + $1.amount }
-        guard total > 0 else { return [] }
-
-        var cursor: Double = 0
-        slices = slices.map { slice in
-            let width = slice.amount / total
-            let start = cursor
-            let end = min(1.0, cursor + width)
-            cursor = end
-            return ReconciliationCategorySpendSlice(
-                id: slice.id,
-                hexColor: slice.hexColor,
-                amount: slice.amount,
-                start: start,
-                end: end
-            )
-        }
-
-        if var last = slices.last, last.end < 1.0 {
-            last.end = 1.0
-            slices[slices.count - 1] = last
-        }
-
-        return slices
-    }
-
-    private func gradientStops(from slices: [ReconciliationCategorySpendSlice]) -> [Gradient.Stop] {
-        guard !slices.isEmpty else { return [] }
-
+        let categories = totalsByCategory.values.sorted { $0.amount > $1.amount }.prefix(10)
+        let total = categories.reduce(0) { $0 + $1.amount }
         var stops: [Gradient.Stop] = []
-        stops.reserveCapacity(slices.count * 2)
+        var start = 0.0
 
-        for slice in slices {
-            let color = Color(hex: slice.hexColor) ?? Color.secondary.opacity(0.35)
-            stops.append(.init(color: color, location: slice.start))
-            stops.append(.init(color: color, location: slice.end))
-        }
-
-        if stops.first?.location != 0 {
-            let firstColor = stops.first?.color ?? Color.secondary.opacity(0.35)
-            stops.insert(.init(color: firstColor, location: 0), at: 0)
-        }
-
-        if stops.last?.location != 1 {
-            let lastColor = stops.last?.color ?? Color.secondary.opacity(0.35)
-            stops.append(.init(color: lastColor, location: 1))
+        for (index, category) in categories.enumerated() {
+            let end = index == categories.count - 1 ? 1 : min(1, start + category.amount / total)
+            let color = Color(hex: category.hexColor) ?? Color.secondary.opacity(0.35)
+            stops.append(.init(color: color, location: start))
+            stops.append(.init(color: color, location: end))
+            start = end
         }
 
         return stops
@@ -488,12 +483,20 @@ struct AllocationAccountDetailView: View {
     private func balanceSection(_ derived: ReconciliationDetailDerivedState) -> some View {
         Section {
             ReconciliationBalanceStatementRow(
-                total: derived.filteredAmountValue,
+                balance: derived.accountBalance,
                 heatMapStops: derived.heatMapStops
             )
             .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0))
         } header: {
-            Text("Balance")
+            Text("Account Balance")
+        } footer: {
+            Button("How is this calculated?", systemImage: "info.circle") {
+                showingCalculationHelp = true
+            }
+            .buttonStyle(.plain)
+            .foregroundStyle(.tint)
+            .font(.subheadline)
+            .padding(.vertical, 4)
         }
     }
 
@@ -507,9 +510,7 @@ struct AllocationAccountDetailView: View {
                 }
             }
         } header: {
-            Text("Period Activity • \(derived.filteredAmountValue, format: CurrencyFormatter.currencyStyle())")
-        } footer: {
-            Text("Shows filtered charge activity for the selected date range and categories.")
+            Text("Activity • \(derived.filteredChargeTotal, format: CurrencyFormatter.currencyStyle())")
         }
     }
 
@@ -607,7 +608,7 @@ struct AllocationAccountDetailView: View {
         } details: { alignment in
             VStack(alignment: alignment, spacing: 2) {
                 Text(runningBalance, format: CurrencyFormatter.currencyStyle())
-                    .foregroundStyle(runningBalanceColor(for: row.runningBalance))
+                    .foregroundStyle(runningBalanceColor(for: runningBalance))
                     .accessibilityLabel(
                         Text("Running balance \(runningBalance, format: CurrencyFormatter.currencyStyle())")
                     )
@@ -770,7 +771,8 @@ struct AllocationAccountDetailView: View {
 private struct ReconciliationDetailDerivedState {
     let availableCategories: [Category]
     let filteredLedgerRows: [AllocationLedgerService.LedgerRow]
-    let filteredAmountValue: Double
+    let accountBalance: Double
+    let filteredChargeTotal: Double
     let heatMapStops: [Gradient.Stop]
 }
 
@@ -830,73 +832,25 @@ private enum ReconciliationDetailSortMode: String, Identifiable {
     }
 }
 
-private struct ReconciliationCategorySpendSlice: Identifiable {
-    let id: UUID
-    let hexColor: String
-    let amount: Double
-
-    var start: Double = 0
-    var end: Double = 0
-}
-
-private struct ReconciliationHeatMapBar: View {
-    let stops: [Gradient.Stop]
-
-    var body: some View {
-        ZStack {
-            if !stops.isEmpty {
-                LinearGradient(
-                    gradient: Gradient(stops: stops),
-                    startPoint: .leading,
-                    endPoint: .trailing
-                )
-                .saturation(1.75)
-                .blur(radius: 36)
-                .overlay(
-                    LinearGradient(
-                        colors: [
-                            Color.white.opacity(0.16),
-                            Color.white.opacity(0.05),
-                            Color.clear
-                        ],
-                        startPoint: .top,
-                        endPoint: .bottom
-                    )
-                )
-                .clipShape(RoundedRectangle(cornerRadius: 14))
-            }
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-    }
-}
-
 private struct ReconciliationBalanceStatementRow: View {
-    let total: Double
+    let balance: Double
     let heatMapStops: [Gradient.Stop]
 
-    private let cornerRadius: CGFloat = 14
-
     var body: some View {
-        ZStack(alignment: .leading) {
-            ReconciliationHeatMapBar(stops: heatMapStops)
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .clipShape(RoundedRectangle(cornerRadius: cornerRadius))
-                .accessibilityHidden(true)
-
-            VStack(alignment: .leading, spacing: 6) {
-                Text(total, format: CurrencyFormatter.currencyStyle())
-                    .font(.title2.weight(.semibold))
-                    .foregroundStyle(.primary)
-            }
+        Text(balance, format: CurrencyFormatter.currencyStyle())
+            .font(.title2.weight(.semibold))
+            .foregroundStyle(.primary)
             .padding(.horizontal, 14)
             .padding(.vertical, 12)
-        }
-        .frame(maxWidth: .infinity)
-        .frame(minHeight: 72)
-        .contentShape(RoundedRectangle(cornerRadius: cornerRadius))
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Balance")
-        .accessibilityValue(Text(total, format: CurrencyFormatter.currencyStyle()))
+            .frame(minHeight: 72)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background {
+                HeatMapSpendingBar(stops: heatMapStops)
+                    .accessibilityHidden(true)
+            }
+            .accessibilityLabel("Account Balance")
+            .accessibilityValue(Text(balance, format: CurrencyFormatter.currencyStyle()))
+            .accessibilityIdentifier("reconciliation.accountBalance")
     }
 }
 

@@ -167,6 +167,35 @@ struct AllocationLedgerServiceTests {
     }
 
     @MainActor
+    @Test func periodSummary_includesCarryInAndSignedSettlementsThroughTheLastDay() {
+        let start = Self.makeDate(year: 2026, month: 11, day: 1)
+        let end = Self.makeDate(year: 2026, month: 12, day: 1)
+        let expense = VariableExpense(
+            descriptionText: "Ralph's",
+            amount: 61.62,
+            transactionDate: start
+        )
+        let account = AllocationAccount(name: "Shared")
+        account.expenseAllocations = [ExpenseAllocation(allocatedAmount: 61.62, expense: expense)]
+        account.settlements = [
+            AllocationSettlement(date: start.addingTimeInterval(-1), note: "Carry-in", amount: -21.06),
+            AllocationSettlement(date: end.addingTimeInterval(-0.5), note: "Rent", amount: -10),
+            AllocationSettlement(date: end, note: "Next period", amount: 20)
+        ]
+
+        let rows = AllocationLedgerService.rows(for: account)
+        let period = AllocationLedgerService.periodSummary(in: rows, during: start..<end)
+        let visibleCharge = rows.filter { $0.type == .charge }
+
+        #expect(period.openingBalance == -21.06)
+        #expect(period.charges == 61.62)
+        #expect(period.settlements == -10)
+        #expect(abs(period.closingBalance - 30.56) < 0.001)
+        #expect(abs(AllocationLedgerService.balance(for: account) - 50.56) < 0.001)
+        #expect(abs((visibleCharge.first?.runningBalance ?? 0) - 40.56) < 0.001)
+    }
+
+    @MainActor
     @Test func rows_keepFullHistoryRunningBalanceAfterCallerFiltersVisibleRange() throws {
         let context = try makeContext()
         let workspace = Workspace(name: "WS", hexColor: "#3B82F6")
