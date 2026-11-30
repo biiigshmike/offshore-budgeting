@@ -275,6 +275,7 @@ struct SavingsAccountPayload: Codable, Equatable {
     var didBackfillHistory: Bool
     var autoCaptureThroughDate: Date?
     var requiresPeriodReview: Bool = true
+    var requiresPeriodReviewChangedAt: Date? = nil
     var automaticPostingStartsAt: Date? = nil
     var createdAt: Date
     var updatedAt: Date
@@ -283,7 +284,7 @@ struct SavingsAccountPayload: Codable, Equatable {
 extension SavingsAccountPayload {
     private enum CodingKeys: String, CodingKey {
         case id, name, total, didBackfillHistory, autoCaptureThroughDate
-        case requiresPeriodReview, automaticPostingStartsAt, createdAt, updatedAt
+        case requiresPeriodReview, requiresPeriodReviewChangedAt, automaticPostingStartsAt, createdAt, updatedAt
     }
 
     init(from decoder: any Decoder) throws {
@@ -294,6 +295,7 @@ extension SavingsAccountPayload {
         didBackfillHistory = try container.decode(Bool.self, forKey: .didBackfillHistory)
         autoCaptureThroughDate = try container.decodeIfPresent(Date.self, forKey: .autoCaptureThroughDate)
         requiresPeriodReview = try container.decodeIfPresent(Bool.self, forKey: .requiresPeriodReview) ?? true
+        requiresPeriodReviewChangedAt = try container.decodeIfPresent(Date.self, forKey: .requiresPeriodReviewChangedAt)
         automaticPostingStartsAt = try container.decodeIfPresent(Date.self, forKey: .automaticPostingStartsAt)
         createdAt = try container.decode(Date.self, forKey: .createdAt)
         updatedAt = try container.decode(Date.self, forKey: .updatedAt)

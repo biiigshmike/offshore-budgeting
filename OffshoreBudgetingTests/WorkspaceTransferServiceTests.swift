@@ -45,6 +45,8 @@ struct WorkspaceTransferServiceTests {
         let account = try #require(try fetchAll(SavingsAccount.self, in: context).first)
         let entry = try #require(try fetchAll(SavingsLedgerEntry.self, in: context).first)
         account.requiresPeriodReview = requiresReview
+        let reviewChoiceDate = date(2026, 7, 3)
+        account.requiresPeriodReviewChangedAt = reviewChoiceDate
         account.automaticPostingStartsAt = date(2026, 7, 1)
         entry.reviewedAt = date(2026, 7, 2)
         entry.reviewedCalculatedAmount = 125
@@ -60,6 +62,7 @@ struct WorkspaceTransferServiceTests {
         )
         let decoded = try WorkspaceArchiveCoding.decode(WorkspaceArchiveCoding.encode(archive))
         #expect(decoded.savingsAccounts.first?.requiresPeriodReview == requiresReview)
+        #expect(decoded.savingsAccounts.first?.requiresPeriodReviewChangedAt == reviewChoiceDate)
         #expect(decoded.savingsLedgerEntries.first?.reviewedInputFingerprint == "review-inputs-v1")
         let imported = try WorkspaceImportService().importArchive(
             decoded,
@@ -71,6 +74,7 @@ struct WorkspaceTransferServiceTests {
         let importedEntry = try #require(try fetchAll(SavingsLedgerEntry.self, in: context)
             .first { $0.workspace?.id == imported.id })
         #expect(importedAccount.requiresPeriodReview == requiresReview)
+        #expect(importedAccount.requiresPeriodReviewChangedAt == reviewChoiceDate)
         #expect(importedAccount.automaticPostingStartsAt == date(2026, 7, 1))
         #expect(importedEntry.reviewedAt == date(2026, 7, 2))
         #expect(importedEntry.reviewedCalculatedAmount == 125)
@@ -92,6 +96,7 @@ struct WorkspaceTransferServiceTests {
         var accounts = try #require(json["savingsAccounts"] as? [[String: Any]])
         for index in accounts.indices {
             accounts[index].removeValue(forKey: "requiresPeriodReview")
+            accounts[index].removeValue(forKey: "requiresPeriodReviewChangedAt")
             accounts[index].removeValue(forKey: "automaticPostingStartsAt")
         }
         json["savingsAccounts"] = accounts
@@ -105,6 +110,7 @@ struct WorkspaceTransferServiceTests {
         json["savingsLedgerEntries"] = entries
         let decoded = try WorkspaceArchiveCoding.decode(JSONSerialization.data(withJSONObject: json))
         #expect(decoded.savingsAccounts.first?.requiresPeriodReview == true)
+        #expect(decoded.savingsAccounts.first?.requiresPeriodReviewChangedAt == nil)
         #expect(decoded.savingsAccounts.first?.automaticPostingStartsAt == nil)
         #expect(decoded.savingsLedgerEntries.first?.reviewedAt == nil)
         #expect(decoded.savingsLedgerEntries.first?.correctedCloseAmount == nil)
@@ -118,6 +124,7 @@ struct WorkspaceTransferServiceTests {
         let importedEntry = try #require(try fetchAll(SavingsLedgerEntry.self, in: context)
             .first { $0.workspace?.id == imported.id })
         #expect(importedAccount.requiresPeriodReview)
+        #expect(importedAccount.requiresPeriodReviewChangedAt == nil)
         #expect(importedAccount.automaticPostingStartsAt == nil)
         #expect(importedEntry.amount == -12)
         #expect(importedEntry.reviewedAt == nil)

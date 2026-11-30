@@ -1028,6 +1028,7 @@ final class SavingsAccount {
     var didBackfillHistory: Bool = false
     var autoCaptureThroughDate: Date? = nil
     var requiresPeriodReview: Bool = true
+    var requiresPeriodReviewChangedAt: Date? = nil
     var automaticPostingStartsAt: Date? = nil
     var createdAt: Date = Date.now
     var updatedAt: Date = Date.now
@@ -1045,6 +1046,7 @@ final class SavingsAccount {
         didBackfillHistory: Bool = false,
         autoCaptureThroughDate: Date? = nil,
         requiresPeriodReview: Bool = true,
+        requiresPeriodReviewChangedAt: Date? = nil,
         automaticPostingStartsAt: Date? = nil,
         createdAt: Date = .now,
         updatedAt: Date = .now,
@@ -1056,6 +1058,7 @@ final class SavingsAccount {
         self.didBackfillHistory = didBackfillHistory
         self.autoCaptureThroughDate = autoCaptureThroughDate
         self.requiresPeriodReview = requiresPeriodReview
+        self.requiresPeriodReviewChangedAt = requiresPeriodReviewChangedAt
         self.automaticPostingStartsAt = automaticPostingStartsAt
         self.createdAt = createdAt
         self.updatedAt = updatedAt

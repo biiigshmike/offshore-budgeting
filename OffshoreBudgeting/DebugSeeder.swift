@@ -1455,6 +1455,7 @@ enum DebugSeeder {
         account.didBackfillHistory = true
         account.autoCaptureThroughDate = rangeEnd
         account.requiresPeriodReview = true
+        account.requiresPeriodReviewChangedAt = nil
         account.automaticPostingStartsAt = nil
         try seedScreenshotPeriodReviews(context: context, workspace: workspace, account: account, now: now)
         SavingsAccountService.recalculateAccountTotal(account)

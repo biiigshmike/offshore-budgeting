@@ -827,6 +827,71 @@ struct SavingsAccountServiceTests {
         #expect(report.recalculatedTotal == 125)
     }
 
+    private enum ReviewMergeScenario: CaseIterable {
+        case defaultOn
+        case earlierExplicitOn
+        case laterExplicitOn
+        case legacyOffAndDefaultOn
+    }
+
+    @Test(arguments: ReviewMergeScenario.allCases)
+    private func normalization_resolvesReviewChoiceAndKeepsBothLedgerEntries(_ scenario: ReviewMergeScenario) throws {
+        let context = try makeContext()
+        let workspace = Workspace(name: "Personal", hexColor: "#3B82F6")
+        context.insert(workspace)
+
+        let primary = SavingsAccount(createdAt: makeDate(2026, 1, 1), workspace: workspace)
+        context.insert(primary)
+        let automaticPostingStart = makeDate(2026, 1, 4)
+        try SavingsPeriodReviewService.setRequiresReview(
+            false, workspace: workspace, modelContext: context, now: automaticPostingStart
+        )
+        #expect(!primary.requiresPeriodReview)
+        #expect(primary.requiresPeriodReviewChangedAt == automaticPostingStart)
+        if scenario == .legacyOffAndDefaultOn { primary.requiresPeriodReviewChangedAt = nil }
+
+        let duplicateChoiceDate: Date? = switch scenario {
+        case .defaultOn, .legacyOffAndDefaultOn: nil
+        case .earlierExplicitOn: makeDate(2026, 1, 3)
+        case .laterExplicitOn: makeDate(2026, 1, 5)
+        }
+        let duplicate = SavingsAccount(
+            requiresPeriodReviewChangedAt: duplicateChoiceDate,
+            createdAt: makeDate(2026, 1, 2), workspace: workspace
+        )
+        context.insert(duplicate)
+        #expect(duplicate.requiresPeriodReview)
+        let primaryEntry = SavingsLedgerEntry(
+            date: makeDate(2026, 1, 6), amount: 100, note: "Deposit",
+            kindRaw: SavingsLedgerEntryKind.manualAdjustment.rawValue, workspace: workspace, account: primary
+        )
+        let duplicateEntry = SavingsLedgerEntry(
+            date: makeDate(2026, 1, 7), amount: -25, note: "Withdrawal",
+            kindRaw: SavingsLedgerEntryKind.manualAdjustment.rawValue, workspace: workspace, account: duplicate
+        )
+        context.insert(primaryEntry)
+        context.insert(duplicateEntry)
+        try context.save()
+
+        let report = SavingsAccountService.normalizeSavingsData(for: workspace, modelContext: context)
+
+        let readContext = ModelContext(context.container)
+        let accounts = try fetchAll(SavingsAccount.self, in: readContext)
+        let account = try #require(accounts.first)
+        #expect(report.mergedAccountsCount == 1)
+        #expect(accounts.map(\.id) == [primary.id])
+        let expectsReview = scenario == .laterExplicitOn
+        #expect(account.requiresPeriodReview == expectsReview)
+        #expect(account.requiresPeriodReviewChangedAt == (expectsReview ? duplicateChoiceDate : automaticPostingStart))
+        #expect(account.automaticPostingStartsAt == automaticPostingStart)
+        #expect(account.total == 75)
+
+        let entries = try fetchAll(SavingsLedgerEntry.self, in: readContext, sortBy: [SortDescriptor(\.date)])
+        #expect(entries.map(\.id) == [primaryEntry.id, duplicateEntry.id])
+        #expect(entries.map(\.amount) == [100, -25])
+        #expect(entries.allSatisfy { $0.account?.id == account.id })
+    }
+
     @Test func normalizeSavingsData_removesMirroredStandaloneReconciliationSettlements() throws {
         let context = try makeContext()
 

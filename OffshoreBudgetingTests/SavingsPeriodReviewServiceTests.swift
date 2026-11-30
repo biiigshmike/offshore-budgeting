@@ -463,6 +463,7 @@ struct SavingsPeriodReviewServiceTests {
         try SavingsPeriodReviewService.setRequiresReview(false, workspace: fixture.workspace, modelContext: fixture.context, now: date(2, 10))
         try SavingsPeriodReviewService.setRequiresReview(false, workspace: fixture.workspace, modelContext: fixture.context, now: date(2, 20))
         #expect(try account(fixture).automaticPostingStartsAt == date(2, 10))
+        #expect(try account(fixture).requiresPeriodReviewChangedAt == date(2, 10))
         try SavingsPeriodReviewService.setRequiresReview(true, workspace: fixture.workspace, modelContext: fixture.context, now: date(2, 21))
         let february = Income(source: "February", amount: 1200, date: date(2, 5), isPlanned: false, workspace: fixture.workspace)
         fixture.context.insert(february)
@@ -475,6 +476,7 @@ struct SavingsPeriodReviewServiceTests {
         try fixture.context.save()
         #expect(try entries(fixture).isEmpty)
         #expect(try account(fixture).requiresPeriodReview)
+        #expect(try account(fixture).requiresPeriodReviewChangedAt == date(2, 21))
     }
 
     @Test func duplicateNormalizationRetainsReviewedCorrectionAndMetadata() throws {

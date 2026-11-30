@@ -292,6 +292,9 @@ enum SavingsAccountService {
         }
 
         var mergedAccountsCount = 0
+        if accounts.count > 1 {
+            mergePeriodReviewChoice(from: accounts, into: primaryAccount)
+        }
         for duplicateAccount in accounts.dropFirst() {
             mergeAccountState(from: duplicateAccount, into: primaryAccount)
             modelContext.delete(duplicateAccount)
@@ -1027,11 +1030,32 @@ enum SavingsAccountService {
         recalculateAccountTotal(account)
     }
 
+    private static func mergePeriodReviewChoice(from accounts: [SavingsAccount], into primary: SavingsAccount) {
+        // Legacy On with an automatic-posting boundary could be a later user choice or an old merge.
+        let hasAmbiguousLegacyOn = accounts.contains {
+            $0.requiresPeriodReview && $0.requiresPeriodReviewChangedAt == nil && $0.automaticPostingStartsAt != nil
+        }
+        let latestChoice = accounts.compactMap { account -> (enabled: Bool, changedAt: Date)? in
+            if let changedAt = account.requiresPeriodReviewChangedAt {
+                return (account.requiresPeriodReview, changedAt)
+            }
+            // Before timestamps, turning review off set the date when automatic posting could start.
+            guard !hasAmbiguousLegacyOn, !account.requiresPeriodReview,
+                  let boundary = account.automaticPostingStartsAt else { return nil }
+            return (false, boundary)
+        }.max { lhs, rhs in
+            if lhs.changedAt != rhs.changedAt { return lhs.changedAt < rhs.changedAt }
+            return !lhs.enabled && rhs.enabled
+        }
+
+        primary.requiresPeriodReview = latestChoice?.enabled ?? accounts.contains(where: \.requiresPeriodReview)
+        primary.requiresPeriodReviewChangedAt = latestChoice?.changedAt
+    }
+
     private static func mergeAccountState(
         from source: SavingsAccount,
         into destination: SavingsAccount
     ) {
-        destination.requiresPeriodReview = destination.requiresPeriodReview || source.requiresPeriodReview
         if let boundary = source.automaticPostingStartsAt {
             destination.automaticPostingStartsAt = max(destination.automaticPostingStartsAt ?? .distantPast, boundary)
         }

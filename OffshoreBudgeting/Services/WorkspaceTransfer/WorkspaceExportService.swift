@@ -186,6 +186,7 @@ struct WorkspaceExportService {
                     didBackfillHistory: $0.didBackfillHistory,
                     autoCaptureThroughDate: $0.autoCaptureThroughDate,
                     requiresPeriodReview: $0.requiresPeriodReview,
+                    requiresPeriodReviewChangedAt: $0.requiresPeriodReviewChangedAt,
                     automaticPostingStartsAt: $0.automaticPostingStartsAt,
                     createdAt: $0.createdAt,
                     updatedAt: $0.updatedAt

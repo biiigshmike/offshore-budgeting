@@ -195,6 +195,7 @@ struct WorkspaceImportService {
                     didBackfillHistory: payload.didBackfillHistory,
                     autoCaptureThroughDate: payload.autoCaptureThroughDate,
                     requiresPeriodReview: payload.requiresPeriodReview,
+                    requiresPeriodReviewChangedAt: payload.requiresPeriodReviewChangedAt,
                     automaticPostingStartsAt: payload.automaticPostingStartsAt,
                     createdAt: payload.createdAt,
                     updatedAt: payload.updatedAt,

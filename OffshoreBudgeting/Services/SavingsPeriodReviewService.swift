@@ -178,12 +178,17 @@ enum SavingsPeriodReviewService {
     ) throws {
         let account = SavingsAccountService.ensureSavingsAccount(for: workspace, modelContext: modelContext)
         let previous = account.requiresPeriodReview
+        let previousChange = account.requiresPeriodReviewChangedAt
         let previousBoundary = account.automaticPostingStartsAt
-        if previous && !enabled { account.automaticPostingStartsAt = now }
-        account.requiresPeriodReview = enabled
+        if previous != enabled {
+            account.requiresPeriodReview = enabled
+            account.requiresPeriodReviewChangedAt = now
+            if !enabled { account.automaticPostingStartsAt = now }
+        }
         do { try modelContext.save() }
         catch {
             account.requiresPeriodReview = previous
+            account.requiresPeriodReviewChangedAt = previousChange
             account.automaticPostingStartsAt = previousBoundary
             throw error
         }
