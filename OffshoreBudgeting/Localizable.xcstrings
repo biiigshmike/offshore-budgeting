@@ -18584,6 +18584,46 @@
         }
       }
     },
+    "Choose how many weeks your default budgeting period covers, see your reconciliation balance separately from filtered charges, and get more room in Budget and Card details on wider screens." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اختر عدد أسابيع فترة الموازنة الافتراضية، واعرض رصيد حساب المصالحة منفصلًا عن الرسوم المطابقة لعوامل التصفية، واستفد من مساحة أكبر لتفاصيل الميزانية والبطاقة على الشاشات الأعرض."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wählen Sie, wie viele Wochen Ihr Standardbudgetierungszeitraum umfasst. In Abstimmungskonten wird der Kontostand separat von den gefilterten Belastungen angezeigt. Budget- und Kartendetails haben auf breiteren Bildschirmen mehr Platz."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige cuántas semanas abarca tu periodo predeterminado, consulta el saldo de conciliación por separado de los cargos filtrados y disfruta de más espacio en los detalles de presupuestos y tarjetas en pantallas más anchas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisissez le nombre de semaines de votre période budgétaire par défaut. Le solde du compte de rapprochement s’affiche séparément des charges filtrées, et les détails des budgets et des cartes disposent de plus d’espace sur les écrans larges."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escolha quantas semanas dura seu período de orçamento padrão, veja o saldo da conta de reconciliação separadamente das cobranças filtradas e tenha mais espaço para os detalhes de orçamentos e cartões em telas mais largas."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选择默认预算期间包含的周数，分别查看对账账户余额和筛选后的费用，并在较宽的屏幕上获得更宽敞的预算和卡详情布局。"
+          }
+        }
+      }
+    },
     "Choose how much to cover with Offshore Savings. The full transaction stays in your card history; only the remaining amount counts toward this period’s budget impact." : {
       "localizations" : {
         "ar" : {
@@ -72931,6 +72971,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "小但引人注目的应用程序范围内的改进。该应用程序仍然会让人立即感到熟悉，只是外观更加精致和永恒。"
+          }
+        }
+      }
+    },
+    "Small Fixes and Improvements" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إصلاحات وتحسينات طفيفة"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kleine Korrekturen und Verbesserungen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pequeñas correcciones y mejoras"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Petites corrections et améliorations"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pequenas correções e melhorias"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "小修复与改进"
           }
         }
       }

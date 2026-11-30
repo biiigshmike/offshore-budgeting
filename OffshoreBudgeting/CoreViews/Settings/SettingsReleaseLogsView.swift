@@ -83,6 +83,17 @@ struct SettingsReleaseLogsView: View {
 
     static let releaseSections: [ReleaseSection] = [
         ReleaseSection(
+            version: "2.5.4",
+            build: "30",
+            items: [
+                ReleaseItem(
+                    systemImage: "wrench.adjustable",
+                    title: "Small Fixes and Improvements",
+                    description: "Choose how many weeks your default budgeting period covers, see your reconciliation balance separately from filtered charges, and get more room in Budget and Card details on wider screens."
+                )
+            ]
+        ),
+        ReleaseSection(
             version: "2.5.3",
             build: "29",
             items: [
