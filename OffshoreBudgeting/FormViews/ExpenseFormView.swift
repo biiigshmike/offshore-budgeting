@@ -216,9 +216,10 @@ struct ExpenseFormView: View {
                 PillDatePickerField(title: "Date", date: $transactionDate)
             }
 
-            EntityMenuPicker(title: "Category", items: categories, selection: $selectedCategoryID, showsTitle: false) { category in
+            EntityMenuPicker(title: "Category", items: categories, selection: $selectedCategoryID) { category in
                 CategoryMenuLabel(category: category)
             }
+            .accessibilityIdentifier("expense.categoryPicker")
         } header: {
             Text("Expense")
         }

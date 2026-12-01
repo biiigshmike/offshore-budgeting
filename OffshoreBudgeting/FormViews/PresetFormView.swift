@@ -74,9 +74,10 @@ struct PresetFormView: View {
                 TextField("Planned Amount", text: $plannedAmountText)
                     .keyboardType(.decimalPad)
 
-                EntityMenuPicker(title: "Category", items: categories, selection: $selectedCategoryID, showsTitle: false) { category in
+                EntityMenuPicker(title: "Category", items: categories, selection: $selectedCategoryID) { category in
                     CategoryMenuLabel(category: category)
                 }
+                .accessibilityIdentifier("preset.categoryPicker")
             }
 
             Section("Schedule") {

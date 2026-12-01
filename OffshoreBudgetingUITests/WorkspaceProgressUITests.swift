@@ -22,6 +22,9 @@ final class WorkspaceProgressUITests: XCTestCase {
         XCTAssertTrue(app.navigationBars["Edit Preset"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.buttons["preset.cardPicker"].label.hasPrefix("Card"))
         XCTAssertTrue(app.buttons["preset.cardPicker"].label.contains("First Card"))
+        let categoryPicker = app.buttons["preset.categoryPicker"]
+        XCTAssertTrue(categoryPicker.label.hasPrefix("Category"))
+        XCTAssertTrue(categoryPicker.label.contains("Uncategorized"))
     }
 
     func testWorkspaceProgressPresetOfferAppliesToOnlyBudget() {
@@ -52,6 +55,13 @@ final class WorkspaceProgressUITests: XCTestCase {
             app.buttons["First Card"].tap()
         }
         XCTAssertTrue(cardPicker.label.contains("First Card"))
+        let categoryPicker = app.buttons["expense.categoryPicker"]
+        reveal(categoryPicker, in: app)
+        XCTAssertTrue(categoryPicker.label.hasPrefix("Category"))
+        categoryPicker.tap()
+        app.buttons["Bills"].tap()
+        XCTAssertTrue(categoryPicker.label.hasPrefix("Category"))
+        XCTAssertTrue(categoryPicker.label.contains("Bills"))
         let description = app.textFields["Description"]
         description.tap()
         description.typeText("Coffee")
@@ -66,6 +76,8 @@ final class WorkspaceProgressUITests: XCTestCase {
         XCTAssertTrue(app.navigationBars["Edit Expense"].waitForExistence(timeout: 5))
         XCTAssertTrue(cardPicker.label.hasPrefix("Card"))
         XCTAssertTrue(cardPicker.label.contains("First Card"))
+        XCTAssertTrue(categoryPicker.label.hasPrefix("Category"))
+        XCTAssertTrue(categoryPicker.label.contains("Bills"))
     }
 
     func testWorkspaceProgressNotNowKeepsTemplateAndMilestoneAfterRelaunch() {
@@ -360,6 +372,9 @@ final class WorkspaceProgressUITests: XCTestCase {
         app.buttons["First Card"].tap()
         XCTAssertTrue(cardPicker.label.hasPrefix("Card"))
         XCTAssertTrue(cardPicker.label.contains("First Card"))
+        let categoryPicker = app.buttons["preset.categoryPicker"]
+        XCTAssertTrue(categoryPicker.label.hasPrefix("Category"))
+        XCTAssertTrue(categoryPicker.label.contains("Uncategorized"))
         let title = app.textFields["Expense Name"]
         title.tap()
         title.typeText(name)
