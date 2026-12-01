@@ -62,10 +62,8 @@ struct EntityMenuPicker<Item: Identifiable, ItemLabel: View>: View where Item.ID
                             .foregroundStyle(.primary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
-                    HStack {
-                        selectedLabel
-                        Spacer(minLength: 0)
-                    }
+                    selectedLabel
+                        .frame(maxWidth: .infinity, alignment: showsTitle ? .trailing : .leading)
                 }
             }
             .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)

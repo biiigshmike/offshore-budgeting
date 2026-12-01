@@ -200,9 +200,10 @@ struct ExpenseFormView: View {
                 Text("No cards yet. Create a card first to add expenses.")
                     .foregroundStyle(.secondary)
             } else {
-                EntityMenuPicker(title: "Card", items: cards, selection: $selectedCardID, allowsEmptySelection: false, showsTitle: false) { card in
+                EntityMenuPicker(title: "Card", items: cards, selection: $selectedCardID, allowsEmptySelection: false) { card in
                     CardMenuLabel(card: card)
                 }
+                .accessibilityIdentifier("expense.cardPicker")
             }
 
             TextField("Description", text: $descriptionText)

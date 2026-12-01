@@ -15,7 +15,13 @@ final class WorkspaceProgressUITests: XCTestCase {
         XCTAssertFalse(app.buttons["applySavedPreset"].exists)
         app.buttons["Done"].tap()
         XCTAssertTrue(app.navigationBars["Presets"].waitForExistence(timeout: 5))
-        XCTAssertTrue(app.staticTexts["Rent"].exists)
+        app.staticTexts["Rent"].tap()
+        let edit = app.buttons["presetDetail.edit"]
+        XCTAssertTrue(edit.waitForExistence(timeout: 5))
+        edit.tap()
+        XCTAssertTrue(app.navigationBars["Edit Preset"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["preset.cardPicker"].label.hasPrefix("Card"))
+        XCTAssertTrue(app.buttons["preset.cardPicker"].label.contains("First Card"))
     }
 
     func testWorkspaceProgressPresetOfferAppliesToOnlyBudget() {
@@ -39,11 +45,13 @@ final class WorkspaceProgressUITests: XCTestCase {
 
         app.buttons["Add Expense"].tap()
         XCTAssertTrue(app.navigationBars["Add Expense"].waitForExistence(timeout: 5))
-        let cardPicker = app.buttons["Choose a Card"]
-        if cardPicker.exists {
+        let cardPicker = app.buttons["expense.cardPicker"]
+        XCTAssertTrue(cardPicker.label.hasPrefix("Card"))
+        if cardPicker.label.contains("Choose a Card") {
             cardPicker.tap()
             app.buttons["First Card"].tap()
         }
+        XCTAssertTrue(cardPicker.label.contains("First Card"))
         let description = app.textFields["Description"]
         description.tap()
         description.typeText("Coffee")
@@ -52,7 +60,12 @@ final class WorkspaceProgressUITests: XCTestCase {
         amount.typeText("5")
         app.buttons["Save"].tap()
         XCTAssertTrue(app.navigationBars["Add Expense"].waitForNonExistence(timeout: 5))
-        reveal(app.staticTexts["Coffee"].firstMatch, in: app)
+        let coffee = app.staticTexts["Coffee"].firstMatch
+        reveal(coffee, in: app)
+        coffee.tap()
+        XCTAssertTrue(app.navigationBars["Edit Expense"].waitForExistence(timeout: 5))
+        XCTAssertTrue(cardPicker.label.hasPrefix("Card"))
+        XCTAssertTrue(cardPicker.label.contains("First Card"))
     }
 
     func testWorkspaceProgressNotNowKeepsTemplateAndMilestoneAfterRelaunch() {
@@ -342,8 +355,11 @@ final class WorkspaceProgressUITests: XCTestCase {
 
     private func savePreset(named name: String, in app: XCUIApplication) {
         XCTAssertTrue(app.navigationBars["Add Preset"].waitForExistence(timeout: 5))
-        app.buttons["Choose a Card"].tap()
+        let cardPicker = app.buttons["preset.cardPicker"]
+        cardPicker.tap()
         app.buttons["First Card"].tap()
+        XCTAssertTrue(cardPicker.label.hasPrefix("Card"))
+        XCTAssertTrue(cardPicker.label.contains("First Card"))
         let title = app.textFields["Expense Name"]
         title.tap()
         title.typeText(name)

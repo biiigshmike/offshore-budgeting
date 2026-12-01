@@ -64,9 +64,10 @@ struct PresetFormView: View {
                     }
                     .accessibilityIdentifier("preset.createCard")
                 } else {
-                    EntityMenuPicker(title: "Card", items: cards, selection: $selectedCardID, allowsEmptySelection: false, showsTitle: false) { card in
+                    EntityMenuPicker(title: "Card", items: cards, selection: $selectedCardID, allowsEmptySelection: false) { card in
                         CardMenuLabel(card: card)
                     }
+                    .accessibilityIdentifier("preset.cardPicker")
                 }
 
                 TextField("Expense Name", text: $title)

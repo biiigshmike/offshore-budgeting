@@ -429,11 +429,8 @@ final class HomeSavingsNavigationUITests: XCTestCase {
         picker.tap()
         XCTAssertFalse(app.buttons["Other Workspace Card"].exists)
         app.buttons[name].firstMatch.tap()
-        if name == "None" {
-            XCTAssertTrue(picker.label.contains("None"))
-        } else {
-            XCTAssertEqual(picker.label, name)
-        }
+        XCTAssertTrue(picker.label.hasPrefix("Card"))
+        XCTAssertTrue(picker.label.contains(name))
     }
 
     private func incomeRow(_ source: String, in app: XCUIApplication) -> XCUIElement {

@@ -198,7 +198,7 @@ final class WorkspaceProgressHandoffUITests: XCTestCase {
                 app.textFields["Name"].typeText("Household")
             case "preset":
                 XCTAssertTrue(app.navigationBars["Add Preset"].waitForExistence(timeout: 5))
-                let card = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Choose a Card")).firstMatch
+                let card = app.buttons["preset.cardPicker"]
                 card.tap()
                 app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "First Card")).firstMatch.tap()
                 app.textFields["Expense Name"].tap()
@@ -421,7 +421,7 @@ final class WorkspaceProgressHandoffUITests: XCTestCase {
         reveal(step, in: app)
         step.tap()
         XCTAssertTrue(app.navigationBars["Add Preset"].waitForExistence(timeout: 5))
-        app.buttons["Choose a Card"].tap()
+        app.buttons["preset.cardPicker"].tap()
         app.buttons["First Card"].tap()
         app.textFields["Expense Name"].tap()
         app.textFields["Expense Name"].typeText("Rent")

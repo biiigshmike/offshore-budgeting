@@ -126,7 +126,7 @@ final class FirstRunBudgetingUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["No Presets"].exists)
         tap(app.buttons["Add Preset"], in: app)
         XCTAssertTrue(app.navigationBars["Add Preset"].waitForExistence(timeout: 5))
-        tap(app.buttons["Choose a Card"], in: app)
+        tap(app.buttons["preset.cardPicker"], in: app)
         tap(app.buttons["Checking"], in: app)
         let presetName = "First Run Rent"
         let title = app.textFields["Expense Name"]
