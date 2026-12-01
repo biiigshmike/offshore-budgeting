@@ -1835,7 +1835,48 @@
         }
       }
     },
+    "1. For card transactions, open Accounts › Cards, select the card, then choose + › Import Expenses. For income, open Income and choose + › Import Income.\n2. Choose Source, then choose Import from Files for a CSV, PDF, or image, or Import from Photos for an image.\n3. On iPhone or iPad, tap a selection circle to check one row, or drag across several circles. On Mac, click a circle to toggle that row independently.\n4. Use Select All to check eligible rows. Possible duplicates stay unchecked unless you select them yourself. Use Deselect All to clear your selection.\n5. Check Selected for Import, then choose Import to save those rows. Import Income saves income as Actual and skips expenses, credits, and adjustments." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1. لاستيراد معاملات البطاقة، افتح الحسابات › البطاقات، وحدد البطاقة، ثم اختر + › استيراد النفقات. لاستيراد الدخل، افتح «دخل» واختر + › استيراد الدخل.\n2. اضغط على «اختر المصدر»، ثم اختر «الاستيراد من الملفات» لاختيار ملف CSV أو PDF أو صورة، أو «استيراد من الصور» لاختيار صورة.\n3. على iPhone أو iPad، اضغط على دائرة التحديد لاختيار صف واحد، أو اسحب عبر عدة دوائر. على Mac، انقر على دائرة لتحديد ذلك الصف أو إلغاء تحديده بشكل مستقل.\n4. استخدم «تحديد الكل» لتحديد الصفوف المؤهلة. تبقى التكرارات المحتملة غير محددة ما لم تحددها بنفسك. استخدم «إلغاء تحديد الكل» لمسح التحديد.\n5. راجع «المحدد للاستيراد»، ثم اختر «استيراد» لحفظ تلك الصفوف. يحفظ «استيراد الدخل» الدخل على أنه «فِعلي» ويتخطى النفقات والمبالغ الدائنة والتسويات."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1. Öffnen Sie für Kartentransaktionen Konten › Karten, wählen Sie die Karte und dann + › Ausgaben importieren. Öffnen Sie für Einnahmen den Bereich Einkommen und wählen Sie + › Einkommen importieren.\n2. Wählen Sie „Wählen Sie Quelle“. Wählen Sie für eine CSV-Datei, eine PDF-Datei oder ein Bild „Aus Dateien importieren“. Für ein Bild können Sie auch „Aus Fotos importieren“ wählen.\n3. Tippen Sie auf dem iPhone oder iPad auf einen Auswahlkreis oder streichen Sie über mehrere Kreise. Klicken Sie auf dem Mac auf einen Kreis, um nur diese Zeile aus- oder abzuwählen.\n4. Wählen Sie „Alle auswählen“, um alle importierbaren Zeilen zu markieren. Mögliche Duplikate bleiben unmarkiert, bis Sie sie selbst auswählen. Mit „Auswahl aufheben“ löschen Sie die Auswahl.\n5. Prüfen Sie „Für den Import ausgewählt“ und wählen Sie dann „Importieren“, um diese Zeilen zu speichern. „Einkommen importieren“ speichert Einnahmen als „Tatsächlich“ und überspringt Ausgaben, Gutschriften und Anpassungen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1. Para importar movimientos de tarjeta, abre Cuentas › Tarjetas, selecciona la tarjeta y elige + › Importar gastos. Para importar ingresos, abre Ingresos y elige + › Importar ingresos.\n2. Pulsa «Elegir fuente». Elige «Importar desde Archivos» para seleccionar un archivo CSV, PDF o de imagen, o «Importar desde Fotos» para seleccionar una imagen.\n3. En el iPhone o iPad, toca un círculo de selección para marcar una fila o arrastra sobre varios círculos. En el Mac, haz clic en un círculo para marcar o desmarcar solo esa fila.\n4. Usa «Seleccionar todo» para marcar las filas que se pueden importar. Los posibles duplicados quedan sin marcar a menos que los selecciones manualmente. Usa «Deseleccionar todo» para borrar tu selección.\n5. Revisa «Seleccionado para importar» y elige «Importar» para guardar esas filas. «Importar ingresos» guarda los ingresos como «Real» y omite gastos, abonos y ajustes."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1. Pour les opérations par carte, ouvrez Comptes › Cartes, sélectionnez la carte, puis choisissez + › Importer des dépenses. Pour les revenus, ouvrez Revenu et choisissez + › Importer des revenus.\n2. Touchez « Choisir la source ». Choisissez « Importer depuis l’app Fichiers » pour un fichier CSV, PDF ou une image, ou « Importer depuis l’app Photos » pour une image.\n3. Sur iPhone ou iPad, touchez un cercle de sélection pour cocher une ligne ou faites glisser votre doigt sur plusieurs cercles. Sur Mac, cliquez sur un cercle pour cocher ou décocher uniquement la ligne correspondante.\n4. Utilisez « Tout sélectionner » pour cocher les lignes qui peuvent être importées. Les doublons possibles restent décochés, sauf si vous les sélectionnez vous-même. Utilisez « Tout désélectionner » pour effacer votre sélection.\n5. Vérifiez « Sélection pour l’importation », puis choisissez « Importer » pour enregistrer ces lignes. « Importer des revenus » enregistre les revenus comme « Réel » et ignore les dépenses, les crédits et les ajustements."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1. Para importar transações de cartão, abra Contas › Cartões, selecione o cartão e escolha + › Importar despesas. Para importar renda, abra Renda e escolha + › Importar renda.\n2. Toque em “Escolha a fonte”. Escolha “Importar de arquivos” para selecionar um CSV, PDF ou imagem, ou “Importar de fotos” para selecionar uma imagem.\n3. No iPhone ou iPad, toque em um círculo de seleção para marcar uma linha ou arraste sobre vários círculos. No Mac, clique em um círculo para marcar ou desmarcar apenas aquela linha.\n4. Use “Selecionar tudo” para marcar as linhas que podem ser importadas. Possíveis duplicatas ficam desmarcadas, a menos que você as selecione manualmente. Use “Desmarcar tudo” para limpar a seleção.\n5. Confira “Selecionado para importação” e escolha “Importar” para salvar essas linhas. “Importar renda” salva a renda como “Real” e ignora despesas, créditos e ajustes."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1. 要导入卡片交易，请打开“账户 › 卡片”，选择卡片，再选择“+ › 导入费用”。要导入收入，请打开“收入”，然后选择“+ › 导入收入”。\n2. 点按“选择来源”。要选择 CSV、PDF 或图像，请选择“从文件导入”。也可以选择“从照片导入”来选取图像。\n3. 在 iPhone 或 iPad 上，轻点一个选择圆圈来勾选一行，或滑过多个圆圈来勾选多行。在 Mac 上，点按圆圈只会勾选或取消勾选对应行。\n4. 使用“全选”勾选符合导入条件的行。除非手动勾选，否则“可能的重复项”不会被选中。使用“取消全选”清空选择。\n5. 查看“已选择导入”，然后选择“导入”以保存这些行。“导入收入”会将收入保存为“实际”收入，并跳过费用、贷记和调整。"
+          }
+        }
+      }
+    },
     "1. For card transactions, open Accounts › Cards, select the card, then choose + › Import Expenses. For income, open Income and choose + › Import Income.\n2. Choose Source, then Import from Files for a CSV, PDF, or image, or Import from Photos for an image.\n3. Review the parsed dates, amounts, and transaction types. A row’s date determines which budget periods can include it. Imported income is saved as Actual. Income import skips expense, credit, and adjustment rows.\n4. Review which rows are selected and choose Import when the summary is correct." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -18637,6 +18678,7 @@
       }
     },
     "Check the card, dates, and included rows before importing." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -18677,6 +18719,7 @@
       }
     },
     "Check the card, dates, and rows before you choose Import." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -18796,6 +18839,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "保存费用前，核对填写的信息。"
+          }
+        }
+      }
+    },
+    "Check the income rows to import and review any skipped rows." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حدد صفوف الدخل المراد استيرادها وراجع أي صفوف تم تخطيها."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Markieren Sie die Einnahmezeilen für den Import und prüfen Sie die übersprungenen Zeilen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Marca las filas de ingresos que quieres importar y revisa las omitidas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cochez les lignes de revenus à importer et vérifiez les lignes ignorées."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Marque as linhas de renda que quer importar e confira as linhas ignoradas."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "勾选要导入的收入行，并核查任何被跳过的行。"
           }
         }
       }
@@ -19358,6 +19441,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "选择一张卡来导入费用行。"
+          }
+        }
+      }
+    },
+    "Choose a category and review Save for Future Imports." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اختر فئة وراجع خيار «الحفظ لعمليات الاستيراد المستقبلية»."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wählen Sie eine Kategorie und prüfen Sie „Für zukünftige Importe aufbewahren“."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige una categoría y revisa «Guardar para futuras importaciones»."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisissez une catégorie et vérifiez l’option « Enregistrer pour les importations futures »."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escolha uma categoria e confira “Salvar para importações futuras”."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选择类别，并检查“保存以供日后导入”。"
           }
         }
       }
@@ -21657,6 +21780,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "选择 Offshore 通过 iCloud 在你的设备间镜像的面板偏好设置。"
+          }
+        }
+      }
+    },
+    "Choose which expense rows to include, then use the pencil to make changes." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حدد صفوف النفقات التي تريد تضمينها، ثم استخدم رمز القلم لإجراء التعديلات."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Markieren Sie die gewünschten Ausgabenzeilen und nehmen Sie Änderungen über das Stiftsymbol vor."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Marca las filas de gastos que quieres incluir y usa el lápiz para hacer cambios."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cochez les lignes de dépenses à inclure, puis utilisez le crayon pour les modifier."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Marque as linhas de despesas que quer incluir e use o lápis para fazer alterações."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "勾选要导入的费用行，然后使用铅笔图标进行修改。"
           }
         }
       }
@@ -31984,7 +32147,45 @@
     },
     "Edit Transaction" : {
       "comment" : "The title of the view that allows the user to edit a transaction.",
-      "isCommentAutoGenerated" : true
+      "isCommentAutoGenerated" : true,
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تحرير المعاملة"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transaktion bearbeiten"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Editar transacción"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modifier l’opération"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Editar transação"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "编辑交易"
+          }
+        }
+      }
     },
     "Edit Workspace" : {
       "localizations" : {
@@ -46844,6 +47045,46 @@
         }
       }
     },
+    "In Income, choose + › Import Income and choose a source. Check the income rows you want to save and use the pencil to make corrections. Review Selected for Import and any skipped rows before choosing Import. Imported income is saved as Actual. For the full walkthrough, see Help › Introduction › Import." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "في «دخل»، اختر + › استيراد الدخل، ثم اختر مصدرًا. حدد صفوف الدخل التي تريد حفظها واستخدم رمز القلم لتصحيحها. راجع «المحدد للاستيراد» وأي صفوف تم تخطيها قبل اختيار «استيراد». يُحفظ الدخل المستورد على أنه «فِعلي». للاطلاع على الخطوات كاملة، راجع المساعدة › مقدمة › استيراد."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wählen Sie im Bereich Einkommen + › Einkommen importieren und wählen Sie eine Quelle. Markieren Sie die Einnahmezeilen, die Sie speichern möchten, und verwenden Sie das Stiftsymbol für Korrekturen. Prüfen Sie „Für den Import ausgewählt“ und die übersprungenen Zeilen, bevor Sie „Importieren“ wählen. Importierte Einnahmen werden als „Tatsächlich“ gespeichert. Die vollständige Anleitung finden Sie unter Hilfe › Einführung › Importieren."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En Ingresos, elige + › Importar ingresos y selecciona una fuente. Marca las filas de ingresos que quieres guardar y usa el lápiz para corregirlas. Revisa «Seleccionado para importar» y las filas omitidas antes de elegir «Importar». Los ingresos importados se guardan como «Real». Consulta todos los pasos en Ayuda › Introducción › Importar."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dans Revenu, choisissez + › Importer des revenus, puis choisissez une source. Cochez les lignes de revenus à enregistrer et utilisez le crayon pour apporter des corrections. Vérifiez « Sélection pour l’importation » et les lignes ignorées avant de choisir « Importer ». Les revenus importés sont enregistrés comme « Réel ». Pour l’ensemble des étapes, consultez Aide › Introduction › Importer."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Em Renda, escolha + › Importar renda e selecione uma fonte. Marque as linhas de renda que você quer salvar e use o lápis para fazer correções. Confira “Selecionado para importação” e as linhas ignoradas antes de escolher “Importar”. A renda importada é salva como “Real”. Veja o passo a passo em Ajuda › Introdução › Importar."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在“收入”中，选择“+ › 导入收入”，然后选择来源。勾选要保存的收入行，并使用铅笔图标更正内容。选择“导入”前，请查看“已选择导入”和任何被跳过的行。导入的收入会保存为“实际”收入。完整步骤请参阅“帮助 › 介绍 › 导入”。"
+          }
+        }
+      }
+    },
     "In Settings › Excursion Mode, open Preferences. Choose which Categories can trigger reminders, whether to include uncategorized places, and how long to wait under Remind After. These preferences apply to this device across workspaces.\n\nFor background reminders, allow location while using the app first, then choose Change to Always Allow when prompted. Allow Once supports reminders while Offshore is open." : {
       "localizations" : {
         "ar" : {
@@ -60193,6 +60434,7 @@
       }
     },
     "Open a card and choose + › Import Expenses. Choose Source to select a CSV, PDF, or image. Check the dates and transaction types, look for duplicates, and choose which rows to include before you select Import.\n\nUse Save for Future Imports on a row if you want Offshore to remember that merchant’s name or category in this workspace. Help › Introduction › Import covers the full steps, including how to import income." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -60228,6 +60470,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "打开卡片并选择 + ›“导入费用”。在“来源”中选择 CSV、PDF 或图片。核对日期和交易类型，检查是否重复，选好要包含的行后再选择“导入”。\n\n如果希望 Offshore 在此工作区记住某个商户的名称或类别，可为该行开启“保存以供日后导入”。完整步骤（包括导入收入）见“帮助”›“简介”›“导入”。"
+          }
+        }
+      }
+    },
+    "Open a card and choose + › Import Expenses. Use Choose Source to select a file or photo. Verify the card and check the rows you want to import. Use the pencil to edit a transaction, then choose Done. Check Selected for Import before choosing Import. For the full walkthrough, see Help › Introduction › Import." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "افتح بطاقة واختر + › استيراد النفقات. استخدم «اختر المصدر» لاختيار ملف أو صورة. تحقق من البطاقة وحدد الصفوف التي تريد استيرادها. استخدم رمز القلم لتحرير معاملة، ثم اختر «منتهي». راجع «المحدد للاستيراد» قبل اختيار «استيراد». للاطلاع على الخطوات كاملة، راجع المساعدة › مقدمة › استيراد."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öffnen Sie eine Karte und wählen Sie + › Ausgaben importieren. Wählen Sie unter „Wählen Sie Quelle“ eine Datei oder ein Foto aus. Prüfen Sie die Karte und markieren Sie die Zeilen, die Sie importieren möchten. Verwenden Sie das Stiftsymbol, um eine Transaktion zu bearbeiten, und wählen Sie dann „Erledigt“. Prüfen Sie „Für den Import ausgewählt“, bevor Sie „Importieren“ wählen. Die vollständige Anleitung finden Sie unter Hilfe › Einführung › Importieren."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre una tarjeta y elige + › Importar gastos. Usa «Elegir fuente» para seleccionar un archivo o una foto. Verifica la tarjeta y marca las filas que quieres importar. Usa el lápiz para editar una transacción y elige «Listo». Revisa «Seleccionado para importar» antes de elegir «Importar». Consulta todos los pasos en Ayuda › Introducción › Importar."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvrez une carte et choisissez + › Importer des dépenses. Utilisez « Choisir la source » pour sélectionner un fichier ou une photo. Vérifiez la carte et cochez les lignes à importer. Utilisez le crayon pour modifier une opération, puis choisissez « Terminé ». Vérifiez « Sélection pour l’importation » avant de choisir « Importer ». Pour l’ensemble des étapes, consultez Aide › Introduction › Importer."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abra um cartão e escolha + › Importar despesas. Use “Escolha a fonte” para selecionar um arquivo ou uma foto. Confira o cartão e marque as linhas que você quer importar. Use o lápis para editar uma transação e escolha “Feito”. Confira “Selecionado para importação” antes de escolher “Importar”. Veja o passo a passo em Ajuda › Introdução › Importar."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开一张卡片，然后选择“+ › 导入费用”。使用“选择来源”选择文件或照片。核对卡片并勾选要导入的行。使用铅笔图标编辑交易，然后选择“完成”。选择“导入”前，请查看“已选择导入”。完整步骤请参阅“帮助 › 介绍 › 导入”。"
           }
         }
       }
@@ -73799,6 +74081,46 @@
         }
       }
     },
+    "Review checked rows before importing expenses." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "راجع الصفوف المحددة قبل استيراد النفقات."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prüfen Sie die markierten Zeilen, bevor Sie Ausgaben importieren."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revisa las filas marcadas antes de importar los gastos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vérifiez les lignes cochées avant d’importer les dépenses."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confira as linhas marcadas antes de importar despesas."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "导入费用前，请核对已勾选的行。"
+          }
+        }
+      }
+    },
     "Review Duplicates and Missing Import Data" : {
       "localizations" : {
         "ar" : {
@@ -74270,6 +74592,7 @@
       }
     },
     "Review Possible Matches, Possible Duplicates, and Needs More Data before saving. Open a row to correct its details and set a category when required. Check the inclusion circle for each entry you want to save. Leave duplicates and unwanted payment or transfer rows unselected.\n\nSave for Future Imports is a per-row switch for reusing a recognized merchant or source name and, for expenses, its category in this workspace. Review the final count before choosing Import." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -74305,6 +74628,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "保存前检查“可能的匹配项”“可能的重复项”和“需要更多数据”。打开一行以更正详情，并在需要时设置类别。点选每条要保存记录旁的圆圈。重复项和不需要的付款或转账行请保持未选中。\n\n“保存以供日后导入”是每行单独设置的开关，用于在此工作空间以后的导入中复用已识别的商家或来源名称。对费用，还可复用类别。选择“导入”前请核对最终条数。"
+          }
+        }
+      }
+    },
+    "Review Possible Matches, Possible Duplicates, and Needs More Data. Leave entries you already saved unchecked. Choose the pencil to open Edit Transaction. Correct the amount or other missing details, choose a category when required, and check the date so the entry appears in the right budget period. Look under Source Data to compare with the original entry.\n\nTurn on Save for Future Imports to remember the merchant or income source name and, for expenses, the category in this workspace. Choose Done to return to the review. Choose Import when you’re ready to save." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "راجع «تطابقات محتملة» و«تكرارات محتملة» و«يحتاج إلى مزيد من البيانات». اترك الإدخالات التي حفظتها بالفعل غير محددة. اختر رمز القلم لفتح «تحرير المعاملة». صحح المبلغ أو أكمل التفاصيل الناقصة، واختر فئة عند الحاجة، وتحقق من التاريخ حتى يظهر الإدخال في فترة الميزانية الصحيحة. راجع «بيانات المصدر» للمقارنة مع الإدخال الأصلي.\n\nفعّل «الحفظ لعمليات الاستيراد المستقبلية» لتذكر اسم التاجر أو مصدر الدخل، وفئة النفقات، في مساحة العمل هذه. اختر «منتهي» للعودة إلى المراجعة. اختر «استيراد» عندما تكون جاهزًا للحفظ."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prüfen Sie „Mögliche Übereinstimmungen“, „Mögliche Duplikate“ und „Weitere Angaben erforderlich“. Lassen Sie bereits gespeicherte Einträge unmarkiert. Wählen Sie das Stiftsymbol, um „Transaktion bearbeiten“ zu öffnen. Korrigieren Sie den Betrag oder ergänzen Sie fehlende Angaben, wählen Sie bei Bedarf eine Kategorie und prüfen Sie das Datum, damit der Eintrag im richtigen Budgetzeitraum erscheint. Unter „Quelldaten“ können Sie den Eintrag mit dem Original vergleichen.\n\nAktivieren Sie „Für zukünftige Importe aufbewahren“, um den Namen des Händlers oder der Einnahmequelle und bei Ausgaben auch die Kategorie in diesem Arbeitsbereich zu speichern. Wählen Sie „Erledigt“, um zur Überprüfung zurückzukehren. Wenn Sie fertig sind, wählen Sie „Importieren“."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revisa «Posibles coincidencias», «Posibles duplicados» y «Faltan datos». Deja sin marcar los registros que ya guardaste. Pulsa el lápiz para abrir «Editar transacción». Corrige el importe o completa los datos que falten, elige una categoría cuando sea necesario y verifica la fecha para que el registro aparezca en el periodo presupuestario correcto. Consulta «Datos de origen» para compararlo con el registro original.\n\nActiva «Guardar para futuras importaciones» para recordar el nombre del comercio o de la fuente de ingresos y, en el caso de los gastos, la categoría en este espacio de trabajo. Elige «Listo» para volver a la revisión. Elige «Importar» cuando quieras guardar."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vérifiez les rubriques « Correspondances possibles », « Doublons possibles » et « Informations manquantes ». Laissez les opérations déjà enregistrées décochées. Sélectionnez le crayon pour ouvrir « Modifier l’opération ». Corrigez le montant ou complétez les informations manquantes, choisissez une catégorie si nécessaire et vérifiez la date pour que l’opération apparaisse dans la bonne période budgétaire. Consultez « Données source » pour comparer avec l’opération d’origine.\n\nActivez « Enregistrer pour les importations futures » pour mémoriser le nom du commerçant ou de la source de revenus et, pour les dépenses, la catégorie dans cet espace de travail. Choisissez « Terminé » pour revenir à la liste. Choisissez « Importer » quand vous êtes prêt à enregistrer vos opérations."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confira “Possíveis correspondências”, “Possíveis duplicatas” e “Faltam dados”. Deixe desmarcados os lançamentos que já foram salvos. Escolha o ícone de lápis para abrir “Editar transação”. Corrija o valor ou complete os dados que faltam, escolha uma categoria quando necessário e confira a data para que o lançamento apareça no período correto do orçamento. Consulte “Dados de origem” para comparar com o lançamento original.\n\nAtive “Salvar para importações futuras” para lembrar o nome do estabelecimento ou da fonte de renda e, no caso de despesas, a categoria neste espaço de trabalho. Escolha “Feito” para voltar à revisão. Quando estiver pronto para salvar, escolha “Importar”."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "检查“可能的匹配项”“可能的重复项”和“需要更多数据”。已保存的条目请保持未选中。选择铅笔图标，打开“编辑交易”。更正金额或补充其他缺失信息，按需选择类别，并核对日期，确保条目出现在正确的预算周期内。可在“源数据”下与原始条目对照。\n\n打开“保存以供日后导入”，可在当前工作区记住商家或收入来源名称，以及费用的类别。选择“完成”返回核查。确认后，选择“导入”保存。"
           }
         }
       }
@@ -74429,6 +74792,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "检查“日程”并保存。现在就将预设应用到符合条件的预算，也可以后再将其关联到某个预算。"
+          }
+        }
+      }
+    },
+    "Review selected income and skipped rows." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "راجع الدخل المحدد والصفوف التي تم تخطيها."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prüfen Sie die ausgewählten Einnahmen und die übersprungenen Zeilen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revisa los ingresos seleccionados y las filas omitidas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vérifiez les revenus sélectionnés et les lignes ignorées."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confira a renda selecionada e as linhas ignoradas."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "核查已选择的收入和被跳过的行。"
           }
         }
       }
@@ -78086,7 +78489,45 @@
     },
     "Selected for Import" : {
       "comment" : "A label displayed above the number of expenses, credits, and so on that have been selected for import.",
-      "isCommentAutoGenerated" : true
+      "isCommentAutoGenerated" : true,
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المحدد للاستيراد"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für den Import ausgewählt"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seleccionado para importar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sélection pour l’importation"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Selecionado para importação"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已选择导入"
+          }
+        }
+      }
     },
     "Send Feedback" : {
       "localizations" : {
@@ -81587,7 +82028,45 @@
     },
     "Source Data" : {
       "comment" : "A section that displays the original data from the CSV file.",
-      "isCommentAutoGenerated" : true
+      "isCommentAutoGenerated" : true,
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "بيانات المصدر"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quelldaten"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Datos de origen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Données source"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dados de origem"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "源数据"
+          }
+        }
+      }
     },
     "Source data: %@ • %@" : {
       "extractionState" : "stale",
@@ -94592,6 +95071,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "在“类别”中轻点“编辑”，即可全选或取消全选。选择包含未分类地点，也会纳入 Apple 地图无法识别类别的地点。"
+          }
+        }
+      }
+    },
+    "Use Edit Transaction to correct the entry before importing it." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "استخدم «تحرير المعاملة» لتصحيح الإدخال قبل استيراده."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Korrigieren Sie den Eintrag vor dem Import unter „Transaktion bearbeiten“."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usa «Editar transacción» para corregir el registro antes de importarlo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utilisez « Modifier l’opération » pour corriger l’opération avant de l’importer."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use “Editar transação” para corrigir o lançamento antes de importá-lo."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用“编辑交易”更正条目，再导入。"
           }
         }
       }

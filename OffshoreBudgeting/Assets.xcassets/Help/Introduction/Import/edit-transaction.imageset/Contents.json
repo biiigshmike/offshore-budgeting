@@ -1,0 +1,119 @@
+{
+  "images": [
+    {
+      "filename": "iphone-light.png",
+      "idiom": "iphone",
+      "scale": "1x"
+    },
+    {
+      "appearances": [
+        {
+          "appearance": "luminosity",
+          "value": "dark"
+        }
+      ],
+      "filename": "iphone-dark.png",
+      "idiom": "iphone",
+      "scale": "1x"
+    },
+    {
+      "idiom": "iphone",
+      "scale": "2x"
+    },
+    {
+      "appearances": [
+        {
+          "appearance": "luminosity",
+          "value": "dark"
+        }
+      ],
+      "idiom": "iphone",
+      "scale": "2x"
+    },
+    {
+      "idiom": "iphone",
+      "scale": "3x"
+    },
+    {
+      "appearances": [
+        {
+          "appearance": "luminosity",
+          "value": "dark"
+        }
+      ],
+      "idiom": "iphone",
+      "scale": "3x"
+    },
+    {
+      "filename": "ipad-light.png",
+      "idiom": "ipad",
+      "scale": "1x"
+    },
+    {
+      "appearances": [
+        {
+          "appearance": "luminosity",
+          "value": "dark"
+        }
+      ],
+      "filename": "ipad-dark.png",
+      "idiom": "ipad",
+      "scale": "1x"
+    },
+    {
+      "idiom": "ipad",
+      "scale": "2x"
+    },
+    {
+      "appearances": [
+        {
+          "appearance": "luminosity",
+          "value": "dark"
+        }
+      ],
+      "idiom": "ipad",
+      "scale": "2x"
+    },
+    {
+      "filename": "mac-catalyst-light.png",
+      "idiom": "ipad",
+      "scale": "1x",
+      "subtype": "mac-catalyst"
+    },
+    {
+      "appearances": [
+        {
+          "appearance": "luminosity",
+          "value": "dark"
+        }
+      ],
+      "filename": "mac-catalyst-dark.png",
+      "idiom": "ipad",
+      "scale": "1x",
+      "subtype": "mac-catalyst"
+    },
+    {
+      "idiom": "ipad",
+      "scale": "2x",
+      "subtype": "mac-catalyst"
+    },
+    {
+      "appearances": [
+        {
+          "appearance": "luminosity",
+          "value": "dark"
+        }
+      ],
+      "idiom": "ipad",
+      "scale": "2x",
+      "subtype": "mac-catalyst"
+    }
+  ],
+  "info": {
+    "author": "xcode",
+    "version": 1
+  },
+  "properties": {
+    "localizable": true
+  }
+}

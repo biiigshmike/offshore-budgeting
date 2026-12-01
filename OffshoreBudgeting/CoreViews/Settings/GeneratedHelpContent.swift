@@ -562,15 +562,37 @@ enum GeneratedHelpContent {
                     header: "What Import Is For",
                     body: "Import reads a file or picture and makes a list of expenses or income for you to check. You choose which entries to save."
                 ),
-                textSection(
+                mediaSection(
                     id: "introduction-import-2",
                     header: "Import a Statement or Income Records",
-                    body: "1. For card transactions, open Accounts › Cards, select the card, then choose + › Import Expenses. For income, open Income and choose + › Import Income.\n2. Choose Source, then Import from Files for a CSV, PDF, or image, or Import from Photos for an image.\n3. Review the parsed dates, amounts, and transaction types. A row’s date determines which budget periods can include it. Imported income is saved as Actual. Income import skips expense, credit, and adjustment rows.\n4. Review which rows are selected and choose Import when the summary is correct."
+                    body: "1. For card transactions, open Accounts › Cards, select the card, then choose + › Import Expenses. For income, open Income and choose + › Import Income.\n2. Choose Source, then choose Import from Files for a CSV, PDF, or image, or Import from Photos for an image.\n3. On iPhone or iPad, tap a selection circle to check one row, or drag across several circles. On Mac, click a circle to toggle that row independently.\n4. Use Select All to check eligible rows. Possible duplicates stay unchecked unless you select them yourself. Use Deselect All to clear your selection.\n5. Check Selected for Import, then choose Import to save those rows. Import Income saves income as Actual and skips expenses, credits, and adjustments.",
+                    media: [
+                        mediaItem(
+                            id: "introduction-import-2-expenses",
+                            assetName: "Help/CoreScreens/Accounts/Card Details/import-expenses",
+                            bodyText: "Choose which expense rows to include, then use the pencil to make changes.",
+                            fullscreenCaptionText: "Review checked rows before importing expenses."
+                        ),
+                        mediaItem(
+                            id: "introduction-import-2-income",
+                            assetName: "Help/CoreScreens/Income/Overview/import-income",
+                            bodyText: "Check the income rows to import and review any skipped rows.",
+                            fullscreenCaptionText: "Review selected income and skipped rows."
+                        )
+                    ]
                 ),
-                textSection(
+                mediaSection(
                     id: "introduction-import-3",
                     header: "Review Duplicates and Missing Import Data",
-                    body: "Review Possible Matches, Possible Duplicates, and Needs More Data before saving. Open a row to correct its details and set a category when required. Check the inclusion circle for each entry you want to save. Leave duplicates and unwanted payment or transfer rows unselected.\n\nSave for Future Imports is a per-row switch for reusing a recognized merchant or source name and, for expenses, its category in this workspace. Review the final count before choosing Import."
+                    body: "Review Possible Matches, Possible Duplicates, and Needs More Data. Leave entries you already saved unchecked. Choose the pencil to open Edit Transaction. Correct the amount or other missing details, choose a category when required, and check the date so the entry appears in the right budget period. Look under Source Data to compare with the original entry.\n\nTurn on Save for Future Imports to remember the merchant or income source name and, for expenses, the category in this workspace. Choose Done to return to the review. Choose Import when you’re ready to save.",
+                    media: [
+                        mediaItem(
+                            id: "introduction-import-3-editor",
+                            assetName: "Help/Introduction/Import/edit-transaction",
+                            bodyText: "Use Edit Transaction to correct the entry before importing it.",
+                            fullscreenCaptionText: "Choose a category and review Save for Future Imports."
+                        )
+                    ]
                 ),
                 textSection(
                     id: "introduction-import-4",
@@ -1012,6 +1034,19 @@ enum GeneratedHelpContent {
                             fullscreenCaptionText: "Select a day to see its income."
                         )
                     ]
+                ),
+                mediaSection(
+                    id: "income-overview-import-income",
+                    header: "Import Income",
+                    body: "In Income, choose + › Import Income and choose a source. Check the income rows you want to save and use the pencil to make corrections. Review Selected for Import and any skipped rows before choosing Import. Imported income is saved as Actual. For the full walkthrough, see Help › Introduction › Import.",
+                    media: [
+                        mediaItem(
+                            id: "income-overview-import-income-image-1",
+                            assetName: "Help/CoreScreens/Income/Overview/import-income",
+                            bodyText: "Check the income rows to import and review any skipped rows.",
+                            fullscreenCaptionText: "Review selected income and skipped rows."
+                        )
+                    ]
                 )
             ]
         ),
@@ -1132,13 +1167,13 @@ enum GeneratedHelpContent {
                 mediaSection(
                     id: "accounts-card-details-import-expenses",
                     header: "Import Expenses",
-                    body: "Open a card and choose + › Import Expenses. Choose Source to select a CSV, PDF, or image. Check the dates and transaction types, look for duplicates, and choose which rows to include before you select Import.\n\nUse Save for Future Imports on a row if you want Offshore to remember that merchant’s name or category in this workspace. Help › Introduction › Import covers the full steps, including how to import income.",
+                    body: "Open a card and choose + › Import Expenses. Use Choose Source to select a file or photo. Verify the card and check the rows you want to import. Use the pencil to edit a transaction, then choose Done. Check Selected for Import before choosing Import. For the full walkthrough, see Help › Introduction › Import.",
                     media: [
                         mediaItem(
                             id: "accounts-card-details-import-expenses-image-1",
                             assetName: "Help/CoreScreens/Accounts/Card Details/import-expenses",
-                            bodyText: "Check the card, dates, and rows before you choose Import.",
-                            fullscreenCaptionText: "Check the card, dates, and included rows before importing."
+                            bodyText: "Choose which expense rows to include, then use the pencil to make changes.",
+                            fullscreenCaptionText: "Review checked rows before importing expenses."
                         )
                     ]
                 ),
