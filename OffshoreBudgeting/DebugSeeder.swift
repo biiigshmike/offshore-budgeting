@@ -28,12 +28,23 @@ enum DebugSeeder {
         let context = ModelContext(container)
         context.autosaveEnabled = false
         do {
-            if forceReset {
+            let useAppStoreRefresh = ProcessInfo.processInfo.arguments.contains("-appStoreRefresh")
+            let workspaces = try context.fetch(FetchDescriptor<Workspace>())
+            let restoreFullSeed = !useAppStoreRefresh && isOriginalAppStoreRefreshSeed(workspaces)
+            let reset = forceReset || restoreFullSeed
+            if reset {
+                if restoreFullSeed {
+                    StartupDiagnostics.log("seed restoring full screenshot data after the App Store refresh fixture")
+                }
                 StartupDiagnostics.log("seed resetting screenshot store records")
                 try wipeAllData(context: context)
             }
-            if try context.fetchCount(FetchDescriptor<Workspace>()) == 0 {
-                try seedSampleData(context: context)
+            if reset || workspaces.isEmpty {
+                if useAppStoreRefresh {
+                    try seedAppStoreRefreshData(context: context)
+                } else {
+                    try seedSampleData(context: context)
+                }
             } else {
                 StartupDiagnostics.log("seed reusing existing screenshot workspace")
                 try applyPinnedHomeOrderForExistingWorkspace(context: context)
@@ -92,7 +103,7 @@ enum DebugSeeder {
             throw ScreenshotStartupError.missingSampleData
         }
         applyPinnedHomeOrder(workspaceID: workspace.id, checkingCardID: checkingCardID, appleCardID: appleCardID, amexCardID: amexCardID)
-        if (workspace.budgets ?? []).contains(where: { $0.name == "November 27 Payday" }) {
+        if (workspace.budgets ?? []).contains(where: { $0.name == appStorePaydayBudgetName }) {
             applyAppStoreHomeOrder(workspaceID: workspace.id)
         }
     }
@@ -104,7 +115,7 @@ enum DebugSeeder {
         }
         // The fixed App Store story has its own ledger. Do not regenerate it
         // against the current calendar or add unrelated period-review fixtures.
-        if (workspace.budgets ?? []).contains(where: { $0.name == "November 27 Payday" }) { return }
+        if (workspace.budgets ?? []).contains(where: { $0.name == appStorePaydayBudgetName }) { return }
         try seedScreenshotSavingsLedger(context: context, workspace: workspace, now: now)
     }
 
@@ -361,10 +372,6 @@ enum DebugSeeder {
     // MARK: - Seed Data
 
     private static func seedSampleData(context: ModelContext) throws {
-        if ProcessInfo.processInfo.arguments.contains("-appStoreRefresh") {
-            try seedAppStoreRefreshData(context: context)
-            return
-        }
         let cal = Calendar.current
         let now = Date()
         // Workspace
@@ -650,6 +657,18 @@ enum DebugSeeder {
 
     // MARK: - Approved November 2026 App Store story
 
+    private static let appStorePaydayBudgetName = "November 27 Payday"
+    private static let appStoreHistoryBudgetName = "November at a Glance"
+
+    // Automatic replacement is limited to the original two-budget demo workspace.
+    private static func isOriginalAppStoreRefreshSeed(_ workspaces: [Workspace]) -> Bool {
+        guard workspaces.count == 1, let workspace = workspaces.first,
+              workspace.name == "Personal", let budgets = workspace.budgets, budgets.count == 2 else {
+            return false
+        }
+        return Set(budgets.map(\.name)) == [appStorePaydayBudgetName, appStoreHistoryBudgetName]
+    }
+
     /// Called only inside the isolated screenshot-store setup (or in-memory tests).
     /// Historical dashboard activity ends before the cross-month payday budget.
     static func seedAppStoreRefreshData(context: ModelContext) throws {
@@ -674,8 +693,8 @@ enum DebugSeeder {
         let amex = Card(name: "AmEx", theme: "aster", effect: "holographic", workspace: workspace)
         [checking, apple, amex].forEach { context.insert($0) }
 
-        let payday = Budget(name: "November 27 Payday", startDate: date(11, 27), endDate: date(12, 10), workspace: workspace)
-        let history = Budget(name: "November at a Glance", startDate: date(11, 1), endDate: date(11, 26), workspace: workspace)
+        let payday = Budget(name: appStorePaydayBudgetName, startDate: date(11, 27), endDate: date(12, 10), workspace: workspace)
+        let history = Budget(name: appStoreHistoryBudgetName, startDate: date(11, 1), endDate: date(11, 26), workspace: workspace)
         for budget in [payday, history] {
             context.insert(budget)
             context.insert(BudgetCardLink(budget: budget, card: checking))

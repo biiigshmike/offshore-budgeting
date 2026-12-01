@@ -55,6 +55,31 @@ final class ScreenshotModeLaunchUITests: XCTestCase {
         XCTAssertEqual(assertScreenshotSession(app), resetValidation)
     }
 
+    func testNormalLaunchReplacesAppStoreFixtureOnlyOnce() {
+        let app = makeApp(arguments: ["-resetSeed", "-appStoreRefresh"])
+        app.launch()
+        openDiagnostics(app)
+        let appStoreValidation = assertScreenshotSession(app)
+        app.terminate()
+
+        app.launchArguments = ["-appStoreRefresh"]
+        app.launch()
+        openDiagnostics(app)
+        XCTAssertEqual(assertScreenshotSession(app), appStoreValidation)
+        app.terminate()
+
+        app.launchArguments = []
+        app.launch()
+        openDiagnostics(app)
+        let restoredValidation = assertScreenshotSession(app)
+        XCTAssertNotEqual(restoredValidation, appStoreValidation)
+        app.terminate()
+
+        app.launch()
+        openDiagnostics(app)
+        XCTAssertEqual(assertScreenshotSession(app), restoredValidation)
+    }
+
     func testBackgroundActivationAndRelaunchKeepScreenshotSession() {
         let app = makeApp()
         app.launch()
