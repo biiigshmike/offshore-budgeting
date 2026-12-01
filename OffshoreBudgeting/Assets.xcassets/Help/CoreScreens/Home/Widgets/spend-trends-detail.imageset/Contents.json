@@ -1,0 +1,61 @@
+{
+  "images": [
+    {
+      "idiom": "iphone",
+      "scale": "1x",
+      "filename": "help-corescreens-home-widgets-spend-trends-detail--iphone-light.png"
+    },
+    {
+      "idiom": "iphone",
+      "scale": "1x",
+      "appearances": [
+        {
+          "appearance": "luminosity",
+          "value": "dark"
+        }
+      ],
+      "filename": "help-corescreens-home-widgets-spend-trends-detail--iphone-dark.png"
+    },
+    {
+      "idiom": "ipad",
+      "scale": "1x",
+      "filename": "help-corescreens-home-widgets-spend-trends-detail--ipad-light.png"
+    },
+    {
+      "idiom": "ipad",
+      "scale": "1x",
+      "appearances": [
+        {
+          "appearance": "luminosity",
+          "value": "dark"
+        }
+      ],
+      "filename": "help-corescreens-home-widgets-spend-trends-detail--ipad-dark.png"
+    },
+    {
+      "idiom": "ipad",
+      "scale": "1x",
+      "subtype": "mac-catalyst",
+      "filename": "help-corescreens-home-widgets-spend-trends-detail--mac-catalyst-light.png"
+    },
+    {
+      "idiom": "ipad",
+      "scale": "1x",
+      "subtype": "mac-catalyst",
+      "appearances": [
+        {
+          "appearance": "luminosity",
+          "value": "dark"
+        }
+      ],
+      "filename": "help-corescreens-home-widgets-spend-trends-detail--mac-catalyst-dark.png"
+    }
+  ],
+  "info": {
+    "author": "xcode",
+    "version": 1
+  },
+  "properties": {
+    "localizable": true
+  }
+}

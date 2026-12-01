@@ -1,0 +1,61 @@
+{
+  "images": [
+    {
+      "idiom": "iphone",
+      "scale": "1x",
+      "filename": "help-corescreens-home-review-today-overview--iphone-light.png"
+    },
+    {
+      "idiom": "iphone",
+      "scale": "1x",
+      "appearances": [
+        {
+          "appearance": "luminosity",
+          "value": "dark"
+        }
+      ],
+      "filename": "help-corescreens-home-review-today-overview--iphone-dark.png"
+    },
+    {
+      "idiom": "ipad",
+      "scale": "1x",
+      "filename": "help-corescreens-home-review-today-overview--ipad-light.png"
+    },
+    {
+      "idiom": "ipad",
+      "scale": "1x",
+      "appearances": [
+        {
+          "appearance": "luminosity",
+          "value": "dark"
+        }
+      ],
+      "filename": "help-corescreens-home-review-today-overview--ipad-dark.png"
+    },
+    {
+      "idiom": "ipad",
+      "scale": "1x",
+      "subtype": "mac-catalyst",
+      "filename": "help-corescreens-home-review-today-overview--mac-catalyst-light.png"
+    },
+    {
+      "idiom": "ipad",
+      "scale": "1x",
+      "subtype": "mac-catalyst",
+      "appearances": [
+        {
+          "appearance": "luminosity",
+          "value": "dark"
+        }
+      ],
+      "filename": "help-corescreens-home-review-today-overview--mac-catalyst-dark.png"
+    }
+  ],
+  "info": {
+    "author": "xcode",
+    "version": 1
+  },
+  "properties": {
+    "localizable": true
+  }
+}

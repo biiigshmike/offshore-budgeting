@@ -1,0 +1,57 @@
+{
+  "images": [
+    {
+      "idiom": "iphone",
+      "scale": "1x",
+      "filename": "help-introduction-device-widgets-and-controls-widget-gallery--iphone-light.png"
+    },
+    {
+      "idiom": "iphone",
+      "scale": "1x",
+      "appearances": [
+        {
+          "appearance": "luminosity",
+          "value": "dark"
+        }
+      ]
+    },
+    {
+      "idiom": "ipad",
+      "scale": "1x",
+      "filename": "help-introduction-device-widgets-and-controls-widget-gallery--ipad-light.png"
+    },
+    {
+      "idiom": "ipad",
+      "scale": "1x",
+      "appearances": [
+        {
+          "appearance": "luminosity",
+          "value": "dark"
+        }
+      ]
+    },
+    {
+      "idiom": "ipad",
+      "scale": "1x",
+      "subtype": "mac-catalyst"
+    },
+    {
+      "idiom": "ipad",
+      "scale": "1x",
+      "subtype": "mac-catalyst",
+      "appearances": [
+        {
+          "appearance": "luminosity",
+          "value": "dark"
+        }
+      ]
+    }
+  ],
+  "info": {
+    "author": "xcode",
+    "version": 1
+  },
+  "properties": {
+    "localizable": true
+  }
+}

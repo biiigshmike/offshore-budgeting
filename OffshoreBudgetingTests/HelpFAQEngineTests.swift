@@ -26,6 +26,8 @@ struct HelpFAQEngineTests {
         ("How do I record a refund?", "accounts-transaction-types-credit"),
         ("How do I import a statement?", "introduction-import-2"),
         ("How do I back up a workspace?", "settings-workspaces-transfer"),
+        ("How do I copy a budget?", "budgets-overview-copy-setup"),
+        ("Why do my reconciliation totals differ?", "accounts-reconciliations-detail-view"),
         ("Where can I find Lock Screen widgets?", "home-system-widgets-gallery"),
         ("Can I add widgets to my Mac desktop?", "home-system-widgets-desktop")
     ])

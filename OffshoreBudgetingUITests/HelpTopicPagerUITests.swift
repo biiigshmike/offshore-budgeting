@@ -9,8 +9,8 @@ final class HelpTopicPagerUITests: XCTestCase {
         let explanation = app.staticTexts["helpSectionBody.home-customization-edit-home"]
         XCTAssertTrue(explanation.waitForExistence(timeout: 5))
         let fullExplanation = explanation.label
-        XCTAssertTrue(fullExplanation.hasPrefix("Home customization lets you decide"))
-        XCTAssertTrue(fullExplanation.hasSuffix("A layout that matches your routine helps you catch problems earlier."))
+        XCTAssertTrue(fullExplanation.hasPrefix("On iPhone or iPad, choose Edit on Home"))
+        XCTAssertTrue(fullExplanation.contains("On Mac, Edit opens the editor beside Home."))
 
         let firstImage = app.buttons["helpMedia.home-customization-edit-home-1"]
         let secondImage = app.buttons["helpMedia.home-customization-edit-home-2"]
@@ -19,11 +19,11 @@ final class HelpTopicPagerUITests: XCTestCase {
         secondImage.tap()
 
         let caption = app.staticTexts["helpMediaCaption.home-customization-edit-home"]
-        XCTAssertTrue(caption.label.hasPrefix("This step shows you how to reorder widgets"))
+        XCTAssertTrue(caption.label.hasPrefix("Drag items in Pinned on Dashboard."))
         XCTAssertEqual(explanation.label, fullExplanation)
 
         secondImage.tap()
-        let fullscreenCaption = app.staticTexts["Drag widgets into the order that supports your fastest daily review."]
+        let fullscreenCaption = app.staticTexts["Drag pinned items into your preferred order."]
         XCTAssertTrue(fullscreenCaption.waitForExistence(timeout: 5))
         app.buttons["Close"].tap()
         XCTAssertTrue(secondImage.waitForExistence(timeout: 5))
@@ -42,7 +42,6 @@ final class HelpTopicPagerUITests: XCTestCase {
         XCTAssertTrue(search.waitForExistence(timeout: 5))
         search.tap()
         search.typeText("Filter Expenses")
-        app.keyboards.buttons["Search"].tap()
 
         let result = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Budget Details")).firstMatch
         XCTAssertTrue(result.waitForExistence(timeout: 5))
@@ -58,7 +57,7 @@ final class HelpTopicPagerUITests: XCTestCase {
         XCTAssertTrue(matchedHeading.waitForExistence(timeout: 5))
         XCTAssertTrue(matchedHeading.isHittable)
         XCTAssertFalse(app.staticTexts["helpSectionHeading.budgets-details-add-expense"].isHittable)
-        XCTAssertTrue(app.staticTexts["helpSectionBody.budgets-details-filter-expenses"].label.hasPrefix("Filtering lets you isolate"))
+        XCTAssertTrue(app.staticTexts["helpSectionBody.budgets-details-filter-expenses"].label.hasPrefix("Use Categories, the expense type picker, or Search"))
         attachScreenshot("Help search matching section")
 
         app.buttons["helpPagerNext"].tap()

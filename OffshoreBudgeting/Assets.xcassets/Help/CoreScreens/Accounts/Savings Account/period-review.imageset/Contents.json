@@ -1,0 +1,61 @@
+{
+  "images": [
+    {
+      "idiom": "iphone",
+      "scale": "1x",
+      "filename": "help-corescreens-accounts-savings-account-period-review--iphone-light.png"
+    },
+    {
+      "idiom": "iphone",
+      "scale": "1x",
+      "appearances": [
+        {
+          "appearance": "luminosity",
+          "value": "dark"
+        }
+      ],
+      "filename": "help-corescreens-accounts-savings-account-period-review--iphone-dark.png"
+    },
+    {
+      "idiom": "ipad",
+      "scale": "1x",
+      "filename": "help-corescreens-accounts-savings-account-period-review--ipad-light.png"
+    },
+    {
+      "idiom": "ipad",
+      "scale": "1x",
+      "appearances": [
+        {
+          "appearance": "luminosity",
+          "value": "dark"
+        }
+      ],
+      "filename": "help-corescreens-accounts-savings-account-period-review--ipad-dark.png"
+    },
+    {
+      "idiom": "ipad",
+      "scale": "1x",
+      "subtype": "mac-catalyst",
+      "filename": "help-corescreens-accounts-savings-account-period-review--mac-catalyst-light.png"
+    },
+    {
+      "idiom": "ipad",
+      "scale": "1x",
+      "subtype": "mac-catalyst",
+      "appearances": [
+        {
+          "appearance": "luminosity",
+          "value": "dark"
+        }
+      ],
+      "filename": "help-corescreens-accounts-savings-account-period-review--mac-catalyst-dark.png"
+    }
+  ],
+  "info": {
+    "author": "xcode",
+    "version": 1
+  },
+  "properties": {
+    "localizable": true
+  }
+}
