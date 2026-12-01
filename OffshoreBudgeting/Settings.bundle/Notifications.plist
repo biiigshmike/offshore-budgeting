@@ -4,6 +4,8 @@
 <dict>
 	<key>StringsTable</key>
 	<string>Notifications</string>
+	<key>Icon</key>
+	<string>RemindersTabTemplate.png</string>
 	<key>PreferenceSpecifiers</key>
 	<array>
 		<dict>
