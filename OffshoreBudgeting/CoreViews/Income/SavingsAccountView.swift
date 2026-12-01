@@ -1,6 +1,5 @@
 import SwiftUI
 import SwiftData
-import Charts
 
 enum SavingsLedgerSortMode: String {
     case az
@@ -536,7 +535,9 @@ struct SavingsAccountView<TrailingToolbar: ToolbarContent>: View {
     }
 
     private var savingsChartSection: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        let points = activeChartPoints
+
+        return VStack(alignment: .leading, spacing: 10) {
             Text(String(localized: "Savings Trend", defaultValue: "Savings Trend", comment: "Section title for the savings trend chart."))
                 .font(.headline.weight(.semibold))
 
@@ -548,7 +549,7 @@ struct SavingsAccountView<TrailingToolbar: ToolbarContent>: View {
             .pickerStyle(.segmented)
             .accessibilityLabel(String(localized: "Savings Trend Mode", defaultValue: "Savings Trend Mode", comment: "Accessibility label for the savings trend mode picker."))
 
-            if activeChartPoints.isEmpty {
+            if points.isEmpty {
                 VStack(alignment: .leading, spacing: 6) {
                     if selectedTrendMode == .runningTotal {
                         Text("No savings history yet.")
@@ -561,36 +562,7 @@ struct SavingsAccountView<TrailingToolbar: ToolbarContent>: View {
                 .foregroundStyle(.secondary)
                 .frame(maxWidth: .infinity, minHeight: 200, alignment: .topLeading)
             } else {
-                Chart(activeChartPoints) { point in
-                    LineMark(
-                        x: .value("Date", point.date),
-                        y: .value("Total", point.total)
-                    )
-                    .foregroundStyle(.green)
-
-                    AreaMark(
-                        x: .value("Date", point.date),
-                        y: .value("Total", point.total)
-                    )
-                    .foregroundStyle(.green.opacity(0.2))
-
-                    PointMark(
-                        x: .value("Date", point.date),
-                        y: .value("Total", point.total)
-                    )
-                    .foregroundStyle(.green)
-                    .symbolSize(activeChartPoints.count == 1 ? 90 : 45)
-                }
-                .chartYAxis {
-                    AxisMarks(position: .leading) {
-                        AxisGridLine()
-                        AxisTick()
-                        AxisValueLabel(format: CurrencyFormatter.currencyStyle())
-                    }
-                }
-                .frame(height: 240)
-//                .padding(.horizontal, 12)
-//                .padding(.bottom, 12)
+                SavingsTrendChart(points: points)
             }
         }
 ////        .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
@@ -856,18 +828,6 @@ extension SavingsLedgerEntry {
     var ledgerDisplayTitle: String {
         note.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? ledgerKindLabel : note
     }
-}
-
-private struct SavingsChartPoint: Identifiable {
-    let id = UUID()
-    let date: Date
-    let total: Double
-
-    init(date: Date, total: Double) {
-        self.date = date
-        self.total = total
-    }
-
 }
 
 struct SavingsLedgerRow: View {

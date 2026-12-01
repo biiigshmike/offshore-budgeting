@@ -1440,22 +1440,44 @@ enum DebugSeeder {
             .filter { $0.transactionDate >= rangeStart && $0.transactionDate <= rangeEnd }
             .reduce(0.0) { $0 + SavingsMathService.variableBudgetImpactAmount(for: $1) }
 
-        let strictMatchTotal = roundedToCents(actualIncomeTotal - (plannedImpactTotal + variableImpactTotal))
+        let periodChange = roundedToCents(actualIncomeTotal - (plannedImpactTotal + variableImpactTotal))
 
         let account = SavingsAccountService.ensureSavingsAccount(for: workspace, modelContext: context)
         for entry in account.entries ?? [] {
             context.delete(entry)
         }
 
+        try seedScreenshotPeriodReviews(context: context, workspace: workspace, account: account, now: now)
+        let openingBalance = (account.entries ?? [])
+            .filter { !$0.isDeleted && $0.date < rangeStart }
+            .sorted(using: [SortDescriptor(\.date), SortDescriptor(\.createdAt)])
+            .reduce(0.0) { $0 + $1.amount }
+        // Keep the calculated ending balance when it is high enough to show the recovery.
+        let closingBalance = max(1_000, roundedToCents(openingBalance + periodChange))
+        let balanceScale = max(abs(openingBalance), closingBalance)
+        let balanceTargets = [
+            roundedToCents(closingBalance * 0.70),
+            -roundedToCents(balanceScale * 0.25),
+            -roundedToCents(balanceScale * 0.48),
+            0,
+            -roundedToCents(balanceScale * 0.31),
+            roundedToCents(closingBalance * 0.32),
+            roundedToCents(closingBalance * 0.64),
+            closingBalance
+        ]
         let entryDates = screenshotSavingsEntryDates(
             from: rangeStart,
             to: rangeEnd,
+            count: balanceTargets.count,
             calendar: .current
         )
-        let splitAmounts = splitAmountAcrossEntries(strictMatchTotal, count: entryDates.count)
-
+        var previousBalance = openingBalance
         for (index, date) in entryDates.enumerated() {
-            let amount = splitAmounts[index]
+            let lastTargetIndex = balanceTargets.count - 1
+            let targetIndex = entryDates.count == 1 ? lastTargetIndex : index * lastTargetIndex / (entryDates.count - 1)
+            let balance = balanceTargets[targetIndex]
+            // Cancel the running balance exactly so the chart shows a gray zero marker.
+            let amount = balance == 0 ? -previousBalance : roundedToCents(balance - previousBalance)
             let entry = SavingsLedgerEntry(
                 date: date,
                 amount: amount,
@@ -1469,6 +1491,7 @@ enum DebugSeeder {
                 account: account
             )
             context.insert(entry)
+            previousBalance += amount
         }
 
         account.didBackfillHistory = true
@@ -1476,7 +1499,6 @@ enum DebugSeeder {
         account.requiresPeriodReview = true
         account.requiresPeriodReviewChangedAt = nil
         account.automaticPostingStartsAt = nil
-        try seedScreenshotPeriodReviews(context: context, workspace: workspace, account: account, now: now)
         SavingsAccountService.recalculateAccountTotal(account)
     }
 
@@ -1559,47 +1581,19 @@ enum DebugSeeder {
     private static func screenshotSavingsEntryDates(
         from start: Date,
         to end: Date,
+        count: Int,
         calendar: Calendar
     ) -> [Date] {
         let startDay = calendar.startOfDay(for: start)
         let endDay = calendar.startOfDay(for: end)
         let spanDays = max(0, calendar.dateComponents([.day], from: startDay, to: endDay).day ?? 0)
 
-        if spanDays == 0 {
-            return [startDay]
+        let intervals = min(spanDays, count - 1)
+        guard intervals > 0 else { return [endDay] }
+        return (0...intervals).compactMap { index in
+            calendar.date(byAdding: .day, value: spanDays * index / intervals, to: startDay)
+                .map { calendar.startOfDay(for: $0) }
         }
-
-        let firstOffset = max(0, spanDays / 3)
-        let secondOffset = max(firstOffset, (spanDays * 2) / 3)
-        let candidateOffsets = [firstOffset, secondOffset, spanDays]
-
-        var uniqueDates: [Date] = []
-        for offset in candidateOffsets {
-            let date = calendar.date(byAdding: .day, value: offset, to: startDay) ?? endDay
-            let day = calendar.startOfDay(for: date)
-            if !uniqueDates.contains(where: { calendar.isDate($0, inSameDayAs: day) }) {
-                uniqueDates.append(day)
-            }
-        }
-
-        if uniqueDates.isEmpty {
-            return [startDay]
-        }
-
-        return uniqueDates.sorted()
-    }
-
-    private static func splitAmountAcrossEntries(_ total: Double, count: Int) -> [Double] {
-        let safeCount = max(1, count)
-        if safeCount == 1 {
-            return [roundedToCents(total)]
-        }
-
-        let base = roundedToCents(total / Double(safeCount))
-        var parts = Array(repeating: base, count: safeCount)
-        let used = parts.dropLast().reduce(0.0, +)
-        parts[safeCount - 1] = roundedToCents(total - used)
-        return parts
     }
 
     private static func roundedToCents(_ value: Double) -> Double {
