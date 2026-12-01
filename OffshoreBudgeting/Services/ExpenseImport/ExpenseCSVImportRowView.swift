@@ -34,7 +34,7 @@ struct ExpenseCSVImportRowView: View {
             Button(action: onOpenDetails) {
                 Label(
                     row.isBlocked ? "View Source Details" : "Edit",
-                    systemImage: row.isBlocked ? "info.circle" : "pencil.circle.fill"
+                    systemImage: row.isBlocked ? "info.circle" : "pencil.circle"
                 )
                 .labelStyle(.iconOnly)
                 .font(.title3)
