@@ -82,31 +82,26 @@ final class ExpenseCSVImportViewModel: ObservableObject {
     var possibleDuplicateRows: [ExpenseCSVImportRow] { rows.filter { !$0.isBlocked && $0.bucket == .possibleDuplicate }.sorted { $0.sourceLine < $1.sourceLine } }
     var needsMoreDataRows: [ExpenseCSVImportRow] { rows.filter { !$0.isBlocked && $0.bucket == .needsMoreData }.sorted { $0.sourceLine < $1.sourceLine } }
 
+    private var includedRows: [ExpenseCSVImportRow] {
+        rows.filter { $0.includeInImport && canSelect($0) }
+    }
+
+    var selectedRowIDs: Set<UUID> {
+        Set(includedRows.map(\.id))
+    }
+
+    var canSelectAll: Bool {
+        rows.contains { !$0.includeInImport && $0.bucket != .possibleDuplicate && canSelect($0) }
+    }
+
     var canCommit: Bool {
-        rows.contains { !$0.isBlocked && $0.includeInImport && !$0.isMissingRequiredData && hasValidReconciliationConfiguration($0) }
+        rows.contains { $0.includeInImport && canSelect($0) }
     }
 
-    var commitSummaryText: String {
-        let included = rows.filter { $0.includeInImport && hasValidReconciliationConfiguration($0) }
-        let expCount = included.filter { $0.kind == .expense && !$0.isMissingRequiredData }.count
-        let creditCount = included.filter { $0.kind == .credit && !$0.isMissingRequiredData }.count
-        let adjustmentCount = included.filter { $0.kind == .adjustment && !$0.isMissingRequiredData }.count
-        let incCount = included.filter { $0.kind == .income && !$0.isMissingRequiredData }.count
-        let blockedCount = blockedRows.count
-
-        switch mode {
-        case .cardTransactions:
-            return String(localized: "Rows to import: Expenses (\(localizedInt(expCount))), credits (\(localizedInt(creditCount))), adjustments (\(localizedInt(adjustmentCount))), income (\(localizedInt(incCount))).")
-        case .incomeOnly:
-            if blockedCount > 0 {
-                return String(localized: "Income rows to import: \(localizedInt(incCount)). Expense rows skipped: \(localizedInt(blockedCount)).")
-            }
-            return String(localized: "Income rows to import: \(localizedInt(incCount)).")
+    var selectedCountsByKind: [ExpenseCSVImportKind: Int] {
+        includedRows.reduce(into: [:]) { counts, row in
+            counts[row.kind, default: 0] += 1
         }
-    }
-
-    private func localizedInt(_ value: Int) -> String {
-        AppNumberFormat.integer(value)
     }
 
     // MARK: - Public
@@ -242,28 +237,34 @@ final class ExpenseCSVImportViewModel: ObservableObject {
         }
     }
 
-    func toggleInclude(rowID: UUID) {
-        guard let idx = rows.firstIndex(where: { $0.id == rowID }) else { return }
-        if rows[idx].isBlocked {
-            rows[idx].includeInImport = false
-            return
-        }
+    func canSelect(_ row: ExpenseCSVImportRow) -> Bool {
+        !row.isBlocked && !row.isMissingRequiredData && row.hasValidAmount && hasValidReconciliationConfiguration(row)
+    }
 
-        // If the row is missing required data, do not allow checking.
-        if rows[idx].finalMerchant.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-            rows[idx].includeInImport = false
-            return
-        }
-        if rows[idx].kind == .expense, rows[idx].selectedCategory == nil {
-            rows[idx].includeInImport = false
-            return
-        }
-        if !hasValidReconciliationConfiguration(rows[idx]) {
-            rows[idx].includeInImport = false
-            return
-        }
+    func toggleRowSelection(_ id: UUID) {
+        guard let index = rows.firstIndex(where: { $0.id == id }), canSelect(rows[index]) else { return }
+        rows[index].includeInImport.toggle()
+    }
 
-        rows[idx].includeInImport.toggle()
+    func setSelectedRowIDs(_ ids: Set<UUID>) {
+        var updatedRows = rows
+        var changed = false
+        for index in updatedRows.indices {
+            let row = updatedRows[index]
+            let include = ids.contains(row.id) && canSelect(row)
+            if row.includeInImport != include {
+                updatedRows[index].includeInImport = include
+                changed = true
+            }
+        }
+        if changed {
+            rows = updatedRows
+        }
+    }
+
+    func selectAll() {
+        let bulkIDs = rows.lazy.filter { $0.bucket != .possibleDuplicate && self.canSelect($0) }.map(\.id)
+        setSelectedRowIDs(selectedRowIDs.union(bulkIDs))
     }
 
     func setCategory(rowID: UUID, category: Category?) {
@@ -443,8 +444,7 @@ final class ExpenseCSVImportViewModel: ObservableObject {
     }
 
     func commitImport(workspace: Workspace, card: Card?, modelContext: ModelContext) {
-        let importable = rows.filter { !$0.isBlocked && $0.includeInImport && !$0.isMissingRequiredData && hasValidReconciliationConfiguration($0) }
-
+        let importable = includedRows
         for row in importable {
             switch row.kind {
             case .expense:

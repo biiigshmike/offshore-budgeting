@@ -19,6 +19,7 @@ struct ExpenseCSVImportFlowView: View {
     @State private var showingPhotoPicker: Bool = false
     @State private var selectedPhotoItem: PhotosPickerItem? = nil
     @State private var selectedFileName: String? = nil
+    @State private var editingRow: ExpenseCSVImportRow?
 
     init(workspace: Workspace, card: Card, initialClipboardText: String? = nil) {
         self.workspace = workspace
@@ -37,23 +38,15 @@ struct ExpenseCSVImportFlowView: View {
     }
 
     var body: some View {
-        List {
+        List(selection: nativeSelection) {
             Section {
-                if let card {
-                    HStack {
-                        Text("Card")
-                        Spacer()
-                        Text(card.name)
-                            .foregroundStyle(.secondary)
-                    }
-                } else {
-                    HStack {
-                        Text("Destination")
-                        Spacer()
-                        Text("Income")
-                            .foregroundStyle(.secondary)
-                    }
+                HStack {
+                    Text(card == nil ? "Destination" : "Card")
+                    Spacer()
+                    Text(card?.name ?? String(localized: "Income"))
+                        .foregroundStyle(.secondary)
                 }
+                .selectionDisabled()
 
                 HStack {
                     Text("File")
@@ -62,6 +55,7 @@ struct ExpenseCSVImportFlowView: View {
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
                 }
+                .selectionDisabled()
 
                 Menu {
                     Button {
@@ -78,18 +72,20 @@ struct ExpenseCSVImportFlowView: View {
                 } label: {
                     Label(selectedFileName == nil ? "Choose Source" : "Choose Another Source", systemImage: "square.and.arrow.down")
                 }
+                .selectionDisabled()
             } header: {
                 Text("Import")
             } footer: {
-                Text(selectedFileName == nil
-                     ? importHintText
-                     : "Use the toggle switch for any row you want to save and have automatically recognized to speed up future imports.")
+                if vm.state != .loaded {
+                    Text(importHintText)
+                }
             }
 
             if vm.state == .idle {
                 Section {
                     Text(idlePromptText)
                         .foregroundStyle(.secondary)
+                        .selectionDisabled()
                 }
             }
 
@@ -100,6 +96,7 @@ struct ExpenseCSVImportFlowView: View {
                         Text("Parsing file…")
                             .foregroundStyle(.secondary)
                     }
+                    .selectionDisabled()
                 }
             }
 
@@ -107,6 +104,7 @@ struct ExpenseCSVImportFlowView: View {
                 Section {
                     Text(message)
                         .foregroundStyle(.secondary)
+                        .selectionDisabled()
                 } header: {
                     Text("Error")
                 }
@@ -133,17 +131,26 @@ struct ExpenseCSVImportFlowView: View {
                     sectionView(title: "Needs More Data", rows: vm.needsMoreDataRows)
                 }
 
-                if !vm.blockedRows.isEmpty {
-                    sectionView(title: "Skipped (Expenses)", rows: vm.blockedRows)
+                let skippedRows = vm.blockedRows
+                if !skippedRows.isEmpty {
+                    sectionView(title: "Skipped (Expenses)", rows: skippedRows)
                 }
 
                 Section {
-                    Text(vm.commitSummaryText)
-                        .foregroundStyle(.secondary)
+                    ExpenseCSVImportSummaryView(
+                        counts: vm.selectedCountsByKind,
+                        skippedCount: skippedRows.count
+                    )
+                    .selectionDisabled()
+                    .accessibilityIdentifier("importSelectionSummary")
                 }
             }
         }
         .listStyle(.insetGrouped)
+        #if !targetEnvironment(macCatalyst)
+        .environment(\.editMode, .constant(vm.state == .loaded ? .active : .inactive))
+        #endif
+        .tint(.accentColor)
         .navigationTitle(navigationTitle)
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
@@ -156,6 +163,23 @@ struct ExpenseCSVImportFlowView: View {
                     dismiss()
                 }
                 .disabled(!(vm.state == .loaded && vm.canCommit))
+            }
+
+            if vm.state == .loaded {
+                ToolbarItemGroup(placement: .bottomBar) {
+                    Button("Select All", action: vm.selectAll)
+                        .disabled(!vm.canSelectAll)
+                        .accessibilityIdentifier("importSelectAll")
+                    Spacer()
+                    Button("Deselect All") { vm.setSelectedRowIDs([]) }
+                        .disabled(!vm.canCommit)
+                        .accessibilityIdentifier("importDeselectAll")
+                }
+            }
+        }
+        .sheet(item: $editingRow, onDismiss: { vm.setSelectedRowIDs(vm.selectedRowIDs) }) { row in
+            NavigationStack {
+                ExpenseCSVImportRowEditor(row: row, vm: vm)
             }
         }
         .fileImporter(
@@ -266,40 +290,27 @@ struct ExpenseCSVImportFlowView: View {
 
     @ViewBuilder
     private func sectionView(title: LocalizedStringKey, rows: [ExpenseCSVImportRow]) -> some View {
-        if let firstRow = rows.first {
-            Section {
-                rowView(firstRow)
-            } header: {
-                Text(title)
-            }
-
-            ForEach(rows.dropFirst()) { row in
-                Section {
-                    rowView(row)
+        Section(title) {
+            ForEach(rows) { row in
+                let canSelect = vm.canSelect(row)
+                ExpenseCSVImportRowView(row: row, canSelect: canSelect) {
+                    vm.toggleRowSelection(row.id)
+                } onOpenDetails: {
+                    editingRow = row
                 }
+                .tag(row.id)
+                .selectionDisabled(!canSelect)
             }
         }
     }
 
-    private func rowView(_ row: ExpenseCSVImportRow) -> some View {
-        ExpenseCSVImportRowView(
-            row: row,
-            allCategories: vm.categories,
-            allAllocationAccounts: vm.allocationAccounts,
-            allowKindEditing: mode == .cardTransactions,
-            onToggleInclude: { vm.toggleInclude(rowID: row.id) },
-            onSetDate: { date in vm.setDate(rowID: row.id, date: date) },
-            onSetMerchant: { text in vm.setMerchant(rowID: row.id, merchant: text) },
-            onSetAmount: { text in vm.setAmount(rowID: row.id, amountText: text) },
-            onSetCategory: { category in vm.setCategory(rowID: row.id, category: category) },
-            onSetKind: { kind in vm.setKind(rowID: row.id, kind: kind) },
-            onSetReconciliationAction: { action in vm.setReconciliationAction(rowID: row.id, action: action) },
-            onSetSplitAccount: { account in vm.setSplitAccount(rowID: row.id, account: account) },
-            onSetSplitAmount: { text in vm.setSplitAmount(rowID: row.id, amountText: text) },
-            onSetOffsetAccount: { account in vm.setOffsetAccount(rowID: row.id, account: account) },
-            onSetOffsetAmount: { text in vm.setOffsetAmount(rowID: row.id, amountText: text) },
-            onToggleRemember: { vm.toggleRemember(rowID: row.id) }
-        )
+    private var nativeSelection: Binding<Set<UUID>>? {
+        #if targetEnvironment(macCatalyst)
+        // A pointer click on Catalyst's native checkmark can replace the list selection.
+        nil
+        #else
+        Binding(get: { vm.selectedRowIDs }, set: vm.setSelectedRowIDs)
+        #endif
     }
 
     private var navigationTitle: LocalizedStringKey {

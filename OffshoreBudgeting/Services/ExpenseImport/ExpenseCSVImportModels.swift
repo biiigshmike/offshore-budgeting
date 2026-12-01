@@ -20,6 +20,15 @@ enum ExpenseCSVImportKind: String, Hashable {
     case income
     case credit
     case adjustment
+
+    var title: String {
+        switch self {
+        case .expense: String(localized: "Expense")
+        case .income: String(localized: "Income")
+        case .credit: String(localized: "Credit")
+        case .adjustment: String(localized: "Adjustment")
+        }
+    }
 }
 
 enum ExpenseCSVImportReconciliationAction: String, CaseIterable, Hashable, Identifiable {
@@ -84,6 +93,26 @@ struct ExpenseCSVImportRow: Identifiable {
         if finalMerchant.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { return true }
         if kind == .expense, selectedCategory == nil { return true }
         return false
+    }
+
+    var hasValidAmount: Bool {
+        finalAmount.isFinite && finalAmount > 0
+    }
+
+    var reviewIssue: String? {
+        if isBlocked { return blockedReason }
+        if finalMerchant.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            return kind == .income
+                ? String(localized: "Add a name to import.")
+                : String(localized: "Add a merchant name to import.")
+        }
+        if kind == .expense, selectedCategory == nil {
+            return String(localized: "Add a category")
+        }
+        if !hasValidAmount {
+            return String(localized: "Enter a positive amount")
+        }
+        return nil
     }
 
     func parsedSplitAmount(cappedTo total: Double) -> Double? {

@@ -406,6 +406,128 @@ struct OffshoreBudgetingTests {
     }
 
     @MainActor
+    @Test func importSelection_SelectAllRequiresIndividualDuplicateSelection() throws {
+        let context = try makeContext()
+        let workspace = Workspace(name: "Personal", hexColor: "#000000")
+        let card = Card(name: "Visa", workspace: workspace)
+        let groceries = Category(name: "Groceries", hexColor: "#00AA00", workspace: workspace)
+        let date = try #require(Calendar.current.date(from: DateComponents(year: 2026, month: 2, day: 10)))
+        context.insert(workspace)
+        context.insert(card)
+        context.insert(groceries)
+        context.insert(VariableExpense(
+            descriptionText: "Repeated Charge",
+            amount: 50,
+            transactionDate: date,
+            workspace: workspace,
+            card: card,
+            category: groceries
+        ))
+        try context.save()
+
+        let vm = ExpenseCSVImportViewModel(mode: .cardTransactions)
+        vm.prepare(workspace: workspace, modelContext: context)
+        vm.loadClipboard(
+            text: """
+            Date,Description,Amount,Category,Type
+            02/10/2026,Fresh Market,30,Groceries,expense
+            02/10/2026,Repeated Charge,50,Groceries,expense
+            02/10/2026,Unclassified,80,,expense
+            02/10/2026,Needs Split,95,Groceries,expense
+            02/10/2026,Missing Amount,0,Groceries,expense
+            """,
+            workspace: workspace,
+            card: card,
+            modelContext: context
+        )
+
+        let ready = try #require(vm.readyRows.first { $0.originalDescriptionText == "Fresh Market" })
+        let duplicate = try #require(vm.possibleDuplicateRows.first)
+        let missingCategory = try #require(vm.needsMoreDataRows.first)
+        let needsSplit = try #require(vm.readyRows.first { $0.originalDescriptionText == "Needs Split" })
+        let missingAmount = try #require(vm.rows.first { $0.originalDescriptionText == "Missing Amount" })
+        #expect(vm.selectedRowIDs == [ready.id, needsSplit.id])
+
+        vm.toggleRowSelection(duplicate.id)
+        #expect(vm.selectedRowIDs == [ready.id, needsSplit.id, duplicate.id])
+        vm.toggleRowSelection(ready.id)
+        vm.toggleRowSelection(missingCategory.id)
+        vm.toggleRowSelection(missingAmount.id)
+        #expect(vm.selectedRowIDs == [needsSplit.id, duplicate.id])
+
+        vm.setReconciliationAction(rowID: needsSplit.id, action: .split)
+        vm.setSelectedRowIDs([])
+        #expect(!vm.canCommit)
+        #expect(vm.canSelectAll)
+
+        vm.selectAll()
+        #expect(vm.selectedRowIDs == [ready.id])
+        #expect(!vm.canSelectAll)
+
+        vm.setSelectedRowIDs([ready.id, duplicate.id, missingCategory.id, needsSplit.id, missingAmount.id])
+        #expect(vm.selectedRowIDs == [ready.id, duplicate.id])
+        vm.selectAll()
+        #expect(vm.selectedRowIDs == [ready.id, duplicate.id])
+
+        vm.setSelectedRowIDs([])
+        #expect(vm.selectedRowIDs.isEmpty)
+        #expect(vm.rows.allSatisfy { !$0.includeInImport })
+        #expect(!vm.canCommit)
+
+        vm.selectAll()
+        vm.setCategory(rowID: missingCategory.id, category: groceries)
+        #expect(vm.canSelectAll)
+        vm.selectAll()
+        #expect(vm.selectedRowIDs == [ready.id, missingCategory.id])
+        #expect(vm.selectedCountsByKind == [.expense: 2])
+        vm.commitImport(workspace: workspace, card: card, modelContext: context)
+
+        let expenses = try context.fetch(FetchDescriptor<VariableExpense>())
+        #expect(expenses.map(\.descriptionText).sorted() == ["Fresh Market", "Repeated Charge", "Unclassified"])
+    }
+
+    @MainActor
+    @Test func importSelection_IncomeSkipsExpensesAndCommitsOnlySelectedIncome() throws {
+        let context = try makeContext()
+        let workspace = Workspace(name: "Personal", hexColor: "#000000")
+        context.insert(workspace)
+        try context.save()
+
+        let vm = ExpenseCSVImportViewModel(mode: .incomeOnly)
+        vm.prepare(workspace: workspace, modelContext: context)
+        vm.loadClipboard(
+            text: """
+            Date,Description,Amount,Category,Type
+            02/10/2026,Direct Deposit,1000,,income
+            02/10/2026,Invoice,250,,income
+            02/10/2026,Groceries,40,,expense
+            """,
+            workspace: workspace,
+            card: nil,
+            modelContext: context
+        )
+
+        let income = try #require(vm.paymentRows.first)
+        let skipped = try #require(vm.blockedRows.first)
+        #expect(vm.selectedRowIDs.count == 2)
+        vm.setSelectedRowIDs([])
+        vm.selectAll()
+        #expect(vm.selectedRowIDs.count == 2)
+        #expect(!vm.selectedRowIDs.contains(skipped.id))
+
+        vm.setSelectedRowIDs([income.id, skipped.id, UUID()])
+        #expect(vm.selectedRowIDs == [income.id])
+        #expect(vm.selectedCountsByKind == [.income: 1])
+        #expect(vm.blockedRows.count == 1)
+        vm.commitImport(workspace: workspace, card: nil, modelContext: context)
+
+        let incomes = try context.fetch(FetchDescriptor<Income>())
+        #expect(incomes.count == 1)
+        #expect(incomes.first?.source == income.finalMerchant)
+        #expect(incomes.first?.isPlanned == false)
+    }
+
+    @MainActor
     @Test func importRow_ReconciliationActionSwitchingClearsInactiveState() throws {
         let context = try makeContext()
         let workspace = Workspace(name: "WS", hexColor: "#3B82F6")
