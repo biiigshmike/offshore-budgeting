@@ -1613,6 +1613,12 @@ enum GeneratedHelpContent {
         destinations.filter { $0.group == .coreScreens }
     }
 
+    static func visibleGuideTopics(for audience: GeneratedHelpAudience = .current) -> [GeneratedHelpLeafTopic] {
+        (gettingStartedDestinations + coreScreenDestinations).flatMap { destination in
+            visibleLeafTopics(for: destination, audience: audience)
+        }
+    }
+
     static func destination(for id: String) -> GeneratedHelpDestination? {
         destinations.first { $0.id == id }
     }

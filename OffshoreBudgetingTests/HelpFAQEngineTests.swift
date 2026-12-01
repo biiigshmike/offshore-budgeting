@@ -239,6 +239,18 @@ struct HelpFAQEngineTests {
 
     // MARK: - Content Visibility
 
+    @Test(arguments: [GeneratedHelpAudience.phone, .nonPhone])
+    func visibleGuideTopics_followHelpContentsOrder(audience: GeneratedHelpAudience) {
+        let topics = GeneratedHelpContent.visibleGuideTopics(for: audience)
+        let sections = GeneratedHelpContent.gettingStartedDestinations + GeneratedHelpContent.coreScreenDestinations
+
+        #expect(sections.map(\.id) == ["introduction", "home", "budgets", "income", "accounts", "settings"])
+        #expect(topics == sections.flatMap { GeneratedHelpContent.visibleLeafTopics(for: $0, audience: audience) })
+        #expect(Set(topics.map(\.id)) == Set(GeneratedHelpContent.visibleLeafTopics(for: audience).map(\.id)))
+        #expect(topics.first?.id == "introduction-building-blocks")
+        #expect(topics.last?.id == "settings-workspaces")
+    }
+
     @Test func visibleLeafTopic_nonPhone_hidesIntroductionTapToPaySteps_andAddsAvailabilityNote() {
         let topic = GeneratedHelpContent.visibleLeafTopic(
             for: "introduction-quick-actions",

@@ -1,7 +1,9 @@
 import SwiftUI
 
 struct SettingsHelpView: View {
+    @State private var route: HelpRoute?
     @State private var searchText: String = ""
+    @State private var isSearchPresented = false
     @State private var expandedTopicIDs: Set<String> = []
     private let faqEngine = HelpFAQEngine()
 
@@ -79,7 +81,6 @@ struct SettingsHelpView: View {
                         ForEach(displayedSearchResults) { result in
                             HelpSearchResultDisclosureRow(
                                 topic: result.topic,
-                                matchedSectionID: result.matchedSectionID,
                                 sectionTitle: sectionTitle(for: result),
                                 previewSnippet: highlightedSnippet(
                                     collapsedSnippet(for: result),
@@ -90,20 +91,22 @@ struct SettingsHelpView: View {
                                     queryTokens: queryTokens
                                 ),
                                 isExpanded: expansionBinding(for: result.topic.id)
-                            )
+                            ) {
+                                route = .searchTopic(result.topic, sectionID: result.matchedSectionID)
+                            }
                         }
                     }
                 }
             } else {
                 Section(String(localized: "help.gettingStarted", defaultValue: "Getting Started", comment: "Section title for getting started help topics.")) {
                     ForEach(GeneratedHelpContent.gettingStartedDestinations) { destination in
-                        destinationNavigationLink(destination)
+                        destinationButton(destination)
                     }
                 }
 
                 Section(String(localized: "help.coreScreens", defaultValue: "Core Screens", comment: "Section title for core screen help topics.")) {
                     ForEach(GeneratedHelpContent.coreScreenDestinations) { destination in
-                        destinationNavigationLink(destination)
+                        destinationButton(destination)
                     }
                 }
             }
@@ -112,26 +115,49 @@ struct SettingsHelpView: View {
         .navigationTitle(String(localized: "help.title", defaultValue: "Help", comment: "Title for help screen."))
         .searchable(
             text: $searchText,
+            isPresented: $isSearchPresented,
             placement: .navigationBarDrawer(displayMode: .always),
             prompt: String(localized: "help.searchPrompt", defaultValue: "Search or ask a help question", comment: "Search prompt in help screen.")
         )
         .onChange(of: searchText) { _, _ in
             expandedTopicIDs = []
         }
+        .navigationDestination(item: $route) { route in
+            switch route {
+            case .destination(let destination):
+                HelpDestinationTopicsView(destination: destination, onReturnToHelp: returnToHelp)
+            case .searchTopic(let topic, let sectionID):
+                HelpTopicDetailView(topic: topic, initialSectionID: sectionID, onReturnToHelp: returnToHelp)
+            }
+        }
     }
 
     // MARK: - Navigation
 
-    private func destinationNavigationLink(_ destination: GeneratedHelpDestination) -> some View {
-        NavigationLink {
-            HelpDestinationTopicsView(destination: destination)
+    private func destinationButton(_ destination: GeneratedHelpDestination) -> some View {
+        Button {
+            route = .destination(destination)
         } label: {
-            HelpRowLabel(
-                iconSystemName: destination.iconSystemName,
-                title: destination.title,
-                iconStyle: HelpIconStyle(generatedStyle: destination.iconStyle)
-            )
+            HStack {
+                HelpRowLabel(
+                    iconSystemName: destination.iconSystemName,
+                    title: destination.title,
+                    iconStyle: HelpIconStyle(generatedStyle: destination.iconStyle)
+                )
+                Image(systemName: "chevron.forward")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(.tertiary)
+                    .accessibilityHidden(true)
+            }
+            .contentShape(Rectangle())
         }
+        .buttonStyle(.plain)
+    }
+
+    private func returnToHelp() {
+        searchText = ""
+        isSearchPresented = false
+        route = nil
     }
 
     // MARK: - Search Results
@@ -290,6 +316,11 @@ struct SettingsHelpView: View {
     }
 }
 
+private enum HelpRoute: Hashable {
+    case destination(GeneratedHelpDestination)
+    case searchTopic(GeneratedHelpLeafTopic, sectionID: String?)
+}
+
 private struct HelpSearchResult: Identifiable {
     let topic: GeneratedHelpLeafTopic
     let matchedSectionID: String?
@@ -304,11 +335,11 @@ private struct HelpSearchResult: Identifiable {
 
 private struct HelpSearchResultDisclosureRow: View {
     let topic: GeneratedHelpLeafTopic
-    let matchedSectionID: String?
     let sectionTitle: String?
     let previewSnippet: AttributedString
     let expandedSnippet: AttributedString
     @Binding var isExpanded: Bool
+    let onOpenTopic: () -> Void
 
     var body: some View {
         DisclosureGroup(isExpanded: $isExpanded) {
@@ -319,12 +350,11 @@ private struct HelpSearchResultDisclosureRow: View {
                         .foregroundStyle(.secondary)
                 }
 
-                NavigationLink {
-                    HelpTopicDetailView(topic: topic, initialSectionID: matchedSectionID)
-                } label: {
+                Button(action: onOpenTopic) {
                     Label(String(localized: "help.openTopic", defaultValue: "Open Topic", comment: "Action to open a help topic."), systemImage: "arrow.right.circle")
                         .font(.subheadline.weight(.semibold))
                 }
+                .buttonStyle(.borderless)
                 .accessibilityIdentifier("helpOpenTopic.\(topic.id)")
             }
             .padding(.top, 6)
@@ -356,12 +386,13 @@ private struct HelpSearchResultDisclosureRow: View {
 
 private struct HelpDestinationTopicsView: View {
     let destination: GeneratedHelpDestination
+    let onReturnToHelp: () -> Void
 
     var body: some View {
         List {
             ForEach(GeneratedHelpContent.visibleLeafTopics(for: destination)) { topic in
                 NavigationLink {
-                    HelpTopicDetailView(topic: topic)
+                    HelpTopicDetailView(topic: topic, onReturnToHelp: onReturnToHelp)
                 } label: {
                     Text(topic.title)
                 }
@@ -375,48 +406,58 @@ private struct HelpDestinationTopicsView: View {
 // MARK: - Topic Detail
 
 struct HelpTopicDetailView: View {
-    let topic: GeneratedHelpLeafTopic
-    let initialSectionID: String?
+    private let topic: GeneratedHelpLeafTopic
+    private let initialSectionID: String?
+    private let orderedTopics: [GeneratedHelpLeafTopic]
+    private let onReturnToHelp: (() -> Void)?
 
     @State private var currentTopicID: String
     @State private var hasAppliedInitialScroll = false
     @State private var selectedMediaIDsBySectionID: [String: String] = [:]
     @State private var fullscreenPresentation: HelpFullscreenPresentation?
     @Environment(\.openURL) private var openURL
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private let topAnchorID: String = "help-topic-top-anchor"
 
-    init(topic: GeneratedHelpLeafTopic, initialSectionID: String? = nil) {
+    init(
+        topic: GeneratedHelpLeafTopic,
+        initialSectionID: String? = nil,
+        onReturnToHelp: (() -> Void)? = nil
+    ) {
         self.topic = topic
         self.initialSectionID = initialSectionID
+        self.onReturnToHelp = onReturnToHelp
+        if onReturnToHelp != nil {
+            orderedTopics = GeneratedHelpContent.visibleGuideTopics()
+        } else if let destination = GeneratedHelpContent.destination(for: topic.destinationID) {
+            orderedTopics = GeneratedHelpContent.visibleLeafTopics(for: destination)
+        } else {
+            orderedTopics = [topic]
+        }
         _currentTopicID = State(initialValue: topic.id)
     }
 
     private var currentTopic: GeneratedHelpLeafTopic {
-        GeneratedHelpContent.visibleLeafTopic(for: currentTopicID) ?? topic
+        orderedTopics.first { $0.id == currentTopicID } ?? topic
     }
 
-    private var orderedTopicsInDestination: [GeneratedHelpLeafTopic] {
-        guard let destination = GeneratedHelpContent.destination(for: currentTopic.destinationID) else {
-            return [currentTopic]
-        }
-
-        let topics = GeneratedHelpContent.visibleLeafTopics(for: destination)
-        return topics.isEmpty ? [currentTopic] : topics
+    private var currentDestinationTitle: String? {
+        GeneratedHelpContent.destination(for: currentTopic.destinationID)?.title
     }
 
     private var currentTopicIndex: Int? {
-        orderedTopicsInDestination.firstIndex(where: { $0.id == currentTopic.id })
+        orderedTopics.firstIndex { $0.id == currentTopicID }
     }
 
     private var previousTopic: GeneratedHelpLeafTopic? {
         guard let index = currentTopicIndex, index > 0 else { return nil }
-        return orderedTopicsInDestination[index - 1]
+        return orderedTopics[index - 1]
     }
 
     private var nextTopic: GeneratedHelpLeafTopic? {
-        guard let index = currentTopicIndex, index + 1 < orderedTopicsInDestination.count else { return nil }
-        return orderedTopicsInDestination[index + 1]
+        guard let index = currentTopicIndex, index + 1 < orderedTopics.count else { return nil }
+        return orderedTopics[index + 1]
     }
 
     var body: some View {
@@ -426,6 +467,13 @@ struct HelpTopicDetailView: View {
                     Color.clear
                         .frame(height: 0)
                         .id(topAnchorID)
+
+                    if onReturnToHelp != nil, let currentDestinationTitle {
+                        Text(currentDestinationTitle)
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                            .accessibilityIdentifier("helpTopicDestination")
+                    }
 
                     ForEach(currentTopic.sections) { section in
                         VStack(alignment: .leading, spacing: 18) {
@@ -464,7 +512,7 @@ struct HelpTopicDetailView: View {
                 selectedMediaIDsBySectionID = [:]
                 fullscreenPresentation = nil
 
-                withAnimation(.easeInOut(duration: 0.2)) {
+                withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.2)) {
                     proxy.scrollTo(topAnchorID, anchor: .top)
                 }
             }
@@ -477,10 +525,20 @@ struct HelpTopicDetailView: View {
 
     private var pagerBar: some View {
         HelpTopicPagerBar(
-            previousTitle: previousTopic?.title,
-            nextTitle: nextTopic?.title,
+            previous: previousTopic.map(pagerTarget),
+            next: nextTopic.map(pagerTarget),
             onBack: goToPreviousTopic,
-            onNext: goToNextTopic
+            onNext: goToNextTopic,
+            onReturnToHelp: currentTopicIndex == orderedTopics.count - 1 ? onReturnToHelp : nil
+        )
+    }
+
+    private func pagerTarget(for topic: GeneratedHelpLeafTopic) -> HelpTopicPagerBar.Target {
+        HelpTopicPagerBar.Target(
+            topicTitle: topic.title,
+            sectionTitle: topic.destinationID == currentTopic.destinationID
+                ? nil
+                : GeneratedHelpContent.destination(for: topic.destinationID)?.title
         )
     }
 
