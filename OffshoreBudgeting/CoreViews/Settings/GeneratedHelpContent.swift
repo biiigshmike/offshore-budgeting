@@ -1402,7 +1402,7 @@ enum GeneratedHelpContent {
                 mediaSection(
                     id: "settings-notifications-1",
                     header: "Set Up Scheduled Reminders",
-                    body: "Open Settings › Notifications and turn on Send Scheduled Reminders. Set the shared Time, then choose Daily Expense Reminder, Planned Income Reminder, or Preset Expense Due Reminder. You may see Set Up Reminders when none are selected. If the system has denied notifications, use Open Settings and allow notifications for Offshore. Excursion Mode reminders are controlled separately.",
+                    body: "Open Settings › Notifications and choose at least one reminder. Set the shared Time, then turn on Send Scheduled Reminders. If notifications are blocked, use Open Settings to allow them for Offshore. Excursion Mode reminders are controlled separately.",
                     media: [
                         mediaItem(
                             id: "settings-notifications-1-image-1",

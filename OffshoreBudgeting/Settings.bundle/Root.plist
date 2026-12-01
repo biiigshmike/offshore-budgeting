@@ -1,0 +1,237 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>StringsTable</key>
+	<string>Root</string>
+	<key>PreferenceSpecifiers</key>
+	<array>
+		<dict>
+			<key>Type</key>
+			<string>PSGroupSpecifier</string>
+			<key>Title</key>
+			<string>Behavior</string>
+			<key>FooterText</key>
+			<string>For privacy, iCloud, and workspace options, open Offshore and select Settings.</string>
+		</dict>
+		<dict>
+			<key>Type</key>
+			<string>PSToggleSwitchSpecifier</string>
+			<key>Title</key>
+			<string>Confirm Before Deleting</string>
+			<key>Key</key>
+			<string>general_confirmBeforeDeleting</string>
+			<key>DefaultValue</key>
+			<true/>
+		</dict>
+		<dict>
+			<key>Type</key>
+			<string>PSToggleSwitchSpecifier</string>
+			<key>Title</key>
+			<string>Review Uncategorized Expenses on App Open</string>
+			<key>Key</key>
+			<string>general_reviewUncategorizedExpensesOnOpen</string>
+			<key>DefaultValue</key>
+			<false/>
+		</dict>
+		<dict>
+			<key>Type</key>
+			<string>PSGroupSpecifier</string>
+			<key>Title</key>
+			<string>Budgets</string>
+		</dict>
+		<dict>
+			<key>Type</key>
+			<string>PSMultiValueSpecifier</string>
+			<key>Title</key>
+			<string>Default Budgeting Period</string>
+			<key>Key</key>
+			<string>general_defaultBudgetingPeriod</string>
+			<key>DefaultValue</key>
+			<string>monthly</string>
+			<key>Titles</key>
+			<array>
+				<string>Daily</string>
+				<string>Weekly</string>
+				<string>Every 2 weeks</string>
+				<string>Every 3 weeks</string>
+				<string>Every 4 weeks</string>
+				<string>Every 5 weeks</string>
+				<string>Every 6 weeks</string>
+				<string>Every 7 weeks</string>
+				<string>Every 8 weeks</string>
+				<string>Every 9 weeks</string>
+				<string>Every 10 weeks</string>
+				<string>Every 11 weeks</string>
+				<string>Every 12 weeks</string>
+				<string>Every 13 weeks</string>
+				<string>Every 14 weeks</string>
+				<string>Every 15 weeks</string>
+				<string>Every 16 weeks</string>
+				<string>Every 17 weeks</string>
+				<string>Every 18 weeks</string>
+				<string>Every 19 weeks</string>
+				<string>Every 20 weeks</string>
+				<string>Every 21 weeks</string>
+				<string>Every 22 weeks</string>
+				<string>Every 23 weeks</string>
+				<string>Every 24 weeks</string>
+				<string>Every 25 weeks</string>
+				<string>Every 26 weeks</string>
+				<string>Every 27 weeks</string>
+				<string>Every 28 weeks</string>
+				<string>Every 29 weeks</string>
+				<string>Every 30 weeks</string>
+				<string>Every 31 weeks</string>
+				<string>Every 32 weeks</string>
+				<string>Every 33 weeks</string>
+				<string>Every 34 weeks</string>
+				<string>Every 35 weeks</string>
+				<string>Every 36 weeks</string>
+				<string>Every 37 weeks</string>
+				<string>Every 38 weeks</string>
+				<string>Every 39 weeks</string>
+				<string>Every 40 weeks</string>
+				<string>Every 41 weeks</string>
+				<string>Every 42 weeks</string>
+				<string>Every 43 weeks</string>
+				<string>Every 44 weeks</string>
+				<string>Every 45 weeks</string>
+				<string>Every 46 weeks</string>
+				<string>Every 47 weeks</string>
+				<string>Every 48 weeks</string>
+				<string>Every 49 weeks</string>
+				<string>Every 50 weeks</string>
+				<string>Every 51 weeks</string>
+				<string>Every 52 weeks</string>
+				<string>Monthly</string>
+				<string>Quarterly</string>
+				<string>Yearly</string>
+			</array>
+			<key>Values</key>
+			<array>
+				<string>daily</string>
+				<string>weekly</string>
+				<string>weekly:2</string>
+				<string>weekly:3</string>
+				<string>weekly:4</string>
+				<string>weekly:5</string>
+				<string>weekly:6</string>
+				<string>weekly:7</string>
+				<string>weekly:8</string>
+				<string>weekly:9</string>
+				<string>weekly:10</string>
+				<string>weekly:11</string>
+				<string>weekly:12</string>
+				<string>weekly:13</string>
+				<string>weekly:14</string>
+				<string>weekly:15</string>
+				<string>weekly:16</string>
+				<string>weekly:17</string>
+				<string>weekly:18</string>
+				<string>weekly:19</string>
+				<string>weekly:20</string>
+				<string>weekly:21</string>
+				<string>weekly:22</string>
+				<string>weekly:23</string>
+				<string>weekly:24</string>
+				<string>weekly:25</string>
+				<string>weekly:26</string>
+				<string>weekly:27</string>
+				<string>weekly:28</string>
+				<string>weekly:29</string>
+				<string>weekly:30</string>
+				<string>weekly:31</string>
+				<string>weekly:32</string>
+				<string>weekly:33</string>
+				<string>weekly:34</string>
+				<string>weekly:35</string>
+				<string>weekly:36</string>
+				<string>weekly:37</string>
+				<string>weekly:38</string>
+				<string>weekly:39</string>
+				<string>weekly:40</string>
+				<string>weekly:41</string>
+				<string>weekly:42</string>
+				<string>weekly:43</string>
+				<string>weekly:44</string>
+				<string>weekly:45</string>
+				<string>weekly:46</string>
+				<string>weekly:47</string>
+				<string>weekly:48</string>
+				<string>weekly:49</string>
+				<string>weekly:50</string>
+				<string>weekly:51</string>
+				<string>weekly:52</string>
+				<string>monthly</string>
+				<string>quarterly</string>
+				<string>yearly</string>
+			</array>
+		</dict>
+		<dict>
+			<key>Type</key>
+			<string>PSGroupSpecifier</string>
+			<key>Title</key>
+			<string>Planned Expenses</string>
+		</dict>
+		<dict>
+			<key>Type</key>
+			<string>PSToggleSwitchSpecifier</string>
+			<key>Title</key>
+			<string>Hide Future Planned Expenses</string>
+			<key>Key</key>
+			<string>general_hideFuturePlannedExpenses</string>
+			<key>DefaultValue</key>
+			<false/>
+		</dict>
+		<dict>
+			<key>Type</key>
+			<string>PSToggleSwitchSpecifier</string>
+			<key>Title</key>
+			<string>Exclude Future Planned Expenses from Totals</string>
+			<key>Key</key>
+			<string>general_excludeFuturePlannedExpensesFromCalculations</string>
+			<key>DefaultValue</key>
+			<false/>
+		</dict>
+		<dict>
+			<key>Type</key>
+			<string>PSGroupSpecifier</string>
+			<key>Title</key>
+			<string>Variable Expenses</string>
+		</dict>
+		<dict>
+			<key>Type</key>
+			<string>PSToggleSwitchSpecifier</string>
+			<key>Title</key>
+			<string>Hide Future Variable Expenses</string>
+			<key>Key</key>
+			<string>general_hideFutureVariableExpenses</string>
+			<key>DefaultValue</key>
+			<false/>
+		</dict>
+		<dict>
+			<key>Type</key>
+			<string>PSToggleSwitchSpecifier</string>
+			<key>Title</key>
+			<string>Exclude Future Variable Expenses from Totals</string>
+			<key>Key</key>
+			<string>general_excludeFutureVariableExpensesFromCalculations</string>
+			<key>DefaultValue</key>
+			<false/>
+		</dict>
+		<dict>
+			<key>Type</key>
+			<string>PSGroupSpecifier</string>
+		</dict>
+		<dict>
+			<key>Type</key>
+			<string>PSChildPaneSpecifier</string>
+			<key>Title</key>
+			<string>Scheduled Reminders</string>
+			<key>File</key>
+			<string>Notifications</string>
+		</dict>
+	</array>
+</dict>
+</plist>

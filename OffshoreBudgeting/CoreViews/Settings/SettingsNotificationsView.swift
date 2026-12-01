@@ -24,8 +24,6 @@ struct SettingsNotificationsView: View {
 
     // MARK: - Local UI State
 
-    @State private var reminderTime = ReminderPreferences.load().time
-    @State private var showingReminderSetup = false
     @State private var isRequestingPermission = false
     @Environment(\.scenePhase) private var scenePhase
 
@@ -41,14 +39,11 @@ struct SettingsNotificationsView: View {
             // MARK: - Permission
 
             Section("Scheduled Reminders") {
-                Toggle("Send Scheduled Reminders", isOn: $notificationsEnabled)
+                Toggle("Send Scheduled Reminders", isOn: scheduledReminders)
                     .toggleStyle(.switch)
                     .accessibilityIdentifier("scheduledRemindersEnabled")
                     .tint(Color("AccentColor"))
                     .disabled(isRequestingPermission)
-                    .onChange(of: notificationsEnabled) { _, newValue in
-                        Task { await handleToggleChange(newValue) }
-                    }
 
                 Text("Controls Daily Expense, Planned Income, and Preset Expense Due reminders. Excursion Mode is managed separately.")
                     .font(.footnote)
@@ -60,10 +55,11 @@ struct SettingsNotificationsView: View {
                     hasSelectedReminders: hasSelectedReminders
                 )
 
-                if !hasSelectedReminders {
-                    Button("Set Up Reminders", systemImage: "bell.badge") {
-                        showingReminderSetup = true
+                if hasSelectedReminders && notificationsEnabled && notificationService.authorizationState == .notDetermined {
+                    Button("Allow Notifications", systemImage: "bell.badge") {
+                        Task { await enableScheduledReminders() }
                     }
+                    .disabled(isRequestingPermission)
                 }
             }
 
@@ -73,13 +69,9 @@ struct SettingsNotificationsView: View {
                 HStack {
                     Text("Time")
                     Spacer()
-                    PillTimePickerField(title: "Time", time: $reminderTime)
+                    PillTimePickerField(title: "Time", time: reminderTime)
                 }
                 .disabled(isRequestingPermission)
-                .onChange(of: reminderTime) { _, newValue in
-                    persistReminderTime(newValue)
-                    Task { await syncSchedulesIfPossible() }
-                }
 
                 Text("This time is shared by all reminders below.")
                     .font(.footnote)
@@ -93,9 +85,7 @@ struct SettingsNotificationsView: View {
                     .toggleStyle(.switch)
                     .tint(Color("AccentColor"))
                     .disabled(isRequestingPermission)
-                    .onChange(of: dailyExpenseReminderEnabled) { _, _ in
-                        Task { await syncSchedulesIfPossible() }
-                    }
+                    .accessibilityIdentifier("dailyExpenseReminderEnabled")
 
                 Text("A daily reminder to open the app and log variable expenses.")
                     .font(.footnote)
@@ -108,11 +98,7 @@ struct SettingsNotificationsView: View {
                 Toggle("Planned Income Reminder", isOn: $plannedIncomeReminderEnabled)
                     .toggleStyle(.switch)
                     .tint(Color("AccentColor"))
-
                     .disabled(isRequestingPermission)
-                    .onChange(of: plannedIncomeReminderEnabled) { _, _ in
-                        Task { await syncSchedulesIfPossible() }
-                    }
 
                 Text("A reminder to review income and confirm anything planned for today.")
                     .font(.footnote)
@@ -125,11 +111,7 @@ struct SettingsNotificationsView: View {
                 Toggle("Preset Expense Due Reminder", isOn: $presetDueReminderEnabled)
                     .toggleStyle(.switch)
                     .tint(Color("AccentColor"))
-
                     .disabled(isRequestingPermission)
-                    .onChange(of: presetDueReminderEnabled) { _, _ in
-                        Task { await syncSchedulesIfPossible() }
-                    }
 
                 Text("A reminder to review presets that may be due today.")
                     .font(.footnote)
@@ -150,21 +132,11 @@ struct SettingsNotificationsView: View {
         }
         .listStyle(.insetGrouped)
         .navigationTitle("Notifications")
-        .task {
-            await notificationService.refreshAuthorizationStatus()
-            reminderTime = ReminderPreferences.load().time
-            await syncSchedulesIfPossible()
-        }
+        .task { await notificationService.refreshAuthorizationStatus() }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active {
-                Task { await syncSchedulesIfPossible() }
+                Task { await notificationService.refreshAuthorizationStatus() }
             }
-        }
-        .appSheet(isPresented: $showingReminderSetup, onDismiss: {
-            reminderTime = ReminderPreferences.load().time
-        }) {
-            ReminderSetupView(workspaceID: workspaceID, notificationService: notificationService)
-                .presentationDetents([.large])
         }
         .blocksAutomaticExpenseReview(while: showingErrorAlert)
         .alert("Notification Error", isPresented: $showingErrorAlert) {
@@ -180,19 +152,38 @@ struct SettingsNotificationsView: View {
         dailyExpenseReminderEnabled || plannedIncomeReminderEnabled || presetDueReminderEnabled
     }
 
+    private var scheduledReminders: Binding<Bool> {
+        Binding {
+            notificationsEnabled
+        } set: { enabled in
+            if enabled {
+                Task { await enableScheduledReminders() }
+            } else {
+                ReminderPreferences.disableScheduledReminders()
+            }
+        }
+    }
+
+    private var reminderTime: Binding<Date> {
+        Binding {
+            ReminderPreferences(hour: reminderHour, minute: reminderMinute).time
+        } set: { date in
+            let components = Calendar.current.dateComponents([.hour, .minute], from: date)
+            reminderHour = components.hour ?? reminderHour
+            reminderMinute = components.minute ?? reminderMinute
+        }
+    }
+
     // MARK: - Actions
 
-    private func handleToggleChange(_ wantsEnabled: Bool) async {
-        // Initialization and permission refresh never write this preference.
-        guard wantsEnabled else {
-            await syncSchedulesIfPossible()
+    private func enableScheduledReminders() async {
+        guard !isRequestingPermission else { return }
+        ReminderPreferences.restorePausedTypes()
+        guard ReminderPreferences.load().hasSelectedReminders else {
+            notificationsEnabled = true
             return
         }
-        guard hasSelectedReminders else {
-            notificationsEnabled = false
-            showingReminderSetup = true
-            return
-        }
+        let wasEnabled = notificationsEnabled
         isRequestingPermission = true
         defer { isRequestingPermission = false }
         do {
@@ -200,24 +191,19 @@ struct SettingsNotificationsView: View {
             if notificationService.authorizationState == .notDetermined {
                 _ = try await notificationService.requestAuthorization()
             }
-            if !notificationService.isAuthorized {
-                notificationsEnabled = false
+            guard notificationsEnabled == wasEnabled else { return }
+            guard notificationService.isAuthorized else {
                 errorMessage = String(localized: "Notifications are not allowed. Your reminder choices are saved. You can allow notifications in System Settings.")
                 showingErrorAlert = true
+                return
             }
+            guard ReminderPreferences.load().hasSelectedReminders else { return }
+            notificationsEnabled = true
             await syncSchedulesIfPossible()
         } catch {
-            notificationsEnabled = false
-            await syncSchedulesIfPossible()
             errorMessage = error.localizedDescription
             showingErrorAlert = true
         }
-    }
-
-    private func persistReminderTime(_ date: Date) {
-        let components = Calendar.current.dateComponents([.hour, .minute], from: date)
-        reminderHour = components.hour ?? reminderHour
-        reminderMinute = components.minute ?? reminderMinute
     }
 
     private func syncSchedulesIfPossible() async {

@@ -84,6 +84,7 @@ struct ContentView: View {
     // MARK: - Notifications
 
     @AppStorage(ReminderPreferences.Key.enabled) private var notificationsEnabled: Bool = false
+    @AppStorage(ReminderPreferences.Key.enabled) private var reminderMasterValue: String = ""
     @AppStorage(ReminderPreferences.Key.hour) private var reminderHour: Int = 20
     @AppStorage(ReminderPreferences.Key.minute) private var reminderMinute: Int = 0
 
@@ -333,6 +334,14 @@ struct ContentView: View {
                     includesNotifications: false
                 )
             }
+            .onChange(of: notificationRefreshSignature) { oldValue, newValue in
+                guard let newValue, oldValue?.workspaceID == newValue.workspaceID else { return }
+                ReminderPreferences.applyMasterSetting()
+                Task { await syncNotificationSchedulesIfPossible() }
+            }
+            .onChange(of: reminderMasterValue) { _, _ in
+                ReminderPreferences.applyMasterSetting()
+            }
             .onChange(of: scenePhase) { _, newPhase in
                 traceResume("scenePhase changed=\(debugScenePhase(newPhase))")
                 TabFlickerDiagnostics.markEvent(
@@ -519,6 +528,7 @@ struct ContentView: View {
     private func performImmediateResumeWiring() {
         let start = DispatchTime.now().uptimeNanoseconds
         TabFlickerDiagnostics.markEvent("resumeImmediatePhaseStarted")
+        ReminderPreferences.applyMasterSetting()
         syncSelectedWorkspaceToWidgetStores(selectedWorkspaceID)
         syncGeneralSettingsToWidgets()
         let elapsedMillis = Double(DispatchTime.now().uptimeNanoseconds - start) / 1_000_000

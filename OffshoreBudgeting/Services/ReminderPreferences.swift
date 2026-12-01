@@ -2,6 +2,9 @@ import Foundation
 
 /// Device-local reminder choices. Reading preferences never opts an existing user in.
 struct ReminderPreferences: Equatable {
+    // Matches the master switch's FalseValue in Notifications.plist.
+    private static let disableAllRequest = "disableAll"
+
     enum Key {
         static let enabled = "notifications_enabled"
         static let hour = "notifications_reminderHour"
@@ -10,7 +13,10 @@ struct ReminderPreferences: Equatable {
         static let income = "notifications_plannedIncomeReminderEnabled"
         static let preset = "notifications_presetDueReminderEnabled"
         static let configured = "notifications_remindersConfigured"
+        static let pausedTypes = "notifications_pausedReminderTypes"
     }
+
+    private static let typeKeys = [Key.daily, Key.income, Key.preset]
 
     var enabled = false
     var daily = false
@@ -20,6 +26,38 @@ struct ReminderPreferences: Equatable {
     var minute = 0
 
     var hasSelectedReminders: Bool { daily || income || preset }
+
+    static func disableScheduledReminders(in defaults: UserDefaults = .standard) {
+        defaults.set(disableAllRequest, forKey: Key.enabled)
+        applyMasterSetting(in: defaults)
+    }
+
+    static func applyMasterSetting(in defaults: UserDefaults = .standard) {
+        if defaults.bool(forKey: Key.enabled) {
+            restorePausedTypes(in: defaults)
+            return
+        }
+        // Ordinary false values also represent setup choices made before permission is granted.
+        guard defaults.string(forKey: Key.enabled) == disableAllRequest else { return }
+        if defaults.stringArray(forKey: Key.pausedTypes) == nil {
+            let selectedTypes = typeKeys.filter { defaults.bool(forKey: $0) }
+            defaults.set(selectedTypes, forKey: Key.pausedTypes)
+        }
+        for key in typeKeys {
+            defaults.set(false, forKey: key)
+        }
+        defaults.set(false, forKey: Key.enabled)
+    }
+
+    static func restorePausedTypes(in defaults: UserDefaults = .standard) {
+        guard let pausedTypes = defaults.stringArray(forKey: Key.pausedTypes) else { return }
+        if !typeKeys.contains(where: { defaults.bool(forKey: $0) }) {
+            for key in typeKeys where pausedTypes.contains(key) {
+                defaults.set(true, forKey: key)
+            }
+        }
+        defaults.removeObject(forKey: Key.pausedTypes)
+    }
 
     static func load(from defaults: UserDefaults = .standard) -> Self {
         Self(
@@ -36,7 +74,7 @@ struct ReminderPreferences: Equatable {
     static func setupDraft(from defaults: UserDefaults = .standard) -> Self {
         var preferences = load(from: defaults)
         let hasSavedChoices = defaults.bool(forKey: Key.configured)
-            || [Key.daily, Key.income, Key.preset].contains { defaults.object(forKey: $0) != nil }
+            || typeKeys.contains { defaults.object(forKey: $0) != nil }
         if !hasSavedChoices {
             preferences.daily = true
             preferences.income = true
@@ -46,6 +84,7 @@ struct ReminderPreferences: Equatable {
     }
 
     func save(to defaults: UserDefaults = .standard) {
+        defaults.removeObject(forKey: Key.pausedTypes)
         defaults.set(daily, forKey: Key.daily)
         defaults.set(income, forKey: Key.income)
         defaults.set(preset, forKey: Key.preset)

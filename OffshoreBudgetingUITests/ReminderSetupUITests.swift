@@ -38,14 +38,6 @@ final class ReminderSetupUITests: XCTestCase {
         XCTAssertTrue(app.navigationBars["Notifications"].waitForExistence(timeout: 5))
     }
 
-    private func assertChoices(_ value: String, app: XCUIApplication) {
-        for id in ["reminderSetupDaily", "reminderSetupIncome", "reminderSetupPreset"] {
-            let toggle = app.switches[id]
-            XCTAssertTrue(toggle.waitForExistence(timeout: 5))
-            XCTAssertEqual(toggle.value as? String, value)
-        }
-    }
-
     private func tapSwitch(_ toggle: XCUIElement) {
         // SwiftUI exposes the full row as the switch's accessibility frame. Tap its control.
         toggle.coordinate(withNormalizedOffset: CGVector(dx: 0.93, dy: 0.5)).tap()
@@ -57,17 +49,21 @@ final class ReminderSetupUITests: XCTestCase {
         waitForExpectations(timeout: 3)
     }
 
-    func testAllowEnablesSelectedRemindersAndSurvivesRelaunch() {
+    func testAllowEnablesSelectedRemindersInPlaceAndSurvivesRelaunch() {
         let app = makeApp()
         app.launch()
         openNotifications(app)
-        app.buttons["Set Up Reminders"].tap()
-        assertChoices("1", app: app)
-        app.buttons["reminderSetupContinue"].tap()
+        let master = app.switches["scheduledRemindersEnabled"]
+        let daily = app.switches["dailyExpenseReminderEnabled"]
+        ExcursionUITestNavigation.reveal(daily, in: app)
+        tapSwitch(daily)
+        ExcursionUITestNavigation.reveal(master, in: app)
+        tapSwitch(master)
         let allow = XCUIApplication(bundleIdentifier: "com.apple.springboard").alerts.buttons["Allow"]
         if allow.waitForExistence(timeout: 5) { allow.tap() }
         XCTAssertTrue(app.navigationBars["Notifications"].waitForExistence(timeout: 5))
-        XCTAssertEqual(app.switches["scheduledRemindersEnabled"].value as? String, "1")
+        expectation(for: NSPredicate(format: "value == %@", "1"), evaluatedWith: master)
+        waitForExpectations(timeout: 5)
         XCTAssertTrue(app.staticTexts.matching(NSPredicate(
             format: "label CONTAINS %@", "Reminders are on"
         )).firstMatch.exists)
@@ -76,53 +72,58 @@ final class ReminderSetupUITests: XCTestCase {
         app.launchArguments.append("-uiTestPreserveScenarioData")
         app.launch()
         openNotifications(app)
-        XCTAssertEqual(app.switches["scheduledRemindersEnabled"].value as? String, "1")
+        XCTAssertEqual(master.value as? String, "1")
+        ExcursionUITestNavigation.reveal(daily, in: app)
+        XCTAssertEqual(daily.value as? String, "1")
+
+        ExcursionUITestNavigation.reveal(master, in: app)
+        turnOff(master)
+        ExcursionUITestNavigation.reveal(daily, in: app)
+        XCTAssertEqual(daily.value as? String, "0")
+        ExcursionUITestNavigation.reveal(master, in: app)
+        tapSwitch(master)
+        expectation(for: NSPredicate(format: "value == %@", "1"), evaluatedWith: master)
+        waitForExpectations(timeout: 5)
+        ExcursionUITestNavigation.reveal(daily, in: app)
+        XCTAssertEqual(daily.value as? String, "1")
     }
 
-    func testMasterOpensSetupAndCancelDoesNotSaveDraft() {
+    func testMasterCanTurnOnWithNoSelectionsAndNeverOpensSetup() {
         let app = makeApp()
         app.launch()
         openNotifications(app)
         let master = app.switches["scheduledRemindersEnabled"]
         XCTAssertEqual(master.value as? String, "0")
+        XCTAssertFalse(app.buttons["Set Up Reminders"].exists)
         tapSwitch(master)
-        XCTAssertTrue(app.navigationBars["Set Up Reminders"].waitForExistence(timeout: 5))
-        assertChoices("1", app: app)
-        turnOff(app.switches["reminderSetupDaily"])
-        app.buttons["Cancel"].tap()
-        XCTAssertTrue(master.waitForExistence(timeout: 5))
-        XCTAssertEqual(master.value as? String, "0")
-        app.buttons["Set Up Reminders"].tap()
-        assertChoices("1", app: app)
-        let attachment = XCTAttachment(screenshot: app.screenshot())
-        attachment.name = "Reminder setup with explicit default choices"
-        attachment.lifetime = .keepAlways
-        add(attachment)
+        XCTAssertEqual(master.value as? String, "1")
+        XCTAssertFalse(XCUIApplication(bundleIdentifier: "com.apple.springboard").alerts.firstMatch.exists)
+        XCTAssertTrue(app.navigationBars["Notifications"].exists)
+        XCTAssertTrue(app.staticTexts["Choose which reminders you’d like to receive."].exists)
+
+        let daily = app.switches["dailyExpenseReminderEnabled"]
+        ExcursionUITestNavigation.reveal(daily, in: app)
+        XCTAssertEqual(daily.value as? String, "0")
     }
 
-    func testAllOffSavesWithoutPermissionAndSurvivesRelaunch() {
+    func testReminderChoicesSaveWithoutEnablingTheMaster() {
         let app = makeApp()
         app.launch()
         openNotifications(app)
-        app.buttons["Set Up Reminders"].tap()
-        assertChoices("1", app: app)
-        for id in ["reminderSetupDaily", "reminderSetupIncome", "reminderSetupPreset"] {
-            turnOff(app.switches[id])
-        }
-        app.buttons["reminderSetupContinue"].tap()
-        XCTAssertTrue(app.navigationBars["Notifications"].waitForExistence(timeout: 5))
-        XCTAssertEqual(app.switches["scheduledRemindersEnabled"].value as? String, "0")
-        XCTAssertTrue(app.staticTexts.matching(NSPredicate(
-            format: "label CONTAINS %@", "Choose which reminders you’d like to receive."
-        )).firstMatch.exists)
+        let daily = app.switches["dailyExpenseReminderEnabled"]
+        let master = app.switches["scheduledRemindersEnabled"]
+        ExcursionUITestNavigation.reveal(daily, in: app)
+        tapSwitch(daily)
+        XCTAssertEqual(daily.value as? String, "1")
         XCTAssertFalse(XCUIApplication(bundleIdentifier: "com.apple.springboard").alerts.firstMatch.exists)
         app.terminate()
         app.launchArguments.removeAll { $0 == "-uiTestingReset" }
         app.launchArguments.append("-uiTestPreserveScenarioData")
         app.launch()
         openNotifications(app)
-        app.buttons["Set Up Reminders"].tap()
-        assertChoices("0", app: app)
+        XCTAssertEqual(master.value as? String, "0")
+        ExcursionUITestNavigation.reveal(daily, in: app)
+        XCTAssertEqual(daily.value as? String, "1")
     }
 
     func testOnboardingSetupIsOptionalAtAccessibilityTextSize() {

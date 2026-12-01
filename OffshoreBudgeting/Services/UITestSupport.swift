@@ -65,7 +65,7 @@ enum UITestSupport {
             ReminderPreferences.Key.enabled, ReminderPreferences.Key.daily,
             ReminderPreferences.Key.income, ReminderPreferences.Key.preset,
             ReminderPreferences.Key.hour, ReminderPreferences.Key.minute,
-            ReminderPreferences.Key.configured
+            ReminderPreferences.Key.configured, ReminderPreferences.Key.pausedTypes
         ] {
             defaults.removeObject(forKey: key)
         }

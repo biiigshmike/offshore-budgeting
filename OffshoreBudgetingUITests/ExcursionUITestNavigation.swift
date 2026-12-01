@@ -34,20 +34,17 @@ enum ExcursionUITestNavigation {
         reveal(notifications, in: app)
         notifications.tap()
         XCTAssertTrue(app.navigationBars["Notifications"].waitForExistence(timeout: 5))
-        let setup = app.buttons["Set Up Reminders"]
-        if setup.waitForExistence(timeout: 2) {
-            reveal(setup, in: app)
-            setup.tap()
-            XCTAssertTrue(app.buttons["reminderSetupContinue"].waitForExistence(timeout: 5))
-            app.buttons["reminderSetupContinue"].tap()
-        } else {
-            // Existing choices hide the setup button. Enabling the master switch
-            // uses the normal permission flow without discarding those choices.
-            let master = app.switches["scheduledRemindersEnabled"]
-            reveal(master, in: app)
-            if master.value as? String != "1" {
-                master.coordinate(withNormalizedOffset: CGVector(dx: 0.93, dy: 0.5)).tap()
-            }
+        let dailyReminder = app.switches["dailyExpenseReminderEnabled"]
+        reveal(dailyReminder, in: app)
+        if dailyReminder.value as? String != "1" {
+            dailyReminder.coordinate(withNormalizedOffset: CGVector(dx: 0.93, dy: 0.5)).tap()
+        }
+        let master = app.switches["scheduledRemindersEnabled"]
+        reveal(master, in: app)
+        if master.value as? String != "1" {
+            master.coordinate(withNormalizedOffset: CGVector(dx: 0.93, dy: 0.5)).tap()
+        } else if app.buttons["Allow Notifications"].exists {
+            app.buttons["Allow Notifications"].tap()
         }
         let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
         let allow = springboard.alerts.buttons["Allow"]
@@ -57,7 +54,6 @@ enum ExcursionUITestNavigation {
                       "Notification permission/setup did not complete; inspect the Notifications screen")
         // Excursion uses its own notifications. Leave daily/income/preset
         // scheduling off so unrelated reminders cannot interrupt route assertions.
-        let master = app.switches["scheduledRemindersEnabled"]
         reveal(master, in: app)
         if master.value as? String == "1" {
             master.coordinate(withNormalizedOffset: CGVector(dx: 0.93, dy: 0.5)).tap()

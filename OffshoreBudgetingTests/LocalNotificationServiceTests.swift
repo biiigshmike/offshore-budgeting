@@ -107,6 +107,64 @@ struct LocalNotificationServiceTests {
         }
     }
 
+    @Test func pausingAndResumingInOffshoreRestoresOnlyTheSelectedTypes() async throws {
+        try await withDefaults { defaults in
+            let active = ReminderPreferences(enabled: true, daily: true, preset: true, hour: 9, minute: 15)
+            active.save(to: defaults)
+
+            ReminderPreferences.disableScheduledReminders(in: defaults)
+
+            #expect(ReminderPreferences.load(from: defaults) == ReminderPreferences(hour: 9, minute: 15))
+            #expect(!ReminderPreferences.setupDraft(from: defaults).hasSelectedReminders)
+
+            ReminderPreferences.restorePausedTypes(in: defaults)
+            defaults.set(true, forKey: ReminderPreferences.Key.enabled)
+            #expect(ReminderPreferences.load(from: defaults) == active)
+        }
+    }
+
+    @Test func nativeMasterOffClearsTypesOnResumeAndAllowsNewSelections() async throws {
+        let bundle = try #require(Bundle.main.url(forResource: "Settings", withExtension: "bundle"))
+        let data = try Data(contentsOf: bundle.appendingPathComponent("Notifications.plist"))
+        let plist = try #require(PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any])
+        let specifiers = try #require(plist["PreferenceSpecifiers"] as? [[String: Any]])
+        let master = try #require(specifiers.first { $0["Key"] as? String == ReminderPreferences.Key.enabled })
+        let offValue = try #require(master["FalseValue"] as? String)
+
+        try await withDefaults { defaults in
+            let selectedWhileOff = ReminderPreferences(daily: true, income: true, preset: true, hour: 21, minute: 30)
+            selectedWhileOff.save(to: defaults)
+            ReminderPreferences.applyMasterSetting(in: defaults)
+            #expect(ReminderPreferences.load(from: defaults) == selectedWhileOff)
+
+            defaults.set(offValue, forKey: ReminderPreferences.Key.enabled)
+            #expect(!ReminderPreferences.load(from: defaults).enabled)
+            ReminderPreferences.applyMasterSetting(in: defaults)
+            #expect(ReminderPreferences.load(from: defaults) == ReminderPreferences(hour: 21, minute: 30))
+
+            defaults.set(true, forKey: ReminderPreferences.Key.income)
+            ReminderPreferences.applyMasterSetting(in: defaults)
+            #expect(ReminderPreferences.load(from: defaults) == ReminderPreferences(income: true, hour: 21, minute: 30))
+
+            defaults.set(true, forKey: ReminderPreferences.Key.enabled)
+            ReminderPreferences.applyMasterSetting(in: defaults)
+            #expect(ReminderPreferences.load(from: defaults) == ReminderPreferences(enabled: true, income: true, hour: 21, minute: 30))
+            #expect(defaults.object(forKey: ReminderPreferences.Key.pausedTypes) == nil)
+        }
+    }
+
+    @Test func turningTheNativeMasterBackOnRestoresThePausedTypes() async throws {
+        try await withDefaults { defaults in
+            let active = ReminderPreferences(enabled: true, income: true, hour: 8, minute: 20)
+            active.save(to: defaults)
+            ReminderPreferences.disableScheduledReminders(in: defaults)
+
+            defaults.set(true, forKey: ReminderPreferences.Key.enabled)
+            ReminderPreferences.applyMasterSetting(in: defaults)
+            #expect(ReminderPreferences.load(from: defaults) == active)
+        }
+    }
+
     @Test func allowPersistsChoicesAndSchedulesDaily() async throws {
         try await withDefaults { defaults in
             let center = Center()
@@ -217,6 +275,36 @@ struct LocalNotificationServiceTests {
             #expect(center.requests[LocalNotificationService.NotificationID.dailyExpenseReminder] != nil)
             #expect(service.deliveryDescription.contains("sounds are off"))
             #expect(center.requestCount == 0)
+        }
+    }
+
+    @Test func nativeReminderChoicesWaitForPermissionAndUseTheSelectedTime() async throws {
+        try await withDefaults { defaults in
+            let center = Center()
+            center.snapshot = .init(authorization: .notDetermined, alerts: .disabled, sounds: .disabled)
+            let service = LocalNotificationService(center: center)
+            let context = try makeContext()
+            let workspaceID = UUID()
+            defaults.set(true, forKey: ReminderPreferences.Key.enabled)
+            defaults.set(true, forKey: ReminderPreferences.Key.daily)
+            defaults.set(17, forKey: ReminderPreferences.Key.hour)
+            defaults.set(42, forKey: ReminderPreferences.Key.minute)
+
+            try await service.syncReminders(
+                modelContext: context, workspaceID: workspaceID, preferences: ReminderPreferences.load(from: defaults)
+            )
+            #expect(center.requests.isEmpty)
+            #expect(center.requestCount == 0)
+            #expect(ReminderPreferences.load(from: defaults).enabled)
+
+            _ = try await service.requestAuthorization()
+            try await service.syncReminders(
+                modelContext: context, workspaceID: workspaceID, preferences: ReminderPreferences.load(from: defaults)
+            )
+            let request = try #require(center.requests[LocalNotificationService.NotificationID.dailyExpenseReminder])
+            let trigger = try #require(request.trigger as? UNCalendarNotificationTrigger)
+            #expect(trigger.dateComponents.hour == 17)
+            #expect(trigger.dateComponents.minute == 42)
         }
     }
 
