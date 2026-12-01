@@ -63,7 +63,12 @@ struct IncomeFormView: View {
                 }
 
                 if allowsCardAssignment {
-                    EntityMenuPicker(title: "Card", items: cards, selection: $selectedCardID) { card in
+                    EntityMenuPicker(
+                        title: "Card",
+                        items: cards,
+                        selection: $selectedCardID,
+                        showsTitle: !cards.contains { $0.id == selectedCardID }
+                    ) { card in
                         CardMenuLabel(card: card, emptyTitle: "None")
                     }
                     .accessibilityIdentifier("income.cardPicker")
