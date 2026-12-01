@@ -141,7 +141,7 @@ Rules:
 - A card needs a non-empty name, theme, and effect in product flows.
 - UI currently defaults new cards to Ruby/Plastic style, while the model has fallback storage defaults.
 - Duplicate normalized card names are risky because Wallet-name shortcut resolution can become ambiguous.
-- Deleting a card currently deletes linked planned expenses, variable expenses, incomes, and budget links in several app paths. Treat this as destructive financial history and prefer archive/unassign/review patterns for future work.
+- Deleting a card deletes linked planned expenses, variable expenses, and budget links. The card deletion flows clear linked income assignments and preserve the income in its workspace.
 
 ## Expenses
 
@@ -217,7 +217,7 @@ Rules:
 - Planned income drives forecasts, safe-spend, reminders, and projected savings.
 - `IncomeSeries` stores bounded recurrence rules and materializes concrete `Income` rows. Downstream features generally consume `Income`, not recurrence rules.
 - Series edits must preserve exceptions when regenerating child rows.
-- Deleting card-linked income currently appears destructive through card deletion. Treat this as a history-preservation decision point.
+- Planned and actual income can optionally link to a card in the same workspace. For repeating income, the card belongs to the individual occurrence. Card Detail shows linked actual income separately from spending.
 
 ## Savings
 
@@ -300,7 +300,7 @@ Rules:
 These are current behavior mismatches or product choices future agents should not resolve accidentally:
 
 - Preset deletion and generated planned-expense cleanup differ across paths.
-- Card deletion currently destroys linked expenses/incomes in several paths.
+- Card deletion deletes linked expenses. Treat any change to expense deletion as a deliberate financial-history decision.
 - Budgets can overlap; the app tolerates this, but overlapping active budget semantics should be intentional.
 - Budgets with zero linked cards are possible but disable some budget-scoped expense behavior.
 - Savings offsets may exceed available savings total today.

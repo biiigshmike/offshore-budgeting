@@ -87,6 +87,11 @@ struct SettingsReleaseLogsView: View {
             build: "30",
             items: [
                 ReleaseItem(
+                    systemImage: "creditcard",
+                    title: "Assign Income to Cards",
+                    description: "When you add or edit planned or actual income, you can choose a card. Once the income is marked Actual, it appears on the card under Income Received, separate from Total Spent."
+                ),
+                ReleaseItem(
                     systemImage: "wrench.adjustable",
                     title: "Small Fixes and Improvements",
                     description: "Choose how many weeks your default budgeting period covers, see your reconciliation balance separately from filtered charges, and get more room in Budget and Card details on wider screens."

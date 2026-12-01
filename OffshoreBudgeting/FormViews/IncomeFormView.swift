@@ -15,6 +15,10 @@ struct IncomeFormView: View {
     @Binding var amountText: String
     @Binding var date: Date
     @Binding var isPlanned: Bool
+    @Binding var selectedCardID: UUID?
+
+    let cards: [Card]
+    let allowsCardAssignment: Bool
 
     // Series / recurrence fields
     @Binding var frequencyRaw: String
@@ -57,11 +61,18 @@ struct IncomeFormView: View {
                     Spacer()
                     PillDatePickerField(title: "Date", date: $date)
                 }
+
+                if allowsCardAssignment {
+                    EntityMenuPicker(title: "Card", items: cards, selection: $selectedCardID) { card in
+                        CardMenuLabel(card: card, emptyTitle: "None")
+                    }
+                    .accessibilityIdentifier("income.cardPicker")
+                }
             }
 
             // MARK: - Repeat
 
-            Section("Repeat") {
+            Section {
                 Picker("Repeat", selection: $frequencyRaw) {
                     ForEach(RecurrenceFrequency.allCases) { f in
                         Text(f.displayName).tag(f.rawValue)
@@ -115,6 +126,12 @@ struct IncomeFormView: View {
                             minimumDate: date
                         )
                     }
+                }
+            } header: {
+                Text("Repeat")
+            } footer: {
+                if !allowsCardAssignment {
+                    Text("You can assign a card to each income entry after creating the series.")
                 }
             }
         }

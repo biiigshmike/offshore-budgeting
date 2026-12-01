@@ -75,6 +75,7 @@ struct BudgetFormView: View {
             }
         }
         .buttonStyle(.borderless)
+        .tint(.primary)
         .menuIndicator(.hidden)
         .menuActionDismissBehavior(.disabled)
         .accessibilityIdentifier("budget.cards")

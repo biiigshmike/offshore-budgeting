@@ -15,11 +15,13 @@ struct EditIncomeView: View {
 
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
+    @Query private var cards: [Card]
 
     @State private var source: String
     @State private var amountText: String
     @State private var date: Date
     @State private var isPlanned: Bool
+    @State private var selectedCardID: UUID?
 
     @State private var frequencyRaw: String
     @State private var interval: Int
@@ -43,6 +45,13 @@ struct EditIncomeView: View {
         _amountText = State(initialValue: CurrencyFormatter.editingString(from: income.amount))
         _date = State(initialValue: income.date)
         _isPlanned = State(initialValue: income.isPlanned)
+        _selectedCardID = State(initialValue: income.card?.workspace?.id == workspace.id ? income.card?.id : nil)
+
+        let workspaceID = workspace.id
+        _cards = Query(
+            filter: #Predicate<Card> { $0.workspace?.id == workspaceID },
+            sort: [SortDescriptor(\Card.name)]
+        )
 
         if let series = income.series {
             _frequencyRaw = State(initialValue: series.frequencyRaw)
@@ -72,6 +81,9 @@ struct EditIncomeView: View {
             amountText: $amountText,
             date: $date,
             isPlanned: $isPlanned,
+            selectedCardID: $selectedCardID,
+            cards: cards,
+            allowsCardAssignment: true,
             frequencyRaw: $frequencyRaw,
             interval: $interval,
             weeklyWeekday: $weeklyWeekday,
@@ -111,11 +123,17 @@ struct EditIncomeView: View {
             isPresented: $showingSeriesApplyDialog
         ) {
             Button("Just This Income") { applyJustThis() }
-            Button("This and Future") { applyThisAndFuture() }
-            Button("All in Series") { applyAllInSeries() }
+            if !cardAssignmentChanged {
+                Button("This and Future") { applyThisAndFuture() }
+                Button("All in Series") { applyAllInSeries() }
+            }
             Button("Cancel", role: .cancel) { }
         } message: {
-            Text("This income is part of a repeating series.")
+            if cardAssignmentChanged {
+                Text("Card changes apply to this income only.")
+            } else {
+                Text("This income is part of a repeating series.")
+            }
         }
         .onAppear {
             guard DebugScreenshotFormDefaults.isEnabled else { return }
@@ -151,6 +169,14 @@ struct EditIncomeView: View {
 
     private var endDay: Date? {
         endDate.map { Calendar.current.startOfDay(for: $0) }
+    }
+
+    private var selectedCard: Card? {
+        cards.first { $0.id == selectedCardID }
+    }
+
+    private var cardAssignmentChanged: Bool {
+        selectedCard?.id != income.card?.id
     }
 
     private var canSave: Bool {
@@ -193,7 +219,7 @@ struct EditIncomeView: View {
             return
         }
 
-        // If user set Repeat, convert this single income into a new series (and replace it).
+        // If the user set Repeat, convert this entry into a series.
         if frequency != .none {
             guard let endDay else {
                 showingInvalidRepeatAlert = true
@@ -218,34 +244,23 @@ struct EditIncomeView: View {
 
             modelContext.insert(newSeries)
 
-            let occurrences = IncomeScheduleEngine.occurrences(for: newSeries)
-            for occ in occurrences {
-                let created = Income(
-                    source: newSeries.source,
-                    amount: newSeries.amount,
-                    date: Calendar.current.startOfDay(for: occ),
-                    isPlanned: newSeries.isPlanned,
-                    isException: false,
-                    workspace: workspace,
-                    series: newSeries
-                )
-                modelContext.insert(created)
+            if income.card != nil || selectedCard != nil {
+                applyEntryChanges(amount: amt)
+                income.isException = true
+                income.series = newSeries
+            } else {
+                modelContext.delete(income)
             }
 
-            // Remove the original one-off
+            regenerateSeries(newSeries)
             WorkspaceProgressService.markCompleted(.income, in: workspace)
-            modelContext.delete(income)
 
             dismiss()
             return
         }
 
         // Otherwise, normal one-off edit.
-        income.source = trimmedSource
-        income.amount = amt
-        income.date = startDay
-        income.isPlanned = isPlanned
-
+        applyEntryChanges(amount: amt)
         dismiss()
     }
 
@@ -257,14 +272,18 @@ struct EditIncomeView: View {
             return
         }
 
-        income.source = trimmedSource
-        income.amount = amt
-        income.date = startDay
-        income.isPlanned = isPlanned
-
+        applyEntryChanges(amount: amt)
         income.isException = true
 
         dismiss()
+    }
+
+    private func applyEntryChanges(amount: Double) {
+        income.source = trimmedSource
+        income.amount = amount
+        income.date = startDay
+        income.isPlanned = isPlanned
+        income.card = selectedCard
     }
 
     private func applyAllInSeries() {
@@ -297,7 +316,7 @@ struct EditIncomeView: View {
         // Start stays as-is to preserve the historical anchor.
         series.endDate = endDay
 
-        regenerateSeries(series, preserveExceptions: true)
+        regenerateSeries(series)
 
         dismiss()
     }
@@ -325,18 +344,16 @@ struct EditIncomeView: View {
             return
         }
 
-        // 1) Shorten existing (past) series to end the day before split
-        if let dayBeforeSplit = Calendar.current.date(byAdding: .day, value: -1, to: splitDay) {
-            let pastEnd = Calendar.current.startOfDay(for: dayBeforeSplit)
-            if pastEnd >= Calendar.current.startOfDay(for: series.startDate) {
-                series.endDate = pastEnd
-            } else {
-                // Past series would become invalid, so just convert to "future-only" by keeping start=end=split?
-                series.endDate = Calendar.current.startOfDay(for: series.startDate)
-            }
+        // A split at the start has no past schedule to regenerate.
+        if splitDay <= Calendar.current.startOfDay(for: series.startDate) {
+            series.startDate = splitDay
+            applyAllInSeries()
+            return
         }
 
-        // 2) Create a new series for split...originalEnd with the edited settings
+        series.endDate = Calendar.current.date(byAdding: .day, value: -1, to: splitDay) ?? series.endDate
+
+        // Create the future series with the edited settings.
         let futureSeries = IncomeSeries(
             source: trimmedSource,
             amount: amt,
@@ -355,55 +372,44 @@ struct EditIncomeView: View {
 
         modelContext.insert(futureSeries)
 
-        // 3) Move existing exceptions in the future range to the new series, delete non-exceptions
+        // Move future exceptions to the new series before regenerating both schedules.
         let oldIncomes = series.incomes ?? []
         for item in oldIncomes {
             let itemDay = Calendar.current.startOfDay(for: item.date)
             guard itemDay >= splitDay else { continue }
 
-            if item.isException {
+            if item.isException || item.card != nil {
                 item.series = futureSeries
             } else {
                 modelContext.delete(item)
             }
         }
 
-        // 4) Regenerate both series, preserving exceptions
-        regenerateSeries(series, preserveExceptions: true)
-        regenerateSeries(futureSeries, preserveExceptions: true)
+        regenerateSeries(series)
+        regenerateSeries(futureSeries)
 
         dismiss()
     }
 
     // MARK: - Regeneration
 
-    private func regenerateSeries(_ series: IncomeSeries, preserveExceptions: Bool) {
+    private func regenerateSeries(_ series: IncomeSeries) {
         let cal = Calendar.current
-        let start = cal.startOfDay(for: series.startDate)
-        let end = cal.startOfDay(for: series.endDate)
-        guard end >= start else { return }
+        guard cal.startOfDay(for: series.endDate) >= cal.startOfDay(for: series.startDate) else { return }
 
-        // Map exception days so we do not overwrite user edits
         var exceptionDays = Set<Date>()
-        if preserveExceptions {
-            for item in (series.incomes ?? []) where item.isException {
+        for item in series.incomes ?? [] {
+            if item.isException || item.card != nil {
                 exceptionDays.insert(cal.startOfDay(for: item.date))
+            } else {
+                modelContext.delete(item)
             }
         }
 
-        // Delete non-exception incomes
-        for item in series.incomes ?? [] {
-            if preserveExceptions && item.isException { continue }
-            modelContext.delete(item)
-        }
-
-        // Recreate occurrences, skipping exception days
         let occurrences = IncomeScheduleEngine.occurrences(for: series)
         for occ in occurrences {
             let occDay = cal.startOfDay(for: occ)
-            if preserveExceptions && exceptionDays.contains(occDay) {
-                continue
-            }
+            guard !exceptionDays.contains(occDay) else { continue }
 
             let created = Income(
                 source: series.source,

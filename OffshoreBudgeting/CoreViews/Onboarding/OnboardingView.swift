@@ -1187,7 +1187,7 @@ private struct OnboardingCardsStep: View {
                 pendingCardDelete = nil
             }
         } message: {
-            Text("This deletes the card and all of its expenses.")
+            Text("This deletes the card and all of its expenses. Linked income stays in this workspace without a card.")
         }
     }
 
@@ -1281,19 +1281,13 @@ private struct OnboardingCardsStep: View {
             }
         }
 
-        if let incomes = card.incomes {
-            for income in incomes {
-                modelContext.delete(income)
-            }
-        }
-
         if let links = card.budgetLinks {
             for link in links {
                 modelContext.delete(link)
             }
         }
 
-        modelContext.delete(card)
+        CardDeletionService.deletePreservingIncome(card, modelContext: modelContext)
         try? modelContext.save()
     }
 }

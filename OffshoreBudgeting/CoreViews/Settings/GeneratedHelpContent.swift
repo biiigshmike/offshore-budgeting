@@ -1074,6 +1074,11 @@ enum GeneratedHelpContent {
                     body: "1. In Income, choose a day, then choose + › Add Income.\n2. Set Type to Planned for money you expect or keep Actual for money you received.\n3. Enter Source, Amount, and Date. Choose a card if you want to link the income to it.\n4. Choose Save."
                 ),
                 textSection(
+                    id: "income-assign-card",
+                    header: "Assign Income to a Card",
+                    body: "In Add Income or Edit Income, use Card to choose a card in the current workspace. Choose None to clear the assignment. A planned entry keeps its card when you change its Type to Actual.\n\nFor repeating income, open the individual entry after creating the series, choose its card, and save with Just This Income."
+                ),
+                textSection(
                     id: "income-repeat",
                     header: "Set Up or Edit Recurring Income",
                     body: "To add a regular paycheck, choose a schedule in Repeat, set an End Date, and choose Save.\n\nTo change one payment, choose Just This Income. To change that payment and later ones, choose This and Future. To change the whole schedule while keeping any payments you edited individually, choose All in Series."
@@ -1138,6 +1143,11 @@ enum GeneratedHelpContent {
                         )
                     ]
                 ),
+                textSection(
+                    id: "accounts-card-details-income-received",
+                    header: "Income Received",
+                    body: "Income Received shows actual income assigned to this card within the selected date range. It stays separate from Total Spent. Choose a deposit to open Edit Income."
+                ),
                 mediaSection(
                     id: "accounts-card-details-add-expense",
                     header: "Add Expense",
@@ -1180,7 +1190,7 @@ enum GeneratedHelpContent {
                 textSection(
                     id: "accounts-card-details-delete",
                     header: "Delete a Card",
-                    body: "Deleting a card also deletes its planned expenses, variable expenses, and linked income, and removes the card from budgets. Review its history, then open Card Actions › Delete Card if you want to proceed.\n\nTo remove the card from one budget, open that budget’s Manage Cards screen and review the choices for its existing expenses."
+                    body: "To delete a card, open Card Actions › Delete Card. This deletes its planned and variable expenses and removes the card from budgets. Its income stays in the workspace with the card assignment cleared.\n\nTo remove the card from one budget, open that budget’s Manage Cards screen and review the choices for its existing expenses."
                 )
             ]
         ),

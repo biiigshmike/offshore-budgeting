@@ -12,8 +12,7 @@ final class HomeSavingsNavigationUITests: XCTestCase {
             "-general_excludeFuturePlannedExpensesFromCalculations", "NO",
             "-general_currencyCode", "USD", "-general_confirmBeforeDeleting", "YES",
             "-view.budgets.mode", "list",
-            "-releaseLogs_seenReleaseIDs", "2.5.3-28",
-            "-tips_seenKeys", "tip.home.v1,tip.cards.v1,tip.income.v1,tip.budgets.v1,tip.budgetdetail.v1",
+            "-tips_seenKeys", "tip.home.v1,tip.cards.v1,tip.carddetail.v1,tip.income.v1,tip.budgets.v1,tip.budgetdetail.v1",
             "-AppleLanguages", "(en)", "-AppleLocale", "en_US"
         ]
         return app
@@ -143,6 +142,177 @@ final class HomeSavingsNavigationUITests: XCTestCase {
         XCTAssertTrue(plan.exists)
     }
 
+    func testIncomeCardAssignmentFollowsTheDepositBetweenCards() {
+        continueAfterFailure = false
+        let app = makeIncomeOverviewApp()
+        app.launchArguments.append("-uiTestIncomeCardAssignment")
+        app.launch()
+
+        let incomeTab = app.tabBars.buttons["Income"]
+        XCTAssertTrue(incomeTab.waitForExistence(timeout: 15))
+        incomeTab.tap()
+        let source = "Assigned Deposit"
+        addIncome(source: source, amount: "250", isPlanned: true, cardName: "Test Checking", in: app)
+
+        let income = incomeRow(source, in: app)
+        reveal(income, in: app)
+        XCTAssertTrue(income.label.contains("Test Checking"))
+        XCTAssertTrue(income.label.contains("Planned"))
+
+        openCard("Test Checking", in: app)
+        XCTAssertFalse(incomeRow(source, in: app).exists)
+        let totalSpent = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "Total Spent")).firstMatch
+        let originalSpending = totalSpent.value as? String
+        XCTAssertNotNil(originalSpending)
+
+        incomeTab.tap()
+        reveal(income, in: app)
+        income.tap()
+        let editor = app.navigationBars["Edit Income"]
+        app.segmentedControls.buttons["Actual"].tap()
+        editor.buttons["Save"].tap()
+
+        openCard("Test Checking", in: app)
+        XCTAssertEqual(totalSpent.value as? String, originalSpending)
+        let received = incomeRow(source, in: app)
+        reveal(received, in: app)
+        XCTAssertTrue(app.staticTexts["Income Received"].exists)
+        XCTAssertTrue(received.label.contains("$250.00"))
+        received.tap()
+        selectIncomeCard("Test Savings", in: app)
+        editor.buttons["Save"].tap()
+        XCTAssertTrue(received.waitForNonExistence(timeout: 5))
+
+        app.navigationBars["Test Checking"].buttons.firstMatch.tap()
+        openCard("Test Savings", in: app)
+        reveal(received, in: app)
+        received.tap()
+        selectIncomeCard("None", in: app)
+        editor.buttons["Save"].tap()
+        XCTAssertTrue(received.waitForNonExistence(timeout: 5))
+
+        incomeTab.tap()
+        reveal(income, in: app)
+        XCTAssertTrue(income.label.contains("$250.00"))
+        XCTAssertFalse(income.label.contains("Test Savings"))
+        XCTAssertFalse(income.label.contains("Test Checking"))
+    }
+
+    func testAnIncomeCardAssignmentSurvivesSeriesRegenerationAndSplit() {
+        continueAfterFailure = false
+        let app = makeIncomeOverviewApp()
+        app.launch()
+        let incomeTab = app.tabBars.buttons["Income"]
+        XCTAssertTrue(incomeTab.waitForExistence(timeout: 15))
+        incomeTab.tap()
+
+        let search = app.searchFields.firstMatch
+        reveal(search, in: app)
+        search.tap()
+        search.typeText("Payroll")
+        XCTAssertTrue(app.staticTexts["Search Results"].waitForExistence(timeout: 5))
+        let occurrences = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Payroll, Planned"))
+        let latest = occurrences.firstMatch
+        reveal(latest, in: app)
+        latest.tap()
+
+        let editor = app.navigationBars["Edit Income"]
+        selectIncomeCard("Test Checking", in: app)
+        editor.buttons["Save"].tap()
+        let dialog = app.alerts["Apply changes to…"]
+        XCTAssertTrue(dialog.waitForExistence(timeout: 5))
+        XCTAssertFalse(dialog.buttons["All in Series"].exists)
+        XCTAssertFalse(dialog.buttons["This and Future"].exists)
+        dialog.buttons["Just This Income"].tap()
+        XCTAssertTrue(editor.waitForNonExistence(timeout: 5))
+
+        let earlier = occurrences.element(boundBy: 1)
+        reveal(earlier, in: app)
+        earlier.tap()
+        editor.buttons["Save"].tap()
+        dialog.buttons["All in Series"].tap()
+        XCTAssertTrue(editor.waitForNonExistence(timeout: 5))
+        XCTAssertEqual(occurrences.count, 2)
+        XCTAssertTrue(latest.label.contains("Test Checking"))
+        XCTAssertFalse(earlier.label.contains("Test Checking"))
+
+        reveal(latest, in: app)
+        latest.tap()
+        editor.buttons["Save"].tap()
+        dialog.buttons["This and Future"].tap()
+        XCTAssertTrue(editor.waitForNonExistence(timeout: 5))
+        XCTAssertEqual(occurrences.count, 2)
+        XCTAssertTrue(latest.label.contains("Test Checking"))
+        XCTAssertFalse(earlier.label.contains("Test Checking"))
+    }
+
+    func testAnIncomeCanBeAddedWithoutAnyCardsInItsWorkspace() {
+        continueAfterFailure = false
+        let app = makeIncomeOverviewApp()
+        app.launchArguments += ["-uiTestIncomeCardAssignment", "-uiTestIncomeWorkspaceWithoutCards"]
+        app.launch()
+
+        let incomeTab = app.tabBars.buttons["Income"]
+        XCTAssertTrue(incomeTab.waitForExistence(timeout: 15))
+        incomeTab.tap()
+        addIncome(source: "Unassigned Deposit", amount: "75", isPlanned: false, cardName: "None", in: app)
+
+        let income = incomeRow("Unassigned Deposit", in: app)
+        reveal(income, in: app)
+        XCTAssertTrue(income.label.contains("$75.00"))
+    }
+
+    func testConvertingAssignedIncomeToARepeatKeepsOneAssignedOccurrence() throws {
+        continueAfterFailure = false
+        let app = makeIncomeOverviewApp()
+        app.launch()
+
+        let incomeTab = app.tabBars.buttons["Income"]
+        XCTAssertTrue(incomeTab.waitForExistence(timeout: 15))
+        incomeTab.tap()
+        let source = "Recurring Deposit"
+        addIncome(source: source, amount: "250", isPlanned: false, cardName: "Test Checking", in: app)
+        let original = incomeRow(source, in: app)
+        reveal(original, in: app)
+        original.tap()
+
+        let repeatPicker = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Repeat")).firstMatch
+        reveal(repeatPicker, in: app)
+        repeatPicker.tap()
+        app.buttons["Daily"].firstMatch.tap()
+
+        let endDate = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "End Date")).firstMatch
+        reveal(endDate, in: app)
+        endDate.tap()
+        let endDateBar = app.navigationBars["End Date"]
+        XCTAssertTrue(endDateBar.waitForExistence(timeout: 5))
+        let calendar = Calendar.current
+        let today = calendar.startOfDay(for: .now)
+        let tomorrow = try XCTUnwrap(calendar.date(byAdding: .day, value: 1, to: today))
+        if !calendar.isDate(tomorrow, equalTo: today, toGranularity: .month) {
+            app.buttons.matching(NSPredicate(format: "label CONTAINS[c] %@", "Next Month")).firstMatch.tap()
+        }
+        let dayLabel = DateFormatter()
+        dayLabel.locale = Locale(identifier: "en_US")
+        dayLabel.dateFormat = "EEEE, MMMM d"
+        app.buttons[dayLabel.string(from: tomorrow)].tap()
+        endDateBar.buttons["Done"].tap()
+        let editor = app.navigationBars["Edit Income"]
+        editor.buttons["Save"].tap()
+        XCTAssertTrue(editor.waitForNonExistence(timeout: 5))
+
+        app.swipeDown()
+        let search = app.searchFields.firstMatch
+        reveal(search, in: app)
+        search.tap()
+        search.typeText(source)
+        XCTAssertTrue(app.staticTexts["Search Results"].waitForExistence(timeout: 5))
+        let occurrences = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Recurring Deposit, Actual"))
+        XCTAssertEqual(occurrences.count, 2)
+        XCTAssertFalse(occurrences.firstMatch.label.contains("Test Checking"))
+        XCTAssertTrue(occurrences.element(boundBy: 1).label.contains("Test Checking"))
+    }
+
     func testWhatIfIncomeCanBeEditedAndResetFromBothGestures() {
         continueAfterFailure = false
         let app = makeIncomeOverviewApp()
@@ -232,7 +402,7 @@ final class HomeSavingsNavigationUITests: XCTestCase {
         app.terminate()
     }
 
-    private func addIncome(source: String, amount: String, isPlanned: Bool, in app: XCUIApplication) {
+    private func addIncome(source: String, amount: String, isPlanned: Bool, cardName: String? = nil, in app: XCUIApplication) {
         app.buttons["income.addMenu"].tap()
         app.buttons["Add Income"].firstMatch.tap()
         let editor = app.navigationBars["Add Income"]
@@ -240,6 +410,9 @@ final class HomeSavingsNavigationUITests: XCTestCase {
         let type = app.segmentedControls.buttons[isPlanned ? "Planned" : "Actual"]
         type.tap()
         XCTAssertTrue(type.isSelected)
+        if let cardName {
+            selectIncomeCard(cardName, in: app)
+        }
         let sourceField = app.textFields["Source"]
         sourceField.tap()
         sourceField.typeText(source)
@@ -248,6 +421,30 @@ final class HomeSavingsNavigationUITests: XCTestCase {
         amountField.typeText(amount)
         editor.buttons["Save"].tap()
         XCTAssertTrue(editor.waitForNonExistence(timeout: 5))
+    }
+
+    private func selectIncomeCard(_ name: String, in app: XCUIApplication) {
+        let picker = app.buttons["income.cardPicker"]
+        reveal(picker, in: app)
+        picker.tap()
+        XCTAssertFalse(app.buttons["Other Workspace Card"].exists)
+        app.buttons[name].firstMatch.tap()
+    }
+
+    private func incomeRow(_ source: String, in app: XCUIApplication) -> XCUIElement {
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", source)).firstMatch
+    }
+
+    private func openCard(_ name: String, in app: XCUIApplication) {
+        app.tabBars.buttons["Accounts"].tap()
+        let detail = app.navigationBars[name]
+        if detail.exists { return }
+        let cards = app.buttons["accounts.destination.cards"]
+        if cards.exists { cards.tap() }
+        let card = app.staticTexts[name].firstMatch
+        reveal(card, in: app)
+        card.tap()
+        XCTAssertTrue(detail.waitForExistence(timeout: 5))
     }
 
     private func openEditorBySwipingRight(on row: XCUIElement, in app: XCUIApplication) {

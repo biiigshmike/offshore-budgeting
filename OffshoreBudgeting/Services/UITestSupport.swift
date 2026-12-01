@@ -105,6 +105,9 @@ enum UITestSupport {
 
     @MainActor
     static func seedIncomeOverviewScenario(context: ModelContext) {
+        if let release = SettingsReleaseLogsView.currentReleaseSection {
+            UserDefaults.standard.set(release.id, forKey: "releaseLogs_seenReleaseIDs")
+        }
         let calendar = Calendar.current
         let today = calendar.startOfDay(for: .now)
         let period = BudgetingPeriod.weekly.defaultRange(containing: today, calendar: calendar)
@@ -124,6 +127,19 @@ enum UITestSupport {
 
         context.insert(workspace)
         context.insert(card)
+        if ProcessInfo.processInfo.arguments.contains("-uiTestIncomeCardAssignment") {
+            let otherWorkspace = Workspace(name: "Other Test Workspace", hexColor: "#7C3AED")
+            context.insert(otherWorkspace)
+            context.insert(Card(name: "Other Workspace Card", workspace: otherWorkspace))
+            context.insert(Card(name: "Test Savings", workspace: workspace))
+            if ProcessInfo.processInfo.arguments.contains("-uiTestIncomeWorkspaceWithoutCards") {
+                let emptyWorkspace = Workspace(name: "No Cards Test Workspace", hexColor: "#7C3AED")
+                context.insert(emptyWorkspace)
+                UserDefaults.standard.set(emptyWorkspace.id.uuidString, forKey: "selectedWorkspaceID")
+            } else {
+                UserDefaults.standard.set(workspace.id.uuidString, forKey: "selectedWorkspaceID")
+            }
+        }
         context.insert(budget)
         context.insert(BudgetCardLink(budget: budget, card: card))
         context.insert(PlannedExpense(title: "Rent", plannedAmount: 1_000, actualAmount: 1_000,

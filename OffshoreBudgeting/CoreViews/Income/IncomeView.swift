@@ -942,6 +942,12 @@ private struct IncomeRowView: View {
                 Text(income.isPlanned ? "Planned" : "Actual")
                     .font(.caption)
                     .foregroundStyle(.secondary)
+
+                if let card = income.card {
+                    Text(card.name)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
             }
 
             Spacer()

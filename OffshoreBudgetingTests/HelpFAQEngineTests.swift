@@ -27,6 +27,9 @@ struct HelpFAQEngineTests {
         ("How do I import a statement?", "introduction-import-2"),
         ("How do I back up a workspace?", "settings-workspaces-transfer"),
         ("How do I copy a budget?", "budgets-overview-copy-setup"),
+        ("How do I assign income to a card?", "income-assign-card"),
+        ("Where can I find income received on a card?", "accounts-card-details-income-received"),
+        ("What happens to income when I delete a card?", "accounts-card-details-delete"),
         ("Why do my reconciliation totals differ?", "accounts-reconciliations-detail-view"),
         ("Where can I find Lock Screen widgets?", "home-system-widgets-gallery"),
         ("Can I add widgets to my Mac desktop?", "home-system-widgets-desktop")

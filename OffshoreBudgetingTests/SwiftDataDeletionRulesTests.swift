@@ -141,6 +141,43 @@ struct SwiftDataDeletionRulesTests {
         #expect(try count(BudgetCardLink.self, in: context) == 0)
     }
 
+    @Test func deletingCardClearsIncomeLinksWithoutDeletingIncome() throws {
+        let context = try makeContext()
+        let workspace = Workspace(name: "Personal", hexColor: "#3B82F6")
+        let card = Card(name: "Checking", workspace: workspace)
+        let otherCard = Card(name: "Savings", workspace: workspace)
+        let date = Date.now
+        let received = Income(source: "Deposit", amount: 300, date: date, isPlanned: false, workspace: workspace, card: card)
+        let planned = Income(source: "Paycheck", amount: 500, date: date, isPlanned: true, workspace: workspace, card: card)
+        let onOtherCard = Income(source: "Interest", amount: 10, date: date, isPlanned: false, workspace: workspace, card: otherCard)
+        let workspaceID = workspace.id
+        let otherCardID = otherCard.id
+        let receivedID = received.id
+        let plannedID = planned.id
+        context.insert(workspace)
+        context.insert(card)
+        context.insert(otherCard)
+        context.insert(received)
+        context.insert(planned)
+        context.insert(onOtherCard)
+        try context.save()
+
+        CardDeletionService.deletePreservingIncome(card, modelContext: context)
+        try context.save()
+
+        let reader = ModelContext(context.container)
+        #expect(try reader.fetch(FetchDescriptor<Card>()).map(\.id) == [otherCardID])
+        let incomes = try reader.fetch(FetchDescriptor<Income>())
+        #expect(incomes.count == 3)
+        let savedReceived = try #require(incomes.first { $0.id == receivedID })
+        let savedPlanned = try #require(incomes.first { $0.id == plannedID })
+        #expect(savedReceived.workspace?.id == workspaceID && savedReceived.card == nil)
+        #expect(savedPlanned.workspace?.id == workspaceID && savedPlanned.card == nil)
+        #expect(savedReceived.amount == 300 && !savedReceived.isPlanned)
+        #expect(savedPlanned.amount == 500 && savedPlanned.isPlanned)
+        #expect(incomes.first { $0.source == "Interest" }?.card?.id == otherCardID)
+    }
+
     // MARK: - Budget deletion removes join rows
 
     @Test func deletingBudget_CascadesJoinRows() throws {

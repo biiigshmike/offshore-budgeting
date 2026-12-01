@@ -14,6 +14,7 @@ struct CardDetailView: View {
 
     @Query private var cardPlannedExpenses: [PlannedExpense]
     @Query private var cardVariableExpenses: [VariableExpense]
+    @Query private var receivedIncome: [Income]
     @Query private var workspaceCategories: [Category]
     @Query private var workspacePresets: [Preset]
 
@@ -48,6 +49,12 @@ struct CardDetailView: View {
         _cardVariableExpenses = Query(
             filter: #Predicate<VariableExpense> { $0.card?.id == cardID },
             sort: [SortDescriptor(\VariableExpense.transactionDate, order: .reverse)]
+        )
+        _receivedIncome = Query(
+            filter: #Predicate<Income> {
+                $0.workspace?.id == workspaceID && $0.card?.id == cardID && !$0.isPlanned
+            },
+            sort: [SortDescriptor(\Income.date, order: .reverse)]
         )
         _workspaceCategories = Query(
             filter: #Predicate<Category> { $0.workspace?.id == workspaceID },
@@ -150,6 +157,7 @@ struct CardDetailView: View {
         let variableExpensesFiltered: [VariableExpense]
         let plannedExpensesFiltered: [PlannedExpense]
         let unifiedExpensesFiltered: [UnifiedExpenseItem]
+        let incomeFiltered: [Income]
         let variableTotal: Double
         let plannedTotal: Double
         let unifiedTotal: Double
@@ -164,6 +172,7 @@ struct CardDetailView: View {
             variableExpensesFiltered: [],
             plannedExpensesFiltered: [],
             unifiedExpensesFiltered: [],
+            incomeFiltered: [],
             variableTotal: 0,
             plannedTotal: 0,
             unifiedTotal: 0,
@@ -180,6 +189,7 @@ struct CardDetailView: View {
         case editExpense(VariableExpense)
         case editPlannedExpense(PlannedExpense)
         case editPreset(Preset)
+        case editIncome(Income)
         case calculationHelp
 
         var id: String {
@@ -196,6 +206,8 @@ struct CardDetailView: View {
                 return "edit-planned-expense-\(expense.id.uuidString)"
             case .editPreset(let preset):
                 return "edit-preset-\(preset.id.uuidString)"
+            case .editIncome(let income):
+                return "edit-income-\(income.id.uuidString)"
             case .calculationHelp:
                 return "calculation-help"
             }
@@ -224,6 +236,11 @@ struct CardDetailView: View {
         let start = normalizedStart(appliedStartDate)
         let end = normalizedEnd(appliedEndDate)
         let query = SearchQueryParser.parse(searchText)
+        let incomeFiltered = receivedIncome.filter { income in
+            income.date >= start && income.date <= end
+                && SearchMatch.matchesDateRange(query, date: income.date)
+                && SearchMatch.matchesTextTerms(query, in: [income.source])
+        }
 
         let variableDateFiltered = variableBase.filter { expense in
             let d = expense.transactionDate
@@ -348,6 +365,7 @@ struct CardDetailView: View {
             variableExpensesFiltered: variableExpensesFiltered,
             plannedExpensesFiltered: plannedExpensesFiltered,
             unifiedExpensesFiltered: unifiedExpensesFiltered,
+            incomeFiltered: sortIncome(incomeFiltered, by: sortMode),
             variableTotal: variableTotal,
             plannedTotal: plannedTotal,
             unifiedTotal: unifiedTotal,
@@ -540,7 +558,7 @@ struct CardDetailView: View {
                     pendingCardDelete = nil
                 }
             } message: {
-                Text("This deletes the card and all of its expenses.")
+                Text("This deletes the card and all of its expenses. Linked income stays in this workspace without a card.")
             }
             .plannedExpenseRecordingAlert(isPresented: $showingPlannedExpenseRecordingError)
             .blocksAutomaticExpenseReview(while: showingExpenseDeleteConfirm)
@@ -578,6 +596,10 @@ struct CardDetailView: View {
                 case .editPreset(let preset):
                     NavigationStack {
                         EditPresetView(workspace: workspace, preset: preset)
+                    }
+                case .editIncome(let income):
+                    NavigationStack {
+                        EditIncomeView(workspace: workspace, income: income)
                     }
                 case .calculationHelp:
                     FinancialCalculationHelpView(
@@ -630,6 +652,9 @@ struct CardDetailView: View {
                 totalSpentSection(derived)
             }
             expensesSection(derived)
+            if !derived.incomeFiltered.isEmpty {
+                incomeSection(derived.incomeFiltered)
+            }
         }
     }
 
@@ -773,6 +798,35 @@ struct CardDetailView: View {
             }
             if derived.hiddenFutureVariableExpenseCount > 0 {
                 Text("\(derived.hiddenFutureVariableExpenseCount.formatted()) future variable expenses are hidden.")
+            }
+        }
+    }
+
+    private func incomeSection(_ incomes: [Income]) -> some View {
+        Section("Income Received") {
+            ForEach(incomes) { income in
+                Button {
+                    activeModal = .editIncome(income)
+                } label: {
+                    HStack {
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(income.source)
+                                .font(.headline)
+                            Text(AppDateFormat.abbreviatedDate(income.date))
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+                        Spacer()
+                        Text(income.amount, format: CurrencyFormatter.currencyStyle())
+                            .font(.headline)
+                            .foregroundStyle(.blue)
+                    }
+                    .frame(minHeight: 44)
+                    .contentShape(Rectangle())
+                    .accessibilityElement(children: .combine)
+                }
+                .buttonStyle(.plain)
+                .accessibilityHint(Text("Opens Edit Income"))
             }
         }
     }
@@ -1088,11 +1142,12 @@ struct CardDetailView: View {
             variableExpensesBase,
             hideFuture: hideFutureVariableExpensesInView && excludeFutureVariableExpensesFromCalculationsInView
         )
-        switch expenseScope {
-        case .planned: return planned.map(\.expenseDate)
-        case .variable: return variable.map(\.transactionDate)
-        case .unified: return planned.map(\.expenseDate) + variable.map(\.transactionDate)
+        let expenseDates = switch expenseScope {
+        case .planned: planned.map(\.expenseDate)
+        case .variable: variable.map(\.transactionDate)
+        case .unified: planned.map(\.expenseDate) + variable.map(\.transactionDate)
         }
+        return expenseDates + receivedIncome.map(\.date)
     }
 
     private func applyQuickRangePresetDeferred(_ preset: CalendarQuickRangePreset) {
@@ -1145,6 +1200,23 @@ struct CardDetailView: View {
 
 
     // MARK: - Sorting
+
+    private func sortIncome(_ incomes: [Income], by mode: SortMode) -> [Income] {
+        switch mode {
+        case .az:
+            return incomes.sorted { $0.source.localizedCaseInsensitiveCompare($1.source) == .orderedAscending }
+        case .za:
+            return incomes.sorted { $0.source.localizedCaseInsensitiveCompare($1.source) == .orderedDescending }
+        case .amountAsc:
+            return incomes.sorted { $0.amount < $1.amount }
+        case .amountDesc:
+            return incomes.sorted { $0.amount > $1.amount }
+        case .dateAsc:
+            return incomes.sorted { $0.date < $1.date }
+        case .dateDesc:
+            return incomes.sorted { $0.date > $1.date }
+        }
+    }
 
     private func sortVariableExpenses(_ expenses: [VariableExpense], by mode: SortMode) -> [VariableExpense] {
         switch mode {
@@ -1311,19 +1383,13 @@ struct CardDetailView: View {
             deleteVariableExpense(expense)
         }
 
-        if let incomes = card.incomes {
-            for income in incomes {
-                modelContext.delete(income)
-            }
-        }
-
         if let links = card.budgetLinks {
             for link in links {
                 modelContext.delete(link)
             }
         }
 
-        modelContext.delete(card)
+        CardDeletionService.deletePreservingIncome(card, modelContext: modelContext)
         try? modelContext.save()
         dismiss()
     }

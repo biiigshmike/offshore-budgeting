@@ -72,6 +72,7 @@ struct EntityMenuPicker<Item: Identifiable, ItemLabel: View>: View where Item.ID
             .contentShape(Rectangle())
         }
         .buttonStyle(.borderless)
+        .tint(.primary)
         .menuIndicator(.hidden)
     }
 

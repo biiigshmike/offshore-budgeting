@@ -16,11 +16,13 @@ struct AddIncomeView: View {
 
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
+    @Query private var cards: [Card]
 
     @State private var source: String = ""
     @State private var amountText: String = ""
     @State private var date: Date
     @State private var isPlanned: Bool = false
+    @State private var selectedCardID: UUID?
 
     // Repeat (series fields)
     @State private var frequencyRaw: String = RecurrenceFrequency.none.rawValue
@@ -41,6 +43,12 @@ struct AddIncomeView: View {
         self.initialIsPlanned = initialIsPlanned
         _date = State(initialValue: initialDate)
         _isPlanned = State(initialValue: initialIsPlanned)
+
+        let workspaceID = workspace.id
+        _cards = Query(
+            filter: #Predicate<Card> { $0.workspace?.id == workspaceID },
+            sort: [SortDescriptor(\Card.name)]
+        )
     }
 
     var body: some View {
@@ -50,6 +58,9 @@ struct AddIncomeView: View {
             amountText: $amountText,
             date: $date,
             isPlanned: $isPlanned,
+            selectedCardID: $selectedCardID,
+            cards: cards,
+            allowsCardAssignment: frequency == .none,
             frequencyRaw: $frequencyRaw,
             interval: $interval,
             weeklyWeekday: $weeklyWeekday,
@@ -140,7 +151,7 @@ struct AddIncomeView: View {
                 isPlanned: isPlanned,
                 isException: false,
                 workspace: workspace,
-                series: nil
+                card: cards.first { $0.id == selectedCardID }
             )
             modelContext.insert(income)
             WorkspaceProgressService.markCompleted(.income, in: workspace)
