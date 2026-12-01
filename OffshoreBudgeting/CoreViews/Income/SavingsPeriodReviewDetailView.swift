@@ -319,6 +319,7 @@ struct SavingsPeriodReviewDetailView: View {
     private var correctionSection: some View {
         Section {
             Toggle("Use a Different Amount", isOn: $usesCorrectedAmount)
+                .toggleStyle(.switch)
                 .tint(Color("AccentColor"))
                 .accessibilityIdentifier("savings.periodReview.useCorrection")
             if usesCorrectedAmount {
@@ -344,6 +345,7 @@ struct SavingsPeriodReviewDetailView: View {
             moneyRow("Savings After Confirmation", amount: summary.currentTotal + changeToSavings)
                 .fontWeight(.semibold)
             Toggle("Update Savings", isOn: $acknowledged)
+                .toggleStyle(.switch)
                 .tint(Color("AccentColor"))
                 .accessibilityIdentifier("savings.periodReview.acknowledged")
             if !previewAvailable {
