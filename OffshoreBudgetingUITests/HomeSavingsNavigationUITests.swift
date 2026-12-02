@@ -178,7 +178,7 @@ final class HomeSavingsNavigationUITests: XCTestCase {
         reveal(received, in: app)
         XCTAssertTrue(app.staticTexts["Income Received"].exists)
         XCTAssertTrue(received.label.contains("$250.00"))
-        received.tap()
+        openEditorBySwipingRight(on: received, in: app)
         selectIncomeCard("Test Savings", in: app)
         editor.buttons["Save"].tap()
         XCTAssertTrue(received.waitForNonExistence(timeout: 5))
@@ -196,6 +196,41 @@ final class HomeSavingsNavigationUITests: XCTestCase {
         XCTAssertTrue(income.label.contains("$250.00"))
         XCTAssertFalse(income.label.contains("Test Savings"))
         XCTAssertFalse(income.label.contains("Test Checking"))
+    }
+
+    func testIncomeReceivedSwipeDeleteCanBeCancelledAndConfirmed() {
+        continueAfterFailure = false
+        let app = makeIncomeOverviewApp()
+        app.launch()
+
+        let incomeTab = app.tabBars.buttons["Income"]
+        XCTAssertTrue(incomeTab.waitForExistence(timeout: 15))
+        incomeTab.tap()
+        let source = "Deposit to Delete"
+        addIncome(source: source, amount: "75", isPlanned: false, cardName: "Test Checking", in: app)
+        openCard("Test Checking", in: app)
+
+        let received = incomeRow(source, in: app)
+        reveal(received, in: app)
+        let confirmation = app.alerts["Delete?"]
+        let delete = app.buttons["Delete"].firstMatch
+        let trailing = received.coordinate(withNormalizedOffset: CGVector(dx: 0.85, dy: 0.2))
+        let leading = received.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.2))
+        for action in ["Cancel", "Delete"] {
+            if !delete.exists || !delete.isHittable {
+                trailing.press(forDuration: 0.05, thenDragTo: leading)
+            }
+            if !confirmation.exists {
+                delete.tap()
+            }
+            XCTAssertTrue(confirmation.waitForExistence(timeout: 5))
+            confirmation.buttons[action].tap()
+            XCTAssertTrue(confirmation.waitForNonExistence(timeout: 5))
+        }
+        XCTAssertTrue(received.waitForNonExistence(timeout: 5))
+
+        incomeTab.tap()
+        XCTAssertFalse(incomeRow(source, in: app).exists)
     }
 
     func testAnIncomeCardAssignmentSurvivesSeriesRegenerationAndSplit() {

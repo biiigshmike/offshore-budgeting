@@ -73,9 +73,9 @@ struct CardDetailView: View {
     @State private var showingCardDeleteConfirm: Bool = false
     @State private var pendingCardDelete: (() -> Void)? = nil
 
-    @State private var showingExpenseDeleteConfirm: Bool = false
+    @State private var showingEntryDeleteConfirm: Bool = false
     @State private var showingPlannedExpenseRecordingError = false
-    @State private var pendingExpenseDelete: (() -> Void)? = nil
+    @State private var pendingEntryDelete: (title: LocalizedStringKey, action: () -> Void)?
 
     @State private var searchText: String = ""
     @State private var didApplyDefaultsOnAppear: Bool = false
@@ -561,14 +561,14 @@ struct CardDetailView: View {
                 Text("This deletes the card and all of its expenses. Linked income stays in this workspace without a card.")
             }
             .plannedExpenseRecordingAlert(isPresented: $showingPlannedExpenseRecordingError)
-            .blocksAutomaticExpenseReview(while: showingExpenseDeleteConfirm)
-            .alert("Delete Expense?", isPresented: $showingExpenseDeleteConfirm) {
+            .blocksAutomaticExpenseReview(while: showingEntryDeleteConfirm)
+            .alert(pendingEntryDelete?.title ?? "Delete?", isPresented: $showingEntryDeleteConfirm) {
                 Button("Delete", role: .destructive) {
-                    pendingExpenseDelete?()
-                    pendingExpenseDelete = nil
+                    pendingEntryDelete?.action()
+                    pendingEntryDelete = nil
                 }
                 Button("Cancel", role: .cancel) {
-                    pendingExpenseDelete = nil
+                    pendingEntryDelete = nil
                 }
             }
             .appSheet(item: $activeModal) { modal in
@@ -806,7 +806,7 @@ struct CardDetailView: View {
         Section("Income Received") {
             ForEach(incomes) { income in
                 Button {
-                    activeModal = .editIncome(income)
+                    openEdit(income)
                 } label: {
                     HStack {
                         VStack(alignment: .leading, spacing: 4) {
@@ -827,6 +827,19 @@ struct CardDetailView: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityHint(Text("Opens Edit Income"))
+                .rowActions {
+                    Button("Edit", systemImage: "pencil") {
+                        openEdit(income)
+                    }
+                    .tint(Color("AccentColor"))
+                } trailing: {
+                    Button("Delete", systemImage: "trash", role: .destructive) {
+                        deleteWithOptionalConfirm(title: "Delete?") {
+                            modelContext.delete(income)
+                        }
+                    }
+                    .tint(Color("OffshoreDepth"))
+                }
             }
         }
     }
@@ -1299,16 +1312,18 @@ struct CardDetailView: View {
         activeModal = .editPlannedExpense(plannedExpense)
     }
 
+    private func openEdit(_ income: Income) {
+        activeModal = .editIncome(income)
+    }
+
     private func openEditPreset(_ preset: Preset) {
         activeModal = .editPreset(preset)
     }
 
-    private func deleteWithOptionalConfirm(_ deleteAction: @escaping () -> Void) {
+    private func deleteWithOptionalConfirm(title: LocalizedStringKey = "Delete Expense?", _ deleteAction: @escaping () -> Void) {
         if confirmBeforeDeleting {
-            pendingExpenseDelete = { [deleteAction] in
-                deleteAction()
-            }
-            showingExpenseDeleteConfirm = true
+            pendingEntryDelete = (title, deleteAction)
+            showingEntryDeleteConfirm = true
         } else {
             deleteAction()
         }

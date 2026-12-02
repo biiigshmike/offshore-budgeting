@@ -30,6 +30,21 @@ struct EntityMenuPicker<Item: Identifiable, ItemLabel: View>: View where Item.ID
     }
 
     var body: some View {
+        #if targetEnvironment(macCatalyst)
+        // Catalyst flattens native menu labels to the menu's text and artwork.
+        if showsTitle {
+            LabeledContent(title) {
+                selectionMenu
+            }
+        } else {
+            selectionMenu
+        }
+        #else
+        selectionMenu
+        #endif
+    }
+
+    private var selectionMenu: some View {
         Menu {
             Picker(selection: $selection) {
                 if allowsEmptySelection {
@@ -43,6 +58,10 @@ struct EntityMenuPicker<Item: Identifiable, ItemLabel: View>: View where Item.ID
             }
             .pickerStyle(.inline)
         } label: {
+            #if targetEnvironment(macCatalyst)
+            itemLabel(selectedItem)
+                .labelStyle(.titleAndIcon)
+            #else
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: 12) {
                     if showsTitle {
@@ -68,10 +87,15 @@ struct EntityMenuPicker<Item: Identifiable, ItemLabel: View>: View where Item.ID
             }
             .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
             .contentShape(Rectangle())
+            #endif
         }
         .buttonStyle(.borderless)
         .tint(.primary)
+        #if targetEnvironment(macCatalyst)
+        .menuIndicator(.visible)
+        #else
         .menuIndicator(.hidden)
+        #endif
     }
 
     private var selectedLabel: some View {
