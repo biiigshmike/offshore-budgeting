@@ -594,12 +594,20 @@ struct IncomeView: View {
     }
 
     private var weekTotalsSection: some View {
-        Section(header: Text("Week Total Income")) {
+        Section {
             WeeklyIncomeTotalsRow(
                 plannedTotal: weekPlannedTotal,
-                actualTotal: weekActualTotal,
-                rangeText: selectedWeekRangeText
+                actualTotal: weekActualTotal
             )
+        } header: {
+            VStack(alignment: .leading, spacing: 4) {
+                Text("Week Total Income")
+                    .font(.headline)
+
+                Text(selectedWeekRangeText)
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+            }
         }
     }
 
@@ -931,34 +939,72 @@ private enum IncomeSheet: Identifiable {
 
 private struct IncomeRowView: View {
 
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
     let income: Income
 
+    private let markerWidth: CGFloat = 20
+    private let columnSpacing: CGFloat = 12
+
+    private var accessibilitySummary: String {
+        [
+            income.source,
+            income.isPlanned ? String(localized: "Planned") : String(localized: "Actual"),
+            income.card.map { String(localized: "Card: \($0.name)") },
+            income.amount.formatted(CurrencyFormatter.currencyStyle())
+        ].compactMap { $0 }.joined(separator: ", ")
+    }
+
     var body: some View {
-        HStack(spacing: 12) {
-            VStack(alignment: .leading, spacing: 4) {
-                Text(income.source)
-                    .font(.headline)
-
-                Text(income.isPlanned ? "Planned" : "Actual")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-
-                if let card = income.card {
-                    Text(card.name)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+        Group {
+            if dynamicTypeSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: 4) {
+                    sourceLine
+                    amount
+                        .padding(.leading, markerWidth + columnSpacing)
+                }
+            } else {
+                HStack(alignment: .firstTextBaseline, spacing: columnSpacing) {
+                    sourceLine
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    amount
+                        .multilineTextAlignment(.trailing)
+                        .layoutPriority(1)
                 }
             }
-
-            Spacer()
-
-            Text(income.amount, format: CurrencyFormatter.currencyStyle())
-                .foregroundStyle(income.isPlanned ? .orange : .blue)
-                .font(.headline)
         }
-        .frame(minHeight: 44)
+        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
+        .accessibilityLabel(Text(accessibilitySummary))
+    }
+
+    private var sourceLine: some View {
+        HStack(alignment: .top, spacing: columnSpacing) {
+            VStack(spacing: 4) {
+                Circle()
+                    .fill(income.isPlanned ? Color.orange : .blue)
+                    .frame(width: 10, height: 10)
+
+                if let card = income.card {
+                    SharedRowCardArtwork(name: card.name, themeRaw: card.theme, effectRaw: card.effect)
+                }
+            }
+            .frame(width: markerWidth)
+            .padding(.top, 6)
+            .accessibilityHidden(true)
+
+            Text(income.source)
+                .font(.headline)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    private var amount: some View {
+        Text(income.amount, format: CurrencyFormatter.currencyStyle())
+            .foregroundStyle(.primary)
+            .font(.headline)
+            .fixedSize(horizontal: false, vertical: true)
     }
 }
 
@@ -966,35 +1012,28 @@ private struct WeeklyIncomeTotalsRow: View {
 
     let plannedTotal: Double
     let actualTotal: Double
-    let rangeText: String
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text("Planned")
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
-                    Text(plannedTotal, format: CurrencyFormatter.currencyStyle())
-                        .font(.title3.weight(.semibold))
-                        .foregroundStyle(.orange)
-                }
-
-                Spacer()
-
-                VStack(alignment: .trailing, spacing: 4) {
-                    Text("Actual")
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
-                    Text(actualTotal, format: CurrencyFormatter.currencyStyle())
-                        .font(.title3.weight(.semibold))
-                        .foregroundStyle(.blue)
-                }
+        HStack {
+            VStack(alignment: .leading, spacing: 4) {
+                Text("Planned")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                Text(plannedTotal, format: CurrencyFormatter.currencyStyle())
+                    .font(.title3.weight(.semibold))
+                    .foregroundStyle(.orange)
             }
 
-            Text(rangeText)
-                .font(.footnote)
-                .foregroundStyle(.secondary)
+            Spacer()
+
+            VStack(alignment: .trailing, spacing: 4) {
+                Text("Actual")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                Text(actualTotal, format: CurrencyFormatter.currencyStyle())
+                    .font(.title3.weight(.semibold))
+                    .foregroundStyle(.blue)
+            }
         }
         .padding(.vertical, 6)
         .accessibilityElement(children: .combine)
