@@ -17,11 +17,24 @@ struct HomeEditPinnedCardsView: View {
 
     @Binding var pinnedItems: [HomePinnedItem]
 
+    @Environment(\.colorScheme) private var colorScheme
     @Environment(\.dismiss) private var dismiss
 
     @State private var editMode: EditMode = .inactive
 
     private var isEditing: Bool { isEmbedded || editMode.isEditing }
+
+    private var usesCustomListBackground: Bool {
+        #if targetEnvironment(macCatalyst)
+        isEmbedded && colorScheme == .light
+        #else
+        false
+        #endif
+    }
+
+    private var rowBackground: Color? {
+        usesCustomListBackground ? Color(white: 0.95) : nil
+    }
 
     var body: some View {
         if isEmbedded {
@@ -54,9 +67,11 @@ struct HomeEditPinnedCardsView: View {
                         )
                     )
                         .foregroundStyle(.secondary)
+                        .listRowBackground(rowBackground)
                 } else {
                     ForEach($pinnedItems) { $item in
                         row(item: $item)
+                            .listRowBackground(rowBackground)
                             .swipeActionRowHeight(isEnabled: isEditing)
                             .moveDisabled(!isEditing)
                             .deleteDisabled(!isEditing)
@@ -109,6 +124,7 @@ struct HomeEditPinnedCardsView: View {
                         )
                     )
                         .foregroundStyle(.secondary)
+                        .listRowBackground(rowBackground)
                 } else {
                     ForEach(availableWidgets) { widget in
                         Button {
@@ -122,6 +138,7 @@ struct HomeEditPinnedCardsView: View {
                                     .foregroundStyle(.secondary)
                             }
                         }
+                        .listRowBackground(rowBackground)
                     }
                     .disabled(!isEditing)
                 }
@@ -152,6 +169,7 @@ struct HomeEditPinnedCardsView: View {
                         )
                     )
                         .foregroundStyle(.secondary)
+                        .listRowBackground(rowBackground)
                 } else {
                     ForEach(availableCards) { card in
                         Button {
@@ -165,11 +183,13 @@ struct HomeEditPinnedCardsView: View {
                                     .foregroundStyle(.secondary)
                             }
                         }
+                        .listRowBackground(rowBackground)
                     }
                     .disabled(!isEditing)
                 }
             }
         }
+        .scrollContentBackground(usesCustomListBackground ? .hidden : .automatic)
         .environment(\.editMode, isEmbedded ? .constant(.active) : $editMode)
         .onDisappear {
             editMode = .inactive
