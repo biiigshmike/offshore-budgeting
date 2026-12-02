@@ -345,7 +345,7 @@ struct SavingsPeriodReviewDetailView: View {
         } header: {
             Text("Closing Amount")
         } footer: {
-            Text("If the records don’t tell the whole story, use the amount you want to add to Savings. Zero and negative amounts are fine. Leave the note blank to use the usual period-close text.")
+            Text("To change the closing amount, turn on Use a Different Amount and enter the amount to post to Savings. You can enter zero or a negative amount. The note is optional.")
         }
     }
 

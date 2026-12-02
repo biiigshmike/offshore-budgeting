@@ -45448,52 +45448,6 @@
         }
       }
     },
-    "If the records don’t tell the whole story, use the amount you want to add to Savings. Zero and negative amounts are fine. Leave the note blank to use the usual period-close text." : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "إذا لم تعكس القيود المبلغ الذي تريد ادخاره، فأدخل المبلغ المراد إضافته إلى المدخرات. يمكنك إدخال صفر أو مبلغ سالب. اترك الملاحظة فارغة لاستخدام نص إقفال الفترة المعتاد."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wenn die Einträge nicht alles abbilden, verwende den Betrag, den du den Ersparnissen hinzufügen möchtest. Null und negative Beträge sind möglich. Lasse die Notiz leer, um den üblichen Text zum Zeitraumabschluss zu verwenden."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "If the records don’t tell the whole story, use the amount you want to add to Savings. Zero and negative amounts are fine. Leave the note blank to use the usual period-close text."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Si los movimientos no reflejan toda la situación, usa el importe que quieras añadir a Ahorros. Puedes indicar cero o un importe negativo. Deja la nota en blanco para usar el texto habitual de cierre."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Si les écritures ne reflètent pas toute la situation, indiquez le montant à ajouter à l’épargne. Vous pouvez saisir zéro ou un montant négatif. Laissez la note vide pour utiliser le texte de clôture habituel."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Se os lançamentos não refletirem toda a situação, use o valor que deseja adicionar à Poupança. Você pode usar zero ou um valor negativo. Deixe a nota em branco para usar o texto padrão de fechamento."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "如果记录未能完整反映实际情况，可以使用你想计入储蓄的金额。可以输入零或负数。备注留空时会使用默认的期间结算说明。"
-          }
-        }
-      }
-    },
     "If you expect $500 on Friday, enter $500 as Planned. If you receive $480, enter $480 as Actual to see both amounts." : {
       "localizations" : {
         "ar" : {
@@ -91761,6 +91715,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "要添加定期工资，请在「重复」中选择周期，设置「结束日期」后保存。\n\n只修改一笔，就选「就这个收入」。修改这一笔和以后的记录，就选「现在与未来」。要修改整个安排，同时保留曾单独改过的记录，就选「全系列」。"
+          }
+        }
+      }
+    },
+    "To change the closing amount, turn on Use a Different Amount and enter the amount to post to Savings. You can enter zero or a negative amount. The note is optional." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لتغيير مبلغ الإقفال، فعّل «استخدام مبلغ مختلف» وأدخل المبلغ الذي تريد تسجيله في المدخرات. يمكنك إدخال صفر أو مبلغ سالب. الملاحظة اختيارية."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um den Abschlussbetrag zu ändern, aktiviere „Anderen Betrag verwenden“ und gib den Betrag ein, den du für die Ersparnisse buchen möchtest. Du kannst null oder einen negativen Betrag eingeben. Die Notiz ist optional."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To change the closing amount, turn on Use a Different Amount and enter the amount to post to Savings. You can enter zero or a negative amount. The note is optional."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para cambiar el importe de cierre, activa «Usar otro importe» e introduce el importe que quieres registrar en Ahorros. Puedes introducir cero o un importe negativo. La nota es opcional."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pour modifier le montant de clôture, activez « Utiliser un autre montant », puis saisissez le montant à comptabiliser dans l’épargne. Vous pouvez saisir zéro ou un montant négatif. La note est facultative."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para alterar o valor de fechamento, ative «Usar outro valor» e informe o valor a lançar na Poupança. Você pode informar zero ou um valor negativo. A nota é opcional."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要更改结算金额，请打开“使用其他金额”，然后输入要记入储蓄的金额。可输入零或负数。备注为选填项。"
           }
         }
       }
