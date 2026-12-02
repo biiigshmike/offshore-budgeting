@@ -368,7 +368,7 @@ struct SavingsPeriodReviewDetailView: View {
         } header: {
             Text("Confirm Period")
         } footer: {
-            Text("Ready? Turn on Update Savings, then save with the button at the top.")
+            Text("Turn on Update Savings, then select Save at the top of the screen.")
         }
     }
 

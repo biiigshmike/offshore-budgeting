@@ -70487,52 +70487,6 @@
         }
       }
     },
-    "Ready? Turn on Update Savings, then save with the button at the top." : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "عندما تكون مستعدًا، فعّل «تحديث المدخرات» ثم استخدم زر الحفظ في الأعلى."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wenn du bereit bist, aktiviere „Ersparnisse aktualisieren“ und tippe oben auf „Speichern“."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ready? Turn on Update Savings, then save with the button at the top."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cuando quieras, activa «Actualizar Ahorros» y toca «Guardar» en la parte superior."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Quand vous avez terminé, activez « Actualiser l’épargne », puis touchez « Enregistrer » en haut de l’écran."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Quando terminar, ative «Atualizar Poupança» e toque em «Salvar» no topo."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "准备好后，启用“更新储蓄”，然后轻点顶部的“保存”。"
-          }
-        }
-      }
-    },
     "Received" : {
       "comment" : "Savings period review and confirmation.",
       "localizations" : {
@@ -93755,6 +93709,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "打开“发送定时提醒”以接收提醒。"
+          }
+        }
+      }
+    },
+    "Turn on Update Savings, then select Save at the top of the screen." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "فعّل «تحديث المدخرات»، ثم اختر «يحفظ» في أعلى الشاشة."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktiviere „Ersparnisse aktualisieren“ und wähle dann oben auf dem Bildschirm „Speichern“."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn on Update Savings, then select Save at the top of the screen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activa «Actualizar Ahorros» y selecciona «Guardar» en la parte superior de la pantalla."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activez « Actualiser l’épargne », puis sélectionnez « Enregistrer » en haut de l’écran."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ative «Atualizar Poupança» e selecione «Salvar» na parte superior da tela."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开“更新储蓄”，然后选择屏幕顶部的“保存”。"
           }
         }
       }
