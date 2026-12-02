@@ -12,6 +12,7 @@ struct ManageCategoriesView: View {
 
     let workspace: Workspace
 
+    @Environment(\.colorScheme) private var colorScheme
     @Environment(\.modelContext) private var modelContext
     @Environment(\.appCommandHub) private var commandHub
 
@@ -148,6 +149,7 @@ struct ManageCategoriesView: View {
         List {
             Section {
                 autoConfigureGoalsRow
+                    .listRowBackground(colorScheme == .light ? Capsule().fill(.regularMaterial) : nil)
             }
             if categories.isEmpty {
                 ContentUnavailableView(
@@ -182,6 +184,7 @@ struct ManageCategoriesView: View {
                 }
             }
         }
+        .scrollContentBackground(colorScheme == .light ? .hidden : .automatic)
     }
 
     private func categoryTile(_ category: Category) -> some View {
