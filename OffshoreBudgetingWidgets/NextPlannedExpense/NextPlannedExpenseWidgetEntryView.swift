@@ -159,7 +159,6 @@ private struct NextPlannedExpenseCircularView: View {
                     .font(.caption2.weight(.semibold))
                 countdown(days)
                     .font(.caption.weight(.semibold))
-                    .monospacedDigit()
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
             }

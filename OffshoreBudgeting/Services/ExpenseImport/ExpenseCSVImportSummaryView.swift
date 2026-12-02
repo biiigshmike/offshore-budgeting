@@ -10,7 +10,6 @@ struct ExpenseCSVImportSummaryView: View {
         VStack(alignment: .leading, spacing: 6) {
             LabeledContent {
                 Text(AppNumberFormat.integer(counts.values.reduce(0, +)))
-                    .monospacedDigit()
                     .foregroundStyle(.tint)
             } label: {
                 Text("Selected for Import")
@@ -27,7 +26,6 @@ struct ExpenseCSVImportSummaryView: View {
                         LabeledContent(title(for: kind), value: AppNumberFormat.integer(count))
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
-                            .monospacedDigit()
                     }
                 }
             }
@@ -36,7 +34,6 @@ struct ExpenseCSVImportSummaryView: View {
                 LabeledContent("Skipped rows", value: AppNumberFormat.integer(skippedCount))
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
-                    .monospacedDigit()
             }
         }
         .padding(.vertical, 4)

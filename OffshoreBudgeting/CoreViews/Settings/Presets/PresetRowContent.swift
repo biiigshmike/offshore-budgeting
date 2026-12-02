@@ -25,7 +25,7 @@ struct PresetRowContent: View {
                     .fixedSize(horizontal: false, vertical: true)
                 if !dynamicTypeSize.isAccessibilitySize { Spacer(minLength: 8) }
                 Text(plannedAmount, format: CurrencyFormatter.currencyStyle())
-                    .font(.body)
+                    .font(.headline.weight(.semibold))
                     .fixedSize(horizontal: false, vertical: true)
             }
             .foregroundStyle(.primary)

@@ -150,7 +150,6 @@ private struct CategoryLimitWidgetEntryView: View {
                 if let remaining = metric.remainingAmount, let limit = metric.limitAmount {
                     Text(remaining < 0 ? "\(amountText(-remaining)) over" : "\(amountText(remaining)) left")
                         .font(.headline.weight(.bold))
-                        .monospacedDigit()
                         .lineLimit(1)
                         .minimumScaleFactor(0.65)
                         .frame(minWidth: 0, maxWidth: .infinity, alignment: .leading)
@@ -211,7 +210,6 @@ private struct CategoryLimitWidgetEntryView: View {
                 .widgetAccentable()
             Text(percentage)
                 .font(.caption.weight(.semibold))
-                .monospacedDigit()
                 .lineLimit(1)
                 .minimumScaleFactor(0.65)
                 .padding(.horizontal, 5)

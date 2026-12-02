@@ -80,7 +80,6 @@ struct ExpenseCSVImportRowView: View {
                     format: CurrencyFormatter.currencyStyle()
                 )
                 .font(.headline)
-                .monospacedDigit()
                 .lineLimit(1)
                 .minimumScaleFactor(0.75)
             } details: { _ in
