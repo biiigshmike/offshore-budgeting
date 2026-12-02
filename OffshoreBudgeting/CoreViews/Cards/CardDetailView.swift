@@ -803,7 +803,9 @@ struct CardDetailView: View {
     }
 
     private func incomeSection(_ incomes: [Income]) -> some View {
-        Section("Income Received") {
+        let total = incomes.reduce(0) { $0 + $1.amount }
+
+        return Section {
             ForEach(incomes) { income in
                 Button {
                     openEdit(income)
@@ -841,6 +843,8 @@ struct CardDetailView: View {
                     .tint(Color("OffshoreDepth"))
                 }
             }
+        } header: {
+            Text("Income • \(total, format: CurrencyFormatter.currencyStyle())")
         }
     }
 
