@@ -3,6 +3,7 @@ import SwiftUI
 
 struct SavingsPeriodReviewDetailView: View {
     let workspace: Workspace
+    let isInReviewTodaySheet: Bool
 
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
@@ -28,8 +29,9 @@ struct SavingsPeriodReviewDetailView: View {
     @State private var showingError = false
     @State private var previewAvailable = true
 
-    init(workspace: Workspace, summary: SavingsPeriodReviewSummary) {
+    init(workspace: Workspace, summary: SavingsPeriodReviewSummary, isInReviewTodaySheet: Bool) {
         self.workspace = workspace
+        self.isInReviewTodaySheet = isInReviewTodaySheet
         let workspaceID = workspace.id
         _workspacePresets = Query(filter: #Predicate<Preset> { $0.workspace?.id == workspaceID })
         _summary = State(initialValue: summary)
@@ -46,6 +48,14 @@ struct SavingsPeriodReviewDetailView: View {
 
     private var canConfirm: Bool {
         previewAvailable && acknowledged && !summary.hasOverlapConflict && proposedAmount.isFinite
+    }
+
+    private var usesInlineBudgetHeader: Bool {
+        #if targetEnvironment(macCatalyst)
+        isInReviewTodaySheet
+        #else
+        false
+        #endif
     }
 
     var body: some View {
@@ -66,7 +76,7 @@ struct SavingsPeriodReviewDetailView: View {
             if let budget = summary.budgets.first(where: {
                 !$0.isDeleted && $0.id == budgetID && $0.workspace?.id == workspace.id
             }) {
-                BudgetDetailView(workspace: workspace, budget: budget)
+                BudgetDetailView(workspace: workspace, budget: budget, usesInlineDateRangeHeader: usesInlineBudgetHeader)
             } else {
                 ContentUnavailableView("Budget Unavailable", systemImage: "chart.pie")
             }
@@ -319,7 +329,9 @@ struct SavingsPeriodReviewDetailView: View {
     private var correctionSection: some View {
         Section {
             Toggle("Use a Different Amount", isOn: $usesCorrectedAmount)
+                #if targetEnvironment(macCatalyst)
                 .toggleStyle(.switch)
+                #endif
                 .tint(Color("AccentColor"))
                 .accessibilityIdentifier("savings.periodReview.useCorrection")
             if usesCorrectedAmount {
@@ -345,7 +357,9 @@ struct SavingsPeriodReviewDetailView: View {
             moneyRow("Savings After Confirmation", amount: summary.currentTotal + changeToSavings)
                 .fontWeight(.semibold)
             Toggle("Update Savings", isOn: $acknowledged)
+                #if targetEnvironment(macCatalyst)
                 .toggleStyle(.switch)
+                #endif
                 .tint(Color("AccentColor"))
                 .accessibilityIdentifier("savings.periodReview.acknowledged")
             if !previewAvailable {

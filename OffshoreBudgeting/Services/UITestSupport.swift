@@ -103,6 +103,10 @@ enum UITestSupport {
         isEnabled && ProcessInfo.processInfo.arguments.contains("-uiTestScenarioIncomeOverview")
     }
 
+    static var usesInMemoryBudgetMenuScenario: Bool {
+        isEnabled && scenario == .budgetMenus && ProcessInfo.processInfo.arguments.contains("-uiTestInMemoryBudgetMenus")
+    }
+
     @MainActor
     static func seedIncomeOverviewScenario(context: ModelContext) {
         if let release = SettingsReleaseLogsView.currentReleaseSection {
@@ -250,15 +254,24 @@ enum UITestSupport {
                 seedPresetDetailHistory(context: context, workspace: workspace, preset: presetB,
                                         card: cardB, category: category, monthStart: range.start)
             }
-            let defaults = UserDefaults.standard
-            defaults.set(true, forKey: "didCompleteOnboarding")
-            defaults.set(true, forKey: "onboarding_didChooseDataSource")
-            defaults.set(true, forKey: "didSeedDefaultWorkspaces")
-            defaults.set(workspace.id.uuidString, forKey: "selectedWorkspaceID")
-            defaults.set(false, forKey: "privacy_requireBiometrics")
-            defaults.set(false, forKey: "general_reviewUncategorizedExpensesOnOpen")
+            var preferences: [String: Any] = [
+                "didCompleteOnboarding": true,
+                "onboarding_didChooseDataSource": true,
+                "didSeedDefaultWorkspaces": true,
+                "selectedWorkspaceID": workspace.id.uuidString,
+                "privacy_requireBiometrics": false,
+                "general_reviewUncategorizedExpensesOnOpen": false
+            ]
             if let release = SettingsReleaseLogsView.currentReleaseSection {
-                defaults.set(release.id, forKey: "releaseLogs_seenReleaseIDs")
+                preferences["releaseLogs_seenReleaseIDs"] = release.id
+            }
+            let defaults = UserDefaults.standard
+            if usesInMemoryBudgetMenuScenario {
+                let launchPreferences = defaults.volatileDomain(forName: UserDefaults.argumentDomain)
+                defaults.setVolatileDomain(launchPreferences.merging(preferences) { _, fixtureValue in fixtureValue },
+                                           forName: UserDefaults.argumentDomain)
+            } else {
+                for (key, value) in preferences { defaults.set(value, forKey: key) }
             }
 
         case .workspaceProgress:

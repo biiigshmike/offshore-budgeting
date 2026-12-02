@@ -4,6 +4,7 @@ struct DateRangeNavigationHeader: ViewModifier {
     let title: String
     let startDate: Date
     let endDate: Date
+    var usesInlineDateRangeHeader = false
 
     private var subtitle: String {
         "\(AppDateFormat.abbreviatedDate(startDate)) – \(AppDateFormat.abbreviatedDate(endDate))"
@@ -36,9 +37,17 @@ struct DateRangeNavigationHeader: ViewModifier {
     }
 
     func body(content: Content) -> some View {
+        if usesInlineDateRangeHeader {
+            inlineHeader(content)
+        } else {
+            standardHeader(content)
+        }
+    }
+
+    @ViewBuilder
+    private func standardHeader(_ content: Content) -> some View {
         #if targetEnvironment(macCatalyst)
-        // The native window owns both lines on Catalyst. A navigation title
-        // here would replace that heading and hide its subtitle.
+        // The main window owns both lines on Catalyst.
         content
             .navigationTitle("")
             .navigationBarTitleDisplayMode(.inline)
@@ -65,19 +74,23 @@ struct DateRangeNavigationHeader: ViewModifier {
                     ToolbarItem(placement: .subtitle) { compactSubtitle }
                 }
         } else {
-            content
-                .navigationTitle(title)
-                .navigationBarTitleDisplayMode(.inline)
-                .toolbar {
-                    ToolbarItem(placement: .principal) {
-                        VStack(spacing: 2) {
-                            Text(title).font(.headline)
-                            compactSubtitle
-                        }
-                        .accessibilityElement(children: .combine)
-                    }
-                }
+            inlineHeader(content)
         }
         #endif
+    }
+
+    private func inlineHeader(_ content: Content) -> some View {
+        content
+            .navigationTitle(title)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .principal) {
+                    VStack(spacing: 2) {
+                        Text(title).font(.headline)
+                        compactSubtitle
+                    }
+                    .accessibilityElement(children: .combine)
+                }
+            }
     }
 }

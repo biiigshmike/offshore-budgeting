@@ -12,6 +12,7 @@ import Foundation
 struct BudgetDetailView: View {
     let workspace: Workspace
     let budget: Budget
+    private let usesInlineDateRangeHeader: Bool
 
     @Query private var budgetCardLinks: [BudgetCardLink]
     @Query private var budgetPresetLinks: [BudgetPresetLink]
@@ -40,9 +41,10 @@ struct BudgetDetailView: View {
     @ScaledMetric(relativeTo: .subheadline) private var twoColumnCardWidth: CGFloat = 240
     @ScaledMetric(relativeTo: .subheadline) private var threeColumnCardWidth: CGFloat = 304
 
-    init(workspace: Workspace, budget: Budget) {
+    init(workspace: Workspace, budget: Budget, usesInlineDateRangeHeader: Bool = false) {
         self.workspace = workspace
         self.budget = budget
+        self.usesInlineDateRangeHeader = usesInlineDateRangeHeader
 
         let budgetID = budget.id
         let workspaceID = workspace.id
@@ -634,7 +636,8 @@ struct BudgetDetailView: View {
         .modifier(DateRangeNavigationHeader(
             title: budget.name,
             startDate: budget.startDate,
-            endDate: budget.endDate
+            endDate: budget.endDate,
+            usesInlineDateRangeHeader: usesInlineDateRangeHeader
         ))
 
         .searchable(

@@ -82,6 +82,11 @@ struct OffshoreBudgetingApp: App {
             UITestSupport.seedIncomeOverviewScenario(context: container.mainContext)
             return container
         }
+        if UITestSupport.usesInMemoryBudgetMenuScenario {
+            let container = Self.makeModelContainer(useICloud: false, inMemoryOnly: true)
+            UITestSupport.applyScenarioDataIfNeeded(container: container)
+            return container
+        }
         UITestSupport.applyResetIfNeeded()
         #endif
 

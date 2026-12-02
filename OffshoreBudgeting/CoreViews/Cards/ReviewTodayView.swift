@@ -36,6 +36,9 @@ struct ReviewTodayView: View {
         NavigationStack {
             summaryContent
                 .navigationTitle("Review Today")
+                #if targetEnvironment(macCatalyst)
+                .navigationBarTitleDisplayMode(.inline)
+                #endif
                 .onAppear(perform: reload)
                 .toolbar {
                     SheetCloseToolbarItem { dismiss() }
@@ -94,7 +97,7 @@ struct ReviewTodayView: View {
             statement(review)
             Section {
                 NavigationLink {
-                    SavingsPeriodReviewView(workspace: workspace)
+                    SavingsPeriodReviewView(workspace: workspace, isInReviewTodaySheet: true)
                 } label: {
                     LabeledContent {
                         if let pendingPeriodCount {

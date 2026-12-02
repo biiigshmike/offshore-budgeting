@@ -3,6 +3,7 @@ import SwiftUI
 
 struct SavingsPeriodReviewView: View {
     let workspace: Workspace
+    let isInReviewTodaySheet: Bool
 
     @Environment(\.modelContext) private var modelContext
     @Environment(\.scenePhase) private var scenePhase
@@ -11,6 +12,11 @@ struct SavingsPeriodReviewView: View {
     @State private var periods: [SavingsPeriodReviewSummary] = []
     @State private var loadError: String?
     @State private var hasLoaded = false
+
+    init(workspace: Workspace, isInReviewTodaySheet: Bool = false) {
+        self.workspace = workspace
+        self.isInReviewTodaySheet = isInReviewTodaySheet
+    }
 
     private var pending: [SavingsPeriodReviewSummary] {
         periods.filter(\.isPending).sorted { $0.start < $1.start }
@@ -78,6 +84,9 @@ struct SavingsPeriodReviewView: View {
             }
         }
         .navigationTitle("Period Review")
+        #if targetEnvironment(macCatalyst)
+        .navigationBarTitleDisplayMode(isInReviewTodaySheet ? .inline : .automatic)
+        #endif
         .accessibilityIdentifier("savings.periodReview")
         .onAppear(perform: reload)
         .onChange(of: defaultBudgetingPeriodRaw) { _, _ in reload() }
@@ -89,7 +98,7 @@ struct SavingsPeriodReviewView: View {
 
     private func periodRow(_ period: SavingsPeriodReviewSummary) -> some View {
         NavigationLink {
-            SavingsPeriodReviewDetailView(workspace: workspace, summary: period)
+            SavingsPeriodReviewDetailView(workspace: workspace, summary: period, isInReviewTodaySheet: isInReviewTodaySheet)
         } label: {
             VStack(alignment: .leading, spacing: 5) {
                 Text("\(AppDateFormat.abbreviatedDate(period.start)) – \(AppDateFormat.abbreviatedDate(period.end))")
