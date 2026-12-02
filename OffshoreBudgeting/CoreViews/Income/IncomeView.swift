@@ -943,7 +943,7 @@ private struct IncomeRowView: View {
 
     let income: Income
 
-    private let markerWidth: CGFloat = 20
+    private let markerWidth = SharedRowCardArtwork.size.width
     private let columnSpacing: CGFloat = 12
 
     private var accessibilitySummary: String {
@@ -988,6 +988,9 @@ private struct IncomeRowView: View {
 
                 if let card = income.card {
                     SharedRowCardArtwork(name: card.name, themeRaw: card.theme, effectRaw: card.effect)
+                } else {
+                    Color.clear
+                        .frame(height: SharedRowCardArtwork.size.height)
                 }
             }
             .frame(width: markerWidth)

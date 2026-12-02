@@ -42,6 +42,8 @@ struct CardMenuLabel: View {
 
 /// The expense picker artwork at a size suitable for a list row.
 struct SharedRowCardArtwork: View {
+    static let size = CGSize(width: 20, height: 13)
+
     let name: String
     let themeRaw: String
     let effectRaw: String
@@ -67,7 +69,7 @@ struct SharedRowCardArtwork: View {
                     .foregroundStyle(.secondary)
             }
         }
-        .frame(width: 20, height: 13)
+        .frame(width: Self.size.width, height: Self.size.height)
         .accessibilityLabel(Text("Card: \(name)"))
     }
 }
