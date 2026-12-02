@@ -145,11 +145,19 @@ struct ManageCategoriesView: View {
         .accessibilityIdentifier("categories.autoConfigureGoals")
     }
 
+    private var galleryGoalsRowShape: some Shape {
+        #if targetEnvironment(macCatalyst)
+        RoundedRectangle(cornerRadius: 12)
+        #else
+        Capsule()
+        #endif
+    }
+
     private var galleryContent: some View {
         List {
             Section {
                 autoConfigureGoalsRow
-                    .listRowBackground(colorScheme == .light ? Capsule().fill(.regularMaterial) : nil)
+                    .listRowBackground(colorScheme == .light ? galleryGoalsRowShape.fill(.regularMaterial) : nil)
             }
             if categories.isEmpty {
                 ContentUnavailableView(
