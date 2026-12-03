@@ -35,6 +35,9 @@ struct ReviewTodayView: View {
     var body: some View {
         NavigationStack {
             summaryContent
+                .navigationDestination(for: SavingsPeriodReviewView.Entry.self) { _ in
+                    SavingsPeriodReviewView(workspace: workspace, isInReviewTodaySheet: true)
+                }
                 .navigationTitle("Review Today")
                 #if targetEnvironment(macCatalyst)
                 .navigationBarTitleDisplayMode(.inline)
@@ -96,9 +99,7 @@ struct ReviewTodayView: View {
         List {
             statement(review)
             Section {
-                NavigationLink {
-                    SavingsPeriodReviewView(workspace: workspace, isInReviewTodaySheet: true)
-                } label: {
+                NavigationLink(value: SavingsPeriodReviewView.Entry.periodReview) {
                     LabeledContent {
                         if let pendingPeriodCount {
                             Text("\(pendingPeriodCount) awaiting review")

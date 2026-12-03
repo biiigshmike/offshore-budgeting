@@ -347,9 +347,7 @@ struct SavingsAccountView<TrailingToolbar: ToolbarContent>: View {
                         .foregroundStyle(runningTotal >= 0 ? .green : .red)
                 }
 
-                NavigationLink {
-                    SavingsPeriodReviewView(workspace: workspace)
-                } label: {
+                NavigationLink(value: SavingsPeriodReviewView.Entry.periodReview) {
                     LabeledContent {
                         if let pendingPeriodCount {
                             Text("\(pendingPeriodCount) awaiting review")
@@ -414,6 +412,9 @@ struct SavingsAccountView<TrailingToolbar: ToolbarContent>: View {
                     }
                 }
             }
+        }
+        .navigationDestination(for: SavingsPeriodReviewView.Entry.self) { _ in
+            SavingsPeriodReviewView(workspace: workspace)
         }
         .listStyle(.insetGrouped)
         .modifier(DateRangeNavigationHeader(

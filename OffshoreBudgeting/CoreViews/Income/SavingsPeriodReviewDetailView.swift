@@ -3,7 +3,6 @@ import SwiftUI
 
 struct SavingsPeriodReviewDetailView: View {
     let workspace: Workspace
-    let isInReviewTodaySheet: Bool
 
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
@@ -16,8 +15,6 @@ struct SavingsPeriodReviewDetailView: View {
     @State private var showingDeleteConfirm = false
     @State private var showingPlannedExpenseRecordingError = false
     @State private var summary: SavingsPeriodReviewSummary
-    @State private var hasLoaded = false
-    @State private var selectedBudgetID: UUID?
     @State private var acknowledged = false
     @State private var usesCorrectedAmount: Bool
     @State private var correctedAmount: Double
@@ -29,9 +26,8 @@ struct SavingsPeriodReviewDetailView: View {
     @State private var showingError = false
     @State private var previewAvailable = true
 
-    init(workspace: Workspace, summary: SavingsPeriodReviewSummary, isInReviewTodaySheet: Bool) {
+    init(workspace: Workspace, summary: SavingsPeriodReviewSummary) {
         self.workspace = workspace
-        self.isInReviewTodaySheet = isInReviewTodaySheet
         let workspaceID = workspace.id
         _workspacePresets = Query(filter: #Predicate<Preset> { $0.workspace?.id == workspaceID })
         _summary = State(initialValue: summary)
@@ -50,14 +46,6 @@ struct SavingsPeriodReviewDetailView: View {
         previewAvailable && acknowledged && !summary.hasOverlapConflict && proposedAmount.isFinite
     }
 
-    private var usesInlineBudgetHeader: Bool {
-        #if targetEnvironment(macCatalyst)
-        isInReviewTodaySheet
-        #else
-        false
-        #endif
-    }
-
     var body: some View {
         List {
             overviewSection
@@ -72,15 +60,6 @@ struct SavingsPeriodReviewDetailView: View {
         // The large title can stall the push to Budget Detail inside the Review Today sheet.
         .navigationBarTitleDisplayMode(.inline)
         .accessibilityIdentifier("savings.periodReview.detail")
-        .navigationDestination(item: $selectedBudgetID) { budgetID in
-            if let budget = summary.budgets.first(where: {
-                !$0.isDeleted && $0.id == budgetID && $0.workspace?.id == workspace.id
-            }) {
-                BudgetDetailView(workspace: workspace, budget: budget, usesInlineDateRangeHeader: usesInlineBudgetHeader)
-            } else {
-                ContentUnavailableView("Budget Unavailable", systemImage: "chart.pie")
-            }
-        }
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {
                 Button("Save", action: confirm)
@@ -90,14 +69,7 @@ struct SavingsPeriodReviewDetailView: View {
                 .accessibilityIdentifier("savings.periodReview.confirm")
             }
         }
-        .task {
-            guard !hasLoaded else { return }
-            hasLoaded = true
-            reload()
-        }
-        .onChange(of: selectedBudgetID) { _, budgetID in
-            if budgetID == nil { reload() }
-        }
+        .onAppear(perform: reload)
         .onChange(of: usesCorrectedAmount) { _, _ in acknowledged = false }
         .onChange(of: correctedAmount) { _, _ in acknowledged = false }
         .onChange(of: explanation) { _, _ in acknowledged = false }
@@ -167,25 +139,14 @@ struct SavingsPeriodReviewDetailView: View {
                 Text("No budgets overlap this period.").foregroundStyle(.secondary)
             } else {
                 ForEach(summary.budgets) { budget in
-                    Button {
-                        selectedBudgetID = budget.id
-                    } label: {
-                        HStack {
-                            VStack(alignment: .leading, spacing: 4) {
-                                Text(budget.name)
-                                Text("\(AppDateFormat.abbreviatedDate(budget.startDate)) – \(AppDateFormat.abbreviatedDate(budget.endDate))")
-                                    .font(.caption)
-                                    .foregroundStyle(.secondary)
-                            }
-                            Spacer()
-                            Image(systemName: "chevron.forward")
-                                .font(.footnote.weight(.semibold))
-                                .foregroundStyle(.tertiary)
-                                .accessibilityHidden(true)
+                    NavigationLink(value: SavingsPeriodReviewView.Route.budget(budget.id)) {
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(budget.name)
+                            Text("\(AppDateFormat.abbreviatedDate(budget.startDate)) – \(AppDateFormat.abbreviatedDate(budget.endDate))")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
                         }
-                        .contentShape(Rectangle())
                     }
-                    .buttonStyle(.plain)
                     .accessibilityIdentifier("savings.periodReview.budget.\(budget.id.uuidString)")
                 }
             }

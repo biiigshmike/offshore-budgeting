@@ -2,6 +2,15 @@ import SwiftData
 import SwiftUI
 
 struct SavingsPeriodReviewView: View {
+    enum Entry: Hashable {
+        case periodReview
+    }
+
+    enum Route: Hashable {
+        case period(String)
+        case budget(UUID)
+    }
+
     let workspace: Workspace
     let isInReviewTodaySheet: Bool
 
@@ -88,6 +97,7 @@ struct SavingsPeriodReviewView: View {
         .navigationBarTitleDisplayMode(isInReviewTodaySheet ? .inline : .automatic)
         #endif
         .accessibilityIdentifier("savings.periodReview")
+        .navigationDestination(for: Route.self, destination: destination)
         .onAppear(perform: reload)
         .onChange(of: defaultBudgetingPeriodRaw) { _, _ in reload() }
         .onChange(of: scenePhase) { _, phase in
@@ -97,9 +107,7 @@ struct SavingsPeriodReviewView: View {
     }
 
     private func periodRow(_ period: SavingsPeriodReviewSummary) -> some View {
-        NavigationLink {
-            SavingsPeriodReviewDetailView(workspace: workspace, summary: period, isInReviewTodaySheet: isInReviewTodaySheet)
-        } label: {
+        NavigationLink(value: Route.period(period.id)) {
             VStack(alignment: .leading, spacing: 5) {
                 Text("\(AppDateFormat.abbreviatedDate(period.start)) – \(AppDateFormat.abbreviatedDate(period.end))")
                     .font(.headline)
@@ -114,6 +122,30 @@ struct SavingsPeriodReviewView: View {
                     Label("Corrected closing amount", systemImage: "pencil.circle")
                         .font(.caption)
                 }
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func destination(_ route: Route) -> some View {
+        switch route {
+        case .period(let id):
+            if let period = periods.first(where: { $0.id == id }) {
+                SavingsPeriodReviewDetailView(workspace: workspace, summary: period)
+            } else {
+                ContentUnavailableView("No Completed Periods", systemImage: "calendar.badge.checkmark")
+            }
+        case .budget(let id):
+            if let budget = periods.lazy.flatMap(\.budgets).first(where: {
+                !$0.isDeleted && $0.id == id && $0.workspace?.id == workspace.id
+            }) {
+                #if targetEnvironment(macCatalyst)
+                BudgetDetailView(workspace: workspace, budget: budget, usesInlineDateRangeHeader: isInReviewTodaySheet)
+                #else
+                BudgetDetailView(workspace: workspace, budget: budget)
+                #endif
+            } else {
+                ContentUnavailableView("Budget Unavailable", systemImage: "chart.pie")
             }
         }
     }
