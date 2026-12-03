@@ -3,14 +3,12 @@ import Foundation
 enum OnboardingHistoryChoice: String {
     case unselected
     case startFresh
-    case monarch
     case ynab
     case copilot
 
     var importSource: HistoryImportSource? {
         switch self {
         case .unselected, .startFresh: nil
-        case .monarch: .monarch
         case .ynab: .ynab
         case .copilot: .copilot
         }

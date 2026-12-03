@@ -113,6 +113,10 @@ final class ScreenshotModeLaunchUITests: XCTestCase {
             format: "identifier == %@ OR label == %@", "workspace.importHistory.copilot", "Copilot Money"
         )).firstMatch
         XCTAssertTrue(copilot.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons.matching(NSPredicate(
+            format: "identifier == %@ OR label == %@", "workspace.importHistory.ynab", "YNAB"
+        )).firstMatch.exists)
+        XCTAssertFalse(app.buttons["Monarch Money"].exists)
         copilot.tap()
 
         let header = app.navigationBars["Import from Copilot Money"].firstMatch

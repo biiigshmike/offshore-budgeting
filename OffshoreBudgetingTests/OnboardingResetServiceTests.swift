@@ -24,7 +24,7 @@ final class OnboardingResetServiceTests: XCTestCase {
         defaults.set(true, forKey: OnboardingResetService.didPressGetStartedKey)
         defaults.set(true, forKey: OnboardingResetService.didChooseDataSourceKey)
         defaults.set(true, forKey: OnboardingResetService.didCompleteOnboardingKey)
-        defaults.set(OnboardingHistoryChoice.monarch.rawValue, forKey: OnboardingResetService.historyChoiceKey)
+        defaults.set(OnboardingHistoryChoice.copilot.rawValue, forKey: OnboardingResetService.historyChoiceKey)
         defaults.set(UUID().uuidString, forKey: WorkspaceProgressHandoffStore.pendingWorkspaceIDKey)
 
         OnboardingResetService.repeatOnboarding(defaults: defaults)

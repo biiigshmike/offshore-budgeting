@@ -42,8 +42,6 @@ final class HistoryImportReview {
         case needsCategory
         case needsClassification
         case possibleDuplicate
-        case duplicate
-        case conflictingID
         case transfer
         case openingBalance
         case splitParent
@@ -61,8 +59,6 @@ final class HistoryImportReview {
             case .needsCategory: String(localized: "Choose a category")
             case .needsClassification: String(localized: "Confirm transaction type")
             case .possibleDuplicate: String(localized: "Possible duplicate")
-            case .duplicate: String(localized: "Duplicate")
-            case .conflictingID: String(localized: "Conflicting Monarch transaction ID")
             case .transfer: String(localized: "Transfer or card payment")
             case .openingBalance: String(localized: "Opening balance")
             case .splitParent: String(localized: "Split total")
@@ -123,8 +119,6 @@ final class HistoryImportReview {
 
     private let categoryDestinations: [SourceCategory: CategoryDestination]
     private let accountDestinations: [String: AccountDestination]
-    private let fileDuplicateStatuses: [Int: Status]
-    private let previouslyImportedRowIDs: Set<Int>
     private var kinds: [Int: HistoryImportKind] = [:]
     private var excludedRowIDs: Set<Int> = []
     private var duplicateApprovals: [Int: DuplicateApproval] = [:]
@@ -136,10 +130,6 @@ final class HistoryImportReview {
         self.source = source
         self.rows = rows
         self.snapshot = snapshot
-        let duplicateStatuses = source == .monarch ? Self.fileDuplicates(in: rows) : [:]
-        fileDuplicateStatuses = duplicateStatuses
-        let importedIDs = Set(rows.filter { snapshot.containsSourceID($0.sourceID, source: source) }.map(\.id))
-        previouslyImportedRowIDs = importedIDs
 
         let dates = rows.compactMap(\.date)
         dateRange = dates.min().flatMap { first in dates.max().map { first...$0 } }
@@ -147,9 +137,7 @@ final class HistoryImportReview {
             $0.validationIssue == nil && HistoryImportService.normalizedName($0.sourceStatus) == "posted"
         }.compactMap(\.date).max() : dates.max()
 
-        let candidates = rows.filter {
-            $0.disposition.allowsImport && !importedIDs.contains($0.id) && duplicateStatuses[$0.id] == nil
-        }
+        let candidates = rows.filter { $0.disposition.allowsImport }
         let availableAccounts = Self.accountDestinations(for: rows, source: source, cards: snapshot.cards)
         accountDestinations = availableAccounts
         let accountKeys = Set(candidates.map { Self.accountKey(for: $0, source: source) })
@@ -170,7 +158,6 @@ final class HistoryImportReview {
         accountMappings = availableAccounts.filter { accountKeys.contains($0.key) }.compactMapValues(\.suggestedMapping)
         let destinations = Self.categoryDestinations(
             for: Set(categorizedRows.map(SourceCategory.init(row:)) + planCategories),
-            source: source,
             snapshot: snapshot
         )
         categoryDestinations = destinations
@@ -196,10 +183,6 @@ final class HistoryImportReview {
             status = .pending
         } else if row.disposition == .excludedAtSource {
             status = .excludedAtSource
-        } else if previouslyImportedRowIDs.contains(row.id) {
-            status = .duplicate
-        } else if let duplicateStatus = fileDuplicateStatuses[row.id] {
-            status = duplicateStatus
         } else if excludedRowIDs.contains(row.id) {
             status = .excluded
         } else if accountMappings[accountKey(for: row)] == .skip {
@@ -303,7 +286,7 @@ final class HistoryImportReview {
         }
 
         var acceptsPossibleDuplicate = false
-        if case .existing(let cardID) = card, snapshot.isPossibleDuplicate(row, cardID: cardID, kind: kind, source: source) {
+        if case .existing(let cardID) = card, snapshot.isPossibleDuplicate(row, cardID: cardID, kind: kind) {
             acceptsPossibleDuplicate = duplicateApprovals[row.id] == DuplicateApproval(cardID: cardID, kind: kind)
             if !acceptsPossibleDuplicate && !includingPossibleDuplicate {
                 return Item(row: row, status: .possibleDuplicate, entry: nil)
@@ -379,7 +362,6 @@ final class HistoryImportReview {
 
     private static func categoryDestinations(
         for categories: Set<SourceCategory>,
-        source: HistoryImportSource,
         snapshot: HistoryImportService.Snapshot
     ) -> [SourceCategory: CategoryDestination] {
         let existing = Dictionary(grouping: snapshot.categories) { HistoryImportService.normalizedName($0.name) }
@@ -388,7 +370,7 @@ final class HistoryImportReview {
         let proposed = Dictionary(uniqueKeysWithValues: categories.map { category in
             let key = HistoryImportService.normalizedName(category.name)
             let groupedKey = HistoryImportService.normalizedName(category.title)
-            let useGroup = source != .monarch && !category.group.isEmpty && (
+            let useGroup = !category.group.isEmpty && (
                 (byLeaf[key]?.count ?? 0) > 1 || existing[groupedKey] != nil
                     || snapshot.archivedCategoryNames.contains(groupedKey)
             )
@@ -399,7 +381,7 @@ final class HistoryImportReview {
         return Dictionary(uniqueKeysWithValues: proposed.map { category, name in
             let key = HistoryImportService.normalizedName(name)
             let matches = existing[key] ?? []
-            let hasSourceCollision = source != .monarch && (byProposedName[key]?.count ?? 0) > 1
+            let hasSourceCollision = (byProposedName[key]?.count ?? 0) > 1
             let allowsCreation = !hasSourceCollision && matches.count <= 1 && !snapshot.archivedCategoryNames.contains(key)
             let mapping: Mapping?
             if !hasSourceCollision && matches.count == 1, let match = matches.first {
@@ -409,25 +391,5 @@ final class HistoryImportReview {
             }
             return (category, CategoryDestination(name: name, suggestedMapping: mapping, allowsCreation: allowsCreation))
         })
-    }
-
-    private static func fileDuplicates(in rows: [HistoryImportRow]) -> [Int: Status] {
-        let identified = rows.filter { $0.sourceID != nil && $0.disposition.allowsImport }
-        let groups = Dictionary(grouping: identified, by: \.sourceID)
-        var statuses: [Int: Status] = [:]
-        for group in groups.values where group.count > 1 {
-            guard let first = group.first else { continue }
-            let identical = group.dropFirst().allSatisfy { row in
-                row.account == first.account && row.date == first.date && row.amount == first.amount
-                    && row.merchant == first.merchant && row.category == first.category
-                    && row.disposition == first.disposition
-            }
-            if identical {
-                for row in group.dropFirst() { statuses[row.id] = .duplicate }
-            } else {
-                for row in group { statuses[row.id] = .conflictingID }
-            }
-        }
-        return statuses
     }
 }

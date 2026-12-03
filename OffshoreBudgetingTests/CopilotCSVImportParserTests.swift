@@ -31,7 +31,6 @@ struct CopilotCSVImportParserTests {
         #expect(purchase.amount == Decimal(-20))
         #expect(purchase.amountText == "20.00")
         #expect(rows.last?.amount == Decimal(string: "125.25"))
-        #expect(rows.allSatisfy { $0.sourceID == nil })
     }
 
     @Test func classifiesSignedPaymentsAndRetainsDistinctReasonsForSkippedRows() throws {

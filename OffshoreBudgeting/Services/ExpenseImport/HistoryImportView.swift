@@ -193,9 +193,6 @@ struct HistoryImportView: View {
         if UITestSupport.isEnabled {
             do {
                 switch source {
-                case .monarch where arguments.contains("-uiTestUseMonarchImportFixture"):
-                    load([try MonarchImportTestFixture.fileURL()])
-                    return
                 case .ynab where arguments.contains("-uiTestUseYNABFullExportFixture"):
                     load([try YNABImportTestFixture.fullExportFileURL()])
                     return
@@ -223,8 +220,6 @@ struct HistoryImportView: View {
     private func preloadScreenshotSample() {
         guard review == nil, !isLoading, dateOrderFiles.isEmpty else { return }
         switch source {
-        case .monarch:
-            if let url = DebugSeeder.ensureDebugMonarchImportSampleCSV() { load([url]) }
         case .ynab:
             if let url = DebugSeeder.ensureDebugYNABImportSampleArchive() { load([url]) }
         case .copilot:
@@ -248,11 +243,6 @@ struct HistoryImportView: View {
             do {
                 let files = try await Task.detached {
                     switch source {
-                    case .monarch:
-                        try YNABImportFiles(
-                            transactions: MonarchCSVImportParser.parse(url: first), planRows: [],
-                            registerFileName: nil, planFileName: nil
-                        )
                     case .ynab:
                         try YNABExportImportParser.parse(urls: urls, dateOrder: dateOrder)
                     case .copilot:
@@ -287,7 +277,6 @@ struct HistoryImportView: View {
 
         do {
             let result = try HistoryImportService.commit(
-                source: source,
                 workspaceID: workspace.id,
                 container: modelContext.container,
                 entries: entries,

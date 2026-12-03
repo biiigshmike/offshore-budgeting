@@ -209,7 +209,7 @@ struct YNABRecurringImportTests {
         HistoryImportService.Entry(
             row: HistoryImportRow(
                 id: id, account: "Checking", date: date(month, day), amount: -amount, merchant: payee,
-                category: "Utilities", originalDescription: "", notes: notes, tags: "", sourceID: nil,
+                category: "Utilities", notes: notes, tags: "",
                 disposition: .ready(.purchase), dateText: "", amountText: "", validationIssue: nil
             ),
             kind: .purchase, card: .create("Checking"), category: .create("Utilities")

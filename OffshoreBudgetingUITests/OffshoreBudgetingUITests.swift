@@ -213,12 +213,12 @@ final class OffshoreBudgetingUITests: XCTestCase {
     }
 
     @MainActor
-    func testOnboarding_monarchCanBeSkippedWithoutChoosingFile() {
+    func testOnboarding_copilotCanBeSkippedWithoutChoosingFile() {
         let app = makeAppForUITesting(scenario: "-uiTestScenarioWorkspaceProgress")
         app.launchArguments.append("-uiTestFreshBudgetingOnboarding")
-        openHistoryOnboarding(source: "monarch", in: app)
+        openHistoryOnboarding(source: "copilot", in: app)
 
-        let skip = app.navigationBars.buttons["monarchImport.skip"].firstMatch
+        let skip = app.navigationBars.buttons["copilotImport.skip"].firstMatch
         XCTAssertTrue(skip.waitForExistence(timeout: 5))
         skip.tap()
 
@@ -227,65 +227,6 @@ final class OffshoreBudgetingUITests: XCTestCase {
         XCTAssertTrue(onboardingStepTitle("Workspaces", in: app).waitForExistence(timeout: 5))
         app.buttons["Next"].tap()
         XCTAssertTrue(privacyStepTitle(in: app, usesICloud: false).waitForExistence(timeout: 5))
-    }
-
-    @MainActor
-    func testOnboarding_monarchImportsAndCanReopenFromManageWorkspaces() {
-        let app = makeAppForUITesting(scenario: "-uiTestScenarioWorkspaceProgress")
-        app.launchArguments += [
-            "-uiTestFreshBudgetingOnboarding", "-uiTestUseMonarchImportFixture",
-            "-AppleLanguages", "(en)", "-AppleLocale", "en_US"
-        ]
-        openHistoryOnboarding(source: "monarch", in: app)
-
-        let chooseFile = app.buttons["monarchImport.chooseFile"].firstMatch
-        XCTAssertTrue(chooseFile.waitForExistence(timeout: 5))
-
-        let commit = app.navigationBars.buttons["monarchImport.commit"].firstMatch
-        XCTAssertTrue(commit.waitForExistence(timeout: 5))
-        XCTAssertFalse(commit.isEnabled)
-
-        chooseFile.tap()
-        XCTAssertTrue(commit.wait(for: \.isEnabled, toEqual: true, timeout: 5))
-        commit.tap()
-
-        let confirmation = app.alerts["Import selected transactions?"]
-        let importConfirmation = confirmation.buttons["Import"]
-        XCTAssertTrue(importConfirmation.waitForExistence(timeout: 5))
-        XCTAssertTrue(confirmation.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "Import 3 transactions")).firstMatch.exists)
-        importConfirmation.tap()
-
-        let transactions = app.descendants(matching: .any).matching(identifier: "monarchImport.receipt.importedCount").firstMatch
-        XCTAssertTrue(transactions.waitForExistence(timeout: 5))
-        XCTAssertTrue(transactions.label.contains("3") || transactions.value as? String == "3" || transactions.staticTexts["3"].exists)
-        app.navigationBars.buttons["monarchImport.continue"].firstMatch.tap()
-
-        XCTAssertTrue(privacyStepTitle(in: app, usesICloud: false).waitForExistence(timeout: 5))
-        app.buttons["Next"].tap()
-        XCTAssertTrue(onboardingStepTitle("Categories", in: app).waitForExistence(timeout: 5))
-        XCTAssertTrue(app.staticTexts["Groceries"].firstMatch.waitForExistence(timeout: 5))
-
-        app.buttons["Next"].tap()
-        XCTAssertTrue(onboardingStepTitle("Cards", in: app).waitForExistence(timeout: 5))
-        let importedCard = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "Checking")).firstMatch
-        XCTAssertTrue(importedCard.waitForExistence(timeout: 5))
-
-        app.buttons["Next"].tap()
-        XCTAssertTrue(onboardingStepTitle("Presets", in: app).waitForExistence(timeout: 5))
-        app.buttons["Done"].tap()
-
-        let skipProgress = app.buttons["workspaceProgressSkip"]
-        if skipProgress.waitForExistence(timeout: 5) {
-            skipProgress.tap()
-        }
-        openManageWorkspaces(in: app)
-        chooseHistorySource("monarch", in: app)
-
-        XCTAssertTrue(chooseFile.waitForExistence(timeout: 5))
-        chooseFile.tap()
-        let skipped = app.descendants(matching: .any).matching(identifier: "monarchImport.skipped").firstMatch
-        XCTAssertTrue(skipped.waitForExistence(timeout: 5))
-        XCTAssertFalse(commit.exists && commit.isEnabled)
     }
 
     @MainActor
@@ -458,8 +399,8 @@ final class OffshoreBudgetingUITests: XCTestCase {
         openManageWorkspaces(in: app)
 
         for (source, title, fileName) in [
-            ("monarch", "Import from Monarch Money", "Monarch Sample.csv"),
-            ("ynab", "Import from YNAB", "YNAB Sample Full Export.zip")
+            ("ynab", "Import from YNAB", "YNAB Sample Full Export.zip"),
+            ("copilot", "Import from Copilot Money", "Copilot Money Sample.csv")
         ] {
             chooseHistorySource(source, in: app)
             let header = app.navigationBars[title].firstMatch
@@ -468,12 +409,10 @@ final class OffshoreBudgetingUITests: XCTestCase {
             XCTAssertTrue(importButton.exists)
             let sampleFile = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", fileName)).firstMatch
             XCTAssertTrue(sampleFile.waitForExistence(timeout: 5))
-            if source == "ynab" {
-                let assign = app.switches["ynabImport.assignPreset"].firstMatch
-                for _ in 0..<8 where !assign.isHittable { app.swipeUp() }
-                XCTAssertTrue(assign.isHittable)
-                XCTAssertEqual(assign.value as? String, "0")
-            }
+            let assign = app.switches["\(source)Import.assignPreset"].firstMatch
+            for _ in 0..<8 where !assign.isHittable { app.swipeUp() }
+            XCTAssertTrue(assign.isHittable)
+            XCTAssertEqual(assign.value as? String, "0")
             header.buttons["\(source)Import.cancel"].firstMatch.tap()
             XCTAssertTrue(app.buttons["workspace.actions"].firstMatch.waitForExistence(timeout: 5))
         }
@@ -531,6 +470,9 @@ final class OffshoreBudgetingUITests: XCTestCase {
 
         let sourceButton = app.buttons["onboarding.history.\(source)"]
         XCTAssertTrue(sourceButton.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["onboarding.history.ynab"].exists)
+        XCTAssertTrue(app.buttons["onboarding.history.copilot"].exists)
+        XCTAssertFalse(app.buttons["onboarding.history.monarch"].exists)
         sourceButton.tap()
 
         let onDevice = app.buttons["On Device"].firstMatch
@@ -567,11 +509,12 @@ final class OffshoreBudgetingUITests: XCTestCase {
         XCTAssertTrue(workspaceActions.waitForExistence(timeout: 5))
         workspaceActions.tap()
         app.buttons["workspace.importHistory"].firstMatch.tap()
-        let title = source == "monarch" ? "Monarch Money" : "YNAB"
+        let title = source == "ynab" ? "YNAB" : "Copilot Money"
         let sourceButton = app.buttons.matching(NSPredicate(
             format: "identifier == %@ OR label == %@", "workspace.importHistory.\(source)", title
         )).firstMatch
         XCTAssertTrue(sourceButton.waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["Monarch Money"].exists)
         sourceButton.tap()
     }
 

@@ -55,7 +55,6 @@ enum DebugSeeder {
             let workspaceID = try ScreenshotStartupCoordinator.validate(container: container)
             StartupDiagnostics.log("seed save and validation succeeded workspaceID=\(workspaceID)")
             _ = ensureDebugImportSampleCSV(modelContext: context)
-            _ = ensureDebugMonarchImportSampleCSV()
             _ = ensureDebugYNABImportSampleArchive()
             _ = ensureDebugCopilotImportSampleCSV()
             return workspaceID
@@ -81,12 +80,6 @@ enum DebugSeeder {
         guard isScreenshotModeEnabledForDebugTools else { return nil }
 
         return writeDebugImportCSV(makeMixedDebugImportCSV(modelContext: modelContext), fileName: debugImportCSVFileName)
-    }
-
-    static func ensureDebugMonarchImportSampleCSV() -> URL? {
-        guard isScreenshotModeEnabledForDebugTools else { return nil }
-
-        return writeDebugImportCSV(monarchImportSampleCSV, fileName: "Monarch Sample.csv")
     }
 
     static func ensureDebugCopilotImportSampleCSV() -> URL? {
@@ -202,18 +195,6 @@ enum DebugSeeder {
     }
 
     private static let debugImportCSVFileName: String = "DebugImportSample-Mixed.csv"
-
-    private static let monarchImportSampleCSV = """
-    Date,Merchant,Category,Account,Original Statement,Notes,Amount,Tags,Id
-    2026-11-24,Harbor Market,Groceries,Apple Card,HARBOR MARKET,"Weekly groceries, including pantry staples",-67.82,,offshore-demo-purchase
-    2026-11-25,Trail Outfitters,Shopping,Apple Card,TRAIL OUTFITTERS,Returned a jacket,18.75,Refund,offshore-demo-refund
-    2026-11-25,Ferry Tickets,Travel,Travel Visa,FERRY TICKETS,Weekend trip,-24.00,,offshore-demo-travel
-    2026-11-26,Acme Studio,Paycheck,Checking,ACME STUDIO PAYROLL,,1500.00,,offshore-demo-payroll
-    2026-11-27,ACH Credit,,Checking,ACH CREDIT,Confirm whether this was a refund or income,45.00,,offshore-demo-inflow
-    2026-11-27,Mobile Transfer,,Checking,MOBILE TRANSFER,Check what this transfer was for,-30.00,,offshore-demo-transfer-review
-    2026-11-27,Card Payment,Credit Card Payment,Checking,CARD PAYMENT,Checking side of card payment,-49.07,,offshore-demo-payment-out
-    2026-11-27,Card Payment,Credit Card Payment,Apple Card,CARD PAYMENT,Card side of card payment,49.07,,offshore-demo-payment-in
-    """ + "\n"
 
     private static func applicationSupportDirectory() throws -> URL {
         guard let appSupport = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first else {

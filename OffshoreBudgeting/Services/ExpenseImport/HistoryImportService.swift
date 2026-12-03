@@ -1,4 +1,3 @@
-import CryptoKit
 import Foundation
 import SwiftData
 
@@ -24,7 +23,6 @@ enum HistoryImportService {
 
     struct Receipt {
         fileprivate(set) var importedRowIDs: Set<Int> = []
-        fileprivate(set) var duplicateRowIDs: Set<Int> = []
         fileprivate(set) var possibleDuplicateRowIDs: Set<Int> = []
         fileprivate(set) var createdCardCount = 0
         fileprivate(set) var createdCategoryCount = 0
@@ -52,14 +50,7 @@ enum HistoryImportService {
         let presets: [HistoryImportRecurringPresets.PresetDetails]
         fileprivate let recordedPayments: Set<HistoricalFingerprint>
         fileprivate let plannedOccurrences: Set<HistoricalFingerprint>
-        fileprivate let sourceKeys: Set<String>
         fileprivate let history: [HistoricalFingerprint: Set<HistoryImportKind>]
-
-        @MainActor
-        func containsSourceID(_ sourceID: String?, source: HistoryImportSource = .monarch) -> Bool {
-            guard let key = HistoryImportService.sourceKey(sourceID, source: source) else { return false }
-            return sourceKeys.contains(key)
-        }
 
         func hasMatchingBill(cardID: UUID, date: Date, amount: Decimal, payee: String) -> Bool {
             guard let fingerprint = HistoricalFingerprint(
@@ -73,11 +64,9 @@ enum HistoryImportService {
         func isPossibleDuplicate(
             _ row: HistoryImportRow,
             cardID: UUID,
-            kind: HistoryImportKind? = nil,
-            source: HistoryImportSource = .monarch
+            kind: HistoryImportKind
         ) -> Bool {
-            guard HistoryImportService.sourceKey(row.sourceID, source: source) == nil,
-                  let date = row.date,
+            guard let date = row.date,
                   let amount = row.amount,
                   let fingerprint = HistoricalFingerprint(
                       cardID: cardID,
@@ -85,11 +74,8 @@ enum HistoryImportService {
                       amount: NSDecimalNumber(decimal: amount).doubleValue,
                       merchant: row.merchant
                   ) else { return false }
-            let matches = history[fingerprint] ?? []
-            if source != .monarch, kind == nil || kind == .purchase, recordedPayments.contains(fingerprint) {
-                return true
-            }
-            return kind.map(matches.contains) ?? !matches.isEmpty
+            return history[fingerprint]?.contains(kind) == true
+                || (kind == .purchase && recordedPayments.contains(fingerprint))
         }
     }
 
@@ -99,7 +85,6 @@ enum HistoryImportService {
         case invalidName
         case ambiguousName(String)
         case archivedCategory(String)
-        case conflictingSourceID
         case invalidRow
         case budgetPreviewChanged
 
@@ -115,8 +100,6 @@ enum HistoryImportService {
                 String(localized: "More than one item is named “\(name)”. Choose an existing item or use a different name.")
             case .archivedCategory(let name):
                 String(localized: "“\(name)” is archived. Choose another category or use a different name.")
-            case .conflictingSourceID:
-                String(localized: "Two selected rows share a Monarch transaction ID and have different details. Select the row you want to keep.")
             case .budgetPreviewChanged:
                 String(localized: "Budget information changed. Choose the export again to review the latest budgets and limits.")
             case .invalidRow:
@@ -130,7 +113,6 @@ enum HistoryImportService {
     }
 
     static func commit(
-        source: HistoryImportSource = .monarch,
         workspaceID: UUID,
         container: ModelContainer,
         entries: [Entry],
@@ -139,32 +121,18 @@ enum HistoryImportService {
     ) throws -> Receipt {
         var data = try WorkspaceData(workspaceID: workspaceID, container: container)
         let snapshot = data.snapshot
-        var acceptedSourceEntries: [String: Entry] = [:]
         var usedCards: Set<UUID> = []
         var usedCategories: Set<UUID> = []
         var completedSteps: Set<WorkspaceProgressStep> = []
         var receipt = Receipt()
         var expenses: [ResolvedExpense] = []
 
-        if let planning,
-           source == .monarch || planning.expectedBudgets != snapshot.budgets {
+        if let planning, planning.expectedBudgets != snapshot.budgets {
             throw ImportError.budgetPreviewChanged
         }
 
         for entry in entries {
             let row = entry.row
-            let key = sourceKey(row.sourceID, source: source)
-            if let key {
-                if snapshot.sourceKeys.contains(key) {
-                    receipt.duplicateRowIDs.insert(row.id)
-                    continue
-                }
-                if let accepted = acceptedSourceEntries[key] {
-                    guard sameTransaction(accepted, entry) else { throw ImportError.conflictingSourceID }
-                    receipt.duplicateRowIDs.insert(row.id)
-                    continue
-                }
-            }
 
             guard let date = row.date, let signedAmount = row.amount,
                   row.disposition.allowsImport,
@@ -178,7 +146,7 @@ enum HistoryImportService {
             let existingCard = try data.cards.existing(for: entry.card)
             if let existingCard,
                !entry.acceptsPossibleDuplicate,
-               snapshot.isPossibleDuplicate(row, cardID: existingCard.id, kind: entry.kind, source: source) {
+               snapshot.isPossibleDuplicate(row, cardID: existingCard.id, kind: entry.kind) {
                 receipt.possibleDuplicateRowIDs.insert(row.id)
                 continue
             }
@@ -209,13 +177,12 @@ enum HistoryImportService {
                     workspace: data.workspace,
                     card: card
                 )
-                income.importSourceKey = key
                 data.context.insert(income)
                 completedSteps.insert(.income)
             case .purchase, .refund:
                 let category = try entry.category.map { try resolveCategory($0, data: &data, receipt: &receipt) }
                 expenses.append(ResolvedExpense(
-                    entry: entry, card: card, category: category, amount: abs(amount), date: date, key: key
+                    entry: entry, card: card, category: category, amount: abs(amount), date: date
                 ))
                 if let category {
                     usedCategories.insert(category.id)
@@ -226,7 +193,6 @@ enum HistoryImportService {
             usedCards.insert(card.id)
             completedSteps.insert(.card)
             receipt.importedRowIDs.insert(row.id)
-            if let key { acceptedSourceEntries[key] = entry }
         }
 
         var recordedRowIDs: Set<Int> = []
@@ -264,7 +230,6 @@ enum HistoryImportService {
                 card: item.card,
                 category: item.category
             )
-            expense.importSourceKey = item.key
             data.context.insert(expense)
         }
 
@@ -284,7 +249,6 @@ enum HistoryImportService {
         let category: Category?
         let amount: Double
         let date: Date
-        let key: String?
     }
 
     private static func resolveCategory(_ target: Target, data: inout WorkspaceData, receipt: inout Receipt) throws -> Category {
@@ -377,20 +341,6 @@ enum HistoryImportService {
         name.split(whereSeparator: \.isWhitespace)
             .joined(separator: " ")
             .folding(options: [.caseInsensitive, .diacriticInsensitive], locale: Locale(identifier: "en_US_POSIX"))
-    }
-
-    private static func sourceKey(_ sourceID: String?, source: HistoryImportSource) -> String? {
-        guard source == .monarch,
-              let id = sourceID?.trimmingCharacters(in: .whitespacesAndNewlines),
-              !id.isEmpty else { return nil }
-        let digest = SHA256.hash(data: Data(id.utf8))
-        return "monarch:v1:" + digest.map { String(format: "%02x", $0) }.joined()
-    }
-
-    private static func sameTransaction(_ lhs: Entry, _ rhs: Entry) -> Bool {
-        lhs.kind == rhs.kind && lhs.card == rhs.card && lhs.category == rhs.category
-            && lhs.row.account == rhs.row.account && lhs.row.date == rhs.row.date
-            && lhs.row.amount == rhs.row.amount && lhs.row.merchant == rhs.row.merchant
     }
 
     private static func creationName(_ target: Target) throws -> String {
@@ -515,7 +465,6 @@ enum HistoryImportService {
                 presets: presets.map { HistoryImportRecurringPresets.PresetDetails(preset: $0) },
                 recordedPayments: recordedPayments,
                 plannedOccurrences: plannedOccurrences,
-                sourceKeys: Set(expenses.compactMap(\.importSourceKey) + incomes.compactMap(\.importSourceKey)),
                 history: history
             )
             for card in cards { self.cards.add(card, id: card.id, name: card.name) }

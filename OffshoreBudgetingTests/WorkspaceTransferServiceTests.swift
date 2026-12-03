@@ -136,9 +136,13 @@ struct WorkspaceTransferServiceTests {
         let source = try seedTransferWorkspace(in: context)
         let sourceWorkspace = source.workspace
         source.plannedExpense.recordedImportPayee = "Apartment LLC"
+        let legacyExpenseKey = "monarch:v1:expense-test-id"
+        let legacyIncomeKey = "monarch:v1:income-test-id"
+        source.variableExpense.importSourceKey = legacyExpenseKey
         let plan = try #require(sourceWorkspace.incomes?.first)
         let receipt = Income(source: "Bank deposit", amount: 1_930, date: date(2026, 6, 14),
                              isPlanned: false, workspace: sourceWorkspace, sourcePlannedIncomeID: plan.id)
+        receipt.importSourceKey = legacyIncomeKey
         context.insert(receipt)
 
         let archive = try WorkspaceExportService().exportArchive(
@@ -226,6 +230,7 @@ struct WorkspaceTransferServiceTests {
         #expect(importedVariable.id != source.variableExpense.id)
         #expect(importedVariable.card?.id == importedCard.id)
         #expect(importedVariable.category?.id == importedCategory.id)
+        #expect(importedVariable.importSourceKey == legacyExpenseKey)
 
         let importedAccounts = try fetchAll(AllocationAccount.self, in: context).filter { $0.workspace?.id == imported.id }
         let importedAccount = try #require(importedAccounts.first)
@@ -263,6 +268,7 @@ struct WorkspaceTransferServiceTests {
         #expect(importedPlan.card?.id == importedCard.id)
         #expect(importedPlan.id != plan.id)
         #expect(importedReceipt.sourcePlannedIncomeID == importedPlan.id)
+        #expect(importedReceipt.importSourceKey == legacyIncomeKey)
     }
 
     @Test func savingsSetAsideFlagSurvivesArchiveRoundTrip() throws {

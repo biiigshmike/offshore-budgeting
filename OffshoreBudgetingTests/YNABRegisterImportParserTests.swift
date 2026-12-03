@@ -53,7 +53,6 @@ struct YNABRegisterImportParserTests {
         #expect(tsv[2].categoryGroup == "Travel")
         #expect(tsv[4].category == "Ready to Assign")
         #expect(!tsv[4].isCategoryMappable)
-        #expect(tsv.allSatisfy { $0.sourceID == nil })
     }
 
     @Test func asksForAmbiguousDateOrderAndInfersFromOtherDates() throws {

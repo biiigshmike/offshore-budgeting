@@ -40,7 +40,7 @@ nonisolated enum HistoryImportValidationIssue: Equatable, Sendable {
         case .missingAccount: String(localized: "The source account is missing.")
         case .invalidDate: String(localized: "The transaction date is missing or invalid.")
         case .invalidAmount: String(localized: "The transaction amount is invalid or zero.")
-        case .missingMerchant: String(localized: "The merchant and original description are both missing.")
+        case .missingMerchant: String(localized: "The transaction name is missing.")
         case .invalidSourceStatus: String(localized: "The transaction status must be Posted or Pending.")
         case .invalidExclusionMarker: String(localized: "The excluded value must be True or False.")
         }
@@ -54,10 +54,8 @@ nonisolated struct HistoryImportRow: Identifiable, Equatable, Sendable {
     let amount: Decimal?
     let merchant: String
     let category: String
-    let originalDescription: String
     let notes: String
     let tags: String
-    let sourceID: String?
     var disposition: HistoryImportDisposition
     let dateText: String
     let amountText: String

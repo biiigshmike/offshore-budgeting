@@ -14,7 +14,7 @@ struct YNABFullImportTests {
         #expect(plan.presets.count == 1)
 
         let result = try HistoryImportService.commit(
-            source: .ynab, workspaceID: workspaceID, container: container,
+            workspaceID: workspaceID, container: container,
             entries: items.compactMap(\.entry), planning: plan
         )
         let receipt = HistoryImportReceipt(result: result, items: items, includesPlanning: true)
@@ -59,7 +59,7 @@ struct YNABFullImportTests {
         let (items, approved) = try approve(review, recurring: true)
         #expect(throws: FailedSave.self) {
             try HistoryImportService.commit(
-                source: .ynab, workspaceID: workspaceID, container: container,
+                workspaceID: workspaceID, container: container,
                 entries: items.compactMap(\.entry), planning: approved
             ) { _ in throw FailedSave() }
         }
@@ -74,7 +74,7 @@ struct YNABFullImportTests {
 
         let plan = try approve(review, recurring: false).1
         let result = try HistoryImportService.commit(
-            source: .ynab, workspaceID: workspaceID, container: container,
+            workspaceID: workspaceID, container: container,
             entries: items.compactMap(\.entry), planning: plan
         )
         #expect(result.importedCount == 8 && result.recordedPaymentCount == 0)
@@ -118,7 +118,7 @@ struct YNABFullImportTests {
         plan.limitSelections[limit.id] = true
         let request = plan.request(review: review, items: [], suggestions: [])
         let receipt = try HistoryImportService.commit(
-            source: .ynab, workspaceID: workspaceID, container: container, entries: [], planning: request
+            workspaceID: workspaceID, container: container, entries: [], planning: request
         )
         #expect(receipt.createdBudgetCount == 1 && receipt.updatedBudgetCount == 1 && receipt.appliedLimitCount == 1)
         let refreshed = ModelContext(container)

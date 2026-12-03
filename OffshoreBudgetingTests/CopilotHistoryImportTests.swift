@@ -14,7 +14,7 @@ struct CopilotHistoryImportTests {
         #expect(items.filter { $0.entry == nil && !$0.status.needsAttention }.count == 4)
 
         let result = try HistoryImportService.commit(
-            source: .copilot, workspaceID: workspaceID, container: container,
+            workspaceID: workspaceID, container: container,
             entries: items.compactMap(\.entry), planning: request
         )
         let receipt = HistoryImportReceipt(result: result, items: items, includesPlanning: true)
@@ -67,7 +67,7 @@ struct CopilotHistoryImportTests {
 
         #expect(throws: SaveFailure.self) {
             try HistoryImportService.commit(
-                source: .copilot, workspaceID: workspaceID, container: container,
+                workspaceID: workspaceID, container: container,
                 entries: items.compactMap(\.entry), planning: request
             ) { _ in throw SaveFailure() }
         }
@@ -84,7 +84,7 @@ struct CopilotHistoryImportTests {
 
         let (retryItems, retryRequest) = try prepare(review, assignPreset: false)
         let result = try HistoryImportService.commit(
-            source: .copilot, workspaceID: workspaceID, container: container,
+            workspaceID: workspaceID, container: container,
             entries: retryItems.compactMap(\.entry), planning: retryRequest
         )
 
@@ -110,7 +110,7 @@ struct CopilotHistoryImportTests {
         #expect(Set(entries.map(\.card)) == [.create("Apple Card · 0420"), .create("Apple Card · 0850")])
 
         let result = try HistoryImportService.commit(
-            source: .copilot, workspaceID: workspaceID, container: container, entries: entries
+            workspaceID: workspaceID, container: container, entries: entries
         )
         #expect(result.importedCount == 3 && result.createdCardCount == 2)
         let context = ModelContext(container)
@@ -131,7 +131,7 @@ struct CopilotHistoryImportTests {
         let approved = reopened.rows.compactMap { reopened.item(for: $0).entry }
         #expect(approved.map(\.row.id) == [kept.id])
         let repeatResult = try HistoryImportService.commit(
-            source: .copilot, workspaceID: workspaceID, container: container, entries: approved
+            workspaceID: workspaceID, container: container, entries: approved
         )
         #expect(repeatResult.importedCount == 1 && repeatResult.createdCardCount == 0)
     }
@@ -164,7 +164,7 @@ struct CopilotHistoryImportTests {
 
         let (items, request) = try prepare(review, assignPreset: false)
         let result = try HistoryImportService.commit(
-            source: .copilot, workspaceID: workspaceID, container: container,
+            workspaceID: workspaceID, container: container,
             entries: items.compactMap(\.entry), planning: request
         )
         #expect(result.createdBudgetCount == 1 && result.updatedBudgetCount == 1 && result.appliedLimitCount == 0)
@@ -203,7 +203,7 @@ struct CopilotHistoryImportTests {
         #expect(request.latestTransactionDate == futureMonth)
 
         let result = try HistoryImportService.commit(
-            source: .copilot, workspaceID: workspaceID, container: container,
+            workspaceID: workspaceID, container: container,
             entries: items.compactMap(\.entry), planning: request
         )
         #expect(result.recordedPaymentCount == 3 && result.upcomingBillCount == 1)

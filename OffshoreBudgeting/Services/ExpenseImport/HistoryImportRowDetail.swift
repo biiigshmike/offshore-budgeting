@@ -16,7 +16,6 @@ struct HistoryImportRowDetail: View {
                 }
                 if !row.category.isEmpty { LabeledContent("Category", value: row.category) }
                 if !row.categoryGroup.isEmpty { LabeledContent("Category Group", value: row.categoryGroup) }
-                if !row.originalDescription.isEmpty { LabeledContent("Original Description", value: row.originalDescription) }
                 if !row.notes.isEmpty { LabeledContent(review.source == .ynab ? "Memo" : "Notes", value: row.notes) }
                 if !row.clearingStatus.isEmpty { LabeledContent("Clearing Status", value: row.clearingStatus) }
                 if !row.sourceStatus.isEmpty { LabeledContent("Transaction Status", value: row.sourceStatus) }
@@ -53,10 +52,7 @@ struct HistoryImportRowDetail: View {
                     Button("Skip This Row") { review.setExcluded(true, for: row) }
                 case .excluded:
                     Button("Review This Row Again") { review.setExcluded(false, for: row) }
-                case .conflictingID:
-                    Text("More than one transaction in the file uses this ID. Check the source file and try again.")
-                        .foregroundStyle(.secondary)
-                case .duplicate, .invalid, .transfer, .skippedAccount, .openingBalance, .splitParent, .unsupportedSplit,
+                case .invalid, .transfer, .skippedAccount, .openingBalance, .splitParent, .unsupportedSplit,
                      .pending, .excludedAtSource:
                     EmptyView()
                 }

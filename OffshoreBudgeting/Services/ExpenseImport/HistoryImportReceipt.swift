@@ -27,9 +27,7 @@ struct HistoryImportReceipt {
 
         var counts: [HistoryImportReview.Status: Int] = [:]
         for item in items where !result.importedRowIDs.contains(item.id) {
-            if result.duplicateRowIDs.contains(item.id) {
-                counts[.duplicate, default: 0] += 1
-            } else if result.possibleDuplicateRowIDs.contains(item.id) {
+            if result.possibleDuplicateRowIDs.contains(item.id) {
                 counts[.possibleDuplicate, default: 0] += 1
             } else {
                 counts[item.status, default: 0] += 1
