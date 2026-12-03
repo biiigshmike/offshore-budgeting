@@ -708,6 +708,8 @@ final class PlannedExpense {
 
     var sourcePresetID: UUID? = nil
     var sourceBudgetID: UUID? = nil
+    /// Original payee when an imported transaction recorded this occurrence.
+    var recordedImportPayee: String? = nil
 
     init(
         id: UUID = UUID(),
@@ -719,7 +721,8 @@ final class PlannedExpense {
         card: Card? = nil,
         category: Category? = nil,
         sourcePresetID: UUID? = nil,
-        sourceBudgetID: UUID? = nil
+        sourceBudgetID: UUID? = nil,
+        recordedImportPayee: String? = nil
     ) {
         self.id = id
         self.title = title
@@ -731,6 +734,7 @@ final class PlannedExpense {
         self.category = category
         self.sourcePresetID = sourcePresetID
         self.sourceBudgetID = sourceBudgetID
+        self.recordedImportPayee = recordedImportPayee
     }
 }
 

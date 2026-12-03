@@ -18,6 +18,14 @@ import CloudKit
 struct OnboardingView: View {
 
     private typealias Step = OnboardingStep
+    private typealias HistoryImportResult = (workspaceID: UUID, source: HistoryImportSource, receipt: HistoryImportReceipt)
+
+    private struct HistoryImportRoute: Identifiable {
+        let workspace: Workspace
+        let source: HistoryImportSource
+
+        var id: UUID { workspace.id }
+    }
 
     // MARK: - Persisted State
     
@@ -57,8 +65,8 @@ struct OnboardingView: View {
     @State private var showingMissingWorkspaceAlert: Bool = false
     @State private var showingMissingCardAlert: Bool = false
     @State private var showingHistoryImportSaveError = false
-    @State private var historyImportWorkspace: Workspace?
-    @State private var historyImportResult: (workspaceID: UUID, receipt: MonarchImportReceipt)?
+    @State private var historyImportRoute: HistoryImportRoute?
+    @State private var historyImportResult: HistoryImportResult?
     @State private var showingGetStartedICloudChoice: Bool = false
     @State private var isCheckingICloudForGetStarted: Bool = false
     @State private var showingRestartRequired: Bool = false
@@ -76,9 +84,9 @@ struct OnboardingView: View {
         return workspaces.first
     }
 
-    private var currentHistoryImportReceipt: MonarchImportReceipt? {
+    private var currentHistoryImportResult: HistoryImportResult? {
         guard let historyImportResult, historyImportResult.workspaceID == currentWorkspace?.id else { return nil }
-        return historyImportResult.receipt
+        return historyImportResult
     }
     
     private var isICloudBootstrapping: Bool {
@@ -219,14 +227,14 @@ struct OnboardingView: View {
             )
             .presentationDetents([.large])
         }
-        .appSheet(item: $historyImportWorkspace) { workspace in
+        .appSheet(item: $historyImportRoute) { route in
             NavigationStack {
-                MonarchImportView(workspace: workspace, isOnboarding: true) { receipt in
+                HistoryImportView(source: route.source, workspace: route.workspace, isOnboarding: true) { receipt in
                     if let receipt {
-                        historyImportResult = (workspace.id, receipt)
+                        historyImportResult = (route.workspace.id, route.source, receipt)
                     }
                     historyChoice = .startFresh
-                    historyImportWorkspace = nil
+                    historyImportRoute = nil
                     goNext()
                 }
             }
@@ -340,7 +348,8 @@ struct OnboardingView: View {
             if let ws = currentWorkspace {
                 OnboardingCategoriesStep(
                     workspace: ws,
-                    importedCategoryCount: currentHistoryImportReceipt?.createdCategoryCount ?? 0,
+                    importedCategoryCount: currentHistoryImportResult?.receipt.createdCategoryCount ?? 0,
+                    importedFrom: currentHistoryImportResult?.source.displayName,
                     navigationButtons: navigationButtons
                 )
             } else {
@@ -356,7 +365,8 @@ struct OnboardingView: View {
             if let ws = currentWorkspace {
                 OnboardingCardsStep(
                     workspace: ws,
-                    importedCardCount: currentHistoryImportReceipt?.createdCardCount ?? 0,
+                    importedCardCount: currentHistoryImportResult?.receipt.createdCardCount ?? 0,
+                    importedFrom: currentHistoryImportResult?.source.displayName,
                     navigationButtons: navigationButtons
                 )
             } else {
@@ -429,8 +439,8 @@ struct OnboardingView: View {
                 selectedWorkspaceID = (workspaces.first?.id.uuidString ?? "")
             }
 
-            if historyChoice == .monarch {
-                openHistoryImport()
+            if let source = historyChoice.importSource {
+                openHistoryImport(source: source)
                 return
             }
             
@@ -455,7 +465,7 @@ struct OnboardingView: View {
         }
     }
 
-    private func openHistoryImport() {
+    private func openHistoryImport(source: HistoryImportSource) {
         guard let workspaceID = UUID(uuidString: selectedWorkspaceID),
               let workspace = workspaces.first(where: { $0.id == workspaceID }) else {
             showingMissingWorkspaceAlert = true
@@ -463,7 +473,7 @@ struct OnboardingView: View {
         }
         do {
             try modelContext.save()
-            historyImportWorkspace = workspace
+            historyImportRoute = HistoryImportRoute(workspace: workspace, source: source)
         } catch {
             showingHistoryImportSaveError = true
         }
@@ -1046,6 +1056,7 @@ private struct OnboardingCategoriesStep: View {
     
     let workspace: Workspace
     let importedCategoryCount: Int
+    let importedFrom: String?
     let navigationButtons: OnboardingNavigationButtons
     
     @Environment(\.modelContext) private var modelContext
@@ -1071,9 +1082,10 @@ private struct OnboardingCategoriesStep: View {
     @State private var showingCategoryDeleteConfirm: Bool = false
     @State private var pendingCategoryDelete: (() -> Void)? = nil
     
-    init(workspace: Workspace, importedCategoryCount: Int, navigationButtons: OnboardingNavigationButtons) {
+    init(workspace: Workspace, importedCategoryCount: Int, importedFrom: String?, navigationButtons: OnboardingNavigationButtons) {
         self.workspace = workspace
         self.importedCategoryCount = importedCategoryCount
+        self.importedFrom = importedFrom
         self.navigationButtons = navigationButtons
         let workspaceID = workspace.id
         _categories = Query(
@@ -1101,8 +1113,8 @@ private struct OnboardingCategoriesStep: View {
                     header.subtitleRow
                 }
 
-                if importedCategoryCount > 0 {
-                    Label("\(importedCategoryCount) from Monarch", systemImage: "checkmark.circle")
+                if let importedFrom, importedCategoryCount > 0 {
+                    Label("\(importedCategoryCount) from \(importedFrom)", systemImage: "checkmark.circle")
                         .foregroundStyle(.secondary)
                         .accessibilityIdentifier("onboarding.history.importedCategories")
                 }
@@ -1177,6 +1189,7 @@ private struct OnboardingCardsStep: View {
     
     let workspace: Workspace
     let importedCardCount: Int
+    let importedFrom: String?
     let navigationButtons: OnboardingNavigationButtons
     
     @Environment(\.modelContext) private var modelContext
@@ -1202,9 +1215,10 @@ private struct OnboardingCardsStep: View {
     @State private var showingCardDeleteConfirm: Bool = false
     @State private var pendingCardDelete: (() -> Void)? = nil
     
-    init(workspace: Workspace, importedCardCount: Int, navigationButtons: OnboardingNavigationButtons) {
+    init(workspace: Workspace, importedCardCount: Int, importedFrom: String?, navigationButtons: OnboardingNavigationButtons) {
         self.workspace = workspace
         self.importedCardCount = importedCardCount
+        self.importedFrom = importedFrom
         self.navigationButtons = navigationButtons
         let workspaceID = workspace.id
         _cards = Query(
@@ -1268,8 +1282,8 @@ private struct OnboardingCardsStep: View {
                     .padding(.bottom, 14)
             }
 
-            if importedCardCount > 0 {
-                Label("\(importedCardCount) from Monarch", systemImage: "checkmark.circle")
+            if let importedFrom, importedCardCount > 0 {
+                Label("\(importedCardCount) from \(importedFrom)", systemImage: "checkmark.circle")
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .accessibilityIdentifier("onboarding.history.importedCards")

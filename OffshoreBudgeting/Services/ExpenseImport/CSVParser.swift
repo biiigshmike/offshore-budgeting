@@ -38,7 +38,11 @@ nonisolated enum CSVParserError: LocalizedError {
 
 nonisolated struct CSVParser {
 
-    static func parse(url: URL) throws -> ParsedCSV {
+    static func parse(url: URL, delimiter: Character = ",") throws -> ParsedCSV {
+        try parse(contents: readContents(url: url), delimiter: delimiter)
+    }
+
+    static func readContents(url: URL) throws -> String {
         let didStartAccessing = url.startAccessingSecurityScopedResource()
         defer {
             if didStartAccessing {
@@ -56,12 +60,12 @@ nonisolated struct CSVParser {
             throw CSVParserError.unreadableFile
         }
 
-        return try parse(contents: content)
+        return content
     }
 
-    static func parse(contents: String) throws -> ParsedCSV {
+    static func parse(contents: String, delimiter: Character = ",") throws -> ParsedCSV {
         let contents = contents.hasPrefix("\u{FEFF}") ? contents.dropFirst() : contents[...]
-        let records = readRecords(contents)
+        let records = readRecords(contents, delimiter: delimiter)
         guard let header = records.first else { throw CSVParserError.empty }
         guard !header.isMalformed else { throw CSVParserError.malformedHeader }
 
@@ -99,7 +103,7 @@ nonisolated struct CSVParser {
         let isMalformed: Bool
     }
 
-    private static func readRecords(_ contents: Substring) -> [Record] {
+    private static func readRecords(_ contents: Substring, delimiter: Character) -> [Record] {
         var records: [Record] = []
         var fields: [String] = []
         var field = ""
@@ -140,7 +144,7 @@ nonisolated struct CSVParser {
                 }
             } else if character.isNewline {
                 finishRecord()
-            } else if character == "," {
+            } else if character == delimiter {
                 finishField()
             } else if character == "\"", state == .unquoted, field.allSatisfy(\.isWhitespace) {
                 field = ""

@@ -35,7 +35,7 @@ struct BudgetDeletionServiceTests {
         return try ModelContainer(for: makeSchema(), configurations: config)
     }
 
-    @Test func deleteBudgetAndGeneratedPlannedExpenses_persistsAcrossContainerReload() throws {
+    @Test func deleteBudgetAndGeneratedPlannedExpenses_preservesImportedActualsAcrossContainerReload() throws {
         let storeURL = FileManager.default.temporaryDirectory.appendingPathComponent("BudgetDeletionServiceTests-\(UUID().uuidString).store")
         defer { try? FileManager.default.removeItem(at: storeURL) }
 
@@ -54,10 +54,21 @@ struct BudgetDeletionServiceTests {
             workspace: workspace,
             sourceBudgetID: budget.id
         )
+        let importedActual = PlannedExpense(
+            title: "Utilities",
+            plannedAmount: 120,
+            actualAmount: 115,
+            expenseDate: budgetStart,
+            workspace: workspace,
+            sourceBudgetID: budget.id,
+            recordedImportPayee: "City Utilities"
+        )
+        let importedActualID = importedActual.id
 
         initialContext.insert(workspace)
         initialContext.insert(budget)
         initialContext.insert(plannedExpense)
+        initialContext.insert(importedActual)
         try initialContext.save()
 
         try BudgetDeletionService.deleteBudgetAndGeneratedPlannedExpenses(
@@ -69,6 +80,9 @@ struct BudgetDeletionServiceTests {
         let reloadedContext = ModelContext(reloadedContainer)
 
         #expect(try reloadedContext.fetch(FetchDescriptor<Budget>()).isEmpty)
-        #expect(try reloadedContext.fetch(FetchDescriptor<PlannedExpense>()).isEmpty)
+        let remaining = try reloadedContext.fetch(FetchDescriptor<PlannedExpense>())
+        #expect(remaining.map(\.id) == [importedActualID])
+        #expect(remaining.first?.actualAmount == 115)
+        #expect(remaining.first?.recordedImportPayee == "City Utilities")
     }
 }

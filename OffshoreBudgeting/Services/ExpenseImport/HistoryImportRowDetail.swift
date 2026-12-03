@@ -1,8 +1,8 @@
 import SwiftUI
 
-struct MonarchImportRowDetail: View {
-    let review: MonarchImportReview
-    let row: MonarchImportRow
+struct HistoryImportRowDetail: View {
+    let review: HistoryImportReview
+    let row: HistoryImportRow
 
     var body: some View {
         let status = review.item(for: row).status
@@ -13,8 +13,10 @@ struct MonarchImportRowDetail: View {
                 if !row.amountText.isEmpty { LabeledContent("Amount", value: row.amountText) }
                 if !row.account.isEmpty { LabeledContent("Account", value: row.account) }
                 if !row.category.isEmpty { LabeledContent("Category", value: row.category) }
+                if !row.categoryGroup.isEmpty { LabeledContent("Category Group", value: row.categoryGroup) }
                 if !row.originalDescription.isEmpty { LabeledContent("Original Description", value: row.originalDescription) }
-                if !row.notes.isEmpty { LabeledContent("Notes", value: row.notes) }
+                if !row.notes.isEmpty { LabeledContent(review.source == .ynab ? "Memo" : "Notes", value: row.notes) }
+                if !row.clearingStatus.isEmpty { LabeledContent("Clearing Status", value: row.clearingStatus) }
                 if !row.tags.isEmpty { LabeledContent("Tags", value: row.tags) }
             }
 
@@ -24,22 +26,23 @@ struct MonarchImportRowDetail: View {
                 switch status {
                 case .ready, .needsAccount, .needsCategory, .needsClassification, .possibleDuplicate:
                     if status == .needsAccount {
-                        MonarchImportMappingPicker(review: review, name: row.account, isAccount: true)
+                        HistoryImportMappingPicker(review: review, field: .account(row.account))
                     }
                     if status == .needsCategory {
-                        MonarchImportMappingPicker(review: review, name: row.category, isAccount: false)
+                        HistoryImportMappingPicker(review: review, field: .category(.init(row: row)))
                     }
                     Picker("Transaction type", selection: classification) {
                         if review.kind(for: row) == nil {
-                            Text("Choose a type").tag(nil as MonarchImportKind?)
+                            Text("Choose a type").tag(nil as HistoryImportKind?)
                         }
                         if let amount = row.amount, amount < 0 {
-                            Text("Purchase").tag(Optional(MonarchImportKind.purchase))
+                            Text("Purchase").tag(Optional(HistoryImportKind.purchase))
                         } else {
-                            Text("Refund").tag(Optional(MonarchImportKind.refund))
-                            Text("Income").tag(Optional(MonarchImportKind.income))
+                            Text("Refund").tag(Optional(HistoryImportKind.refund))
+                            Text("Income").tag(Optional(HistoryImportKind.income))
                         }
                     }
+                    .accessibilityIdentifier(review.source.accessibilityID("transactionType"))
                     if status == .possibleDuplicate {
                         Button("Keep This Transaction") { review.acceptPossibleDuplicate(row) }
                     }
@@ -49,7 +52,7 @@ struct MonarchImportRowDetail: View {
                 case .conflictingID:
                     Text("More than one transaction in the file uses this ID. Check the source file and try again.")
                         .foregroundStyle(.secondary)
-                case .duplicate, .invalid, .transfer, .skippedAccount:
+                case .duplicate, .invalid, .transfer, .skippedAccount, .openingBalance, .splitParent, .unsupportedSplit:
                     EmptyView()
                 }
             }
@@ -58,7 +61,7 @@ struct MonarchImportRowDetail: View {
         .navigationTitle(row.merchant.isEmpty ? String(localized: "Transaction") : row.merchant)
     }
 
-    private var classification: Binding<MonarchImportKind?> {
+    private var classification: Binding<HistoryImportKind?> {
         Binding(
             get: { review.kind(for: row) },
             set: { if let kind = $0 { review.setKind(kind, for: row) } }

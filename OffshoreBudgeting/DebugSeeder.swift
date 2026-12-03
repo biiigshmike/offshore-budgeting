@@ -56,6 +56,7 @@ enum DebugSeeder {
             StartupDiagnostics.log("seed save and validation succeeded workspaceID=\(workspaceID)")
             _ = ensureDebugImportSampleCSV(modelContext: context)
             _ = ensureDebugMonarchImportSampleCSV()
+            _ = ensureDebugYNABImportSampleArchive()
             return workspaceID
         } catch {
             context.rollback()
@@ -85,6 +86,19 @@ enum DebugSeeder {
         guard isScreenshotModeEnabledForDebugTools else { return nil }
 
         return writeDebugImportCSV(monarchImportSampleCSV, fileName: "Monarch Sample.csv")
+    }
+
+    static func ensureDebugYNABImportSampleArchive() -> URL? {
+        guard isScreenshotModeEnabledForDebugTools else { return nil }
+
+        do {
+            let url = try applicationSupportDirectory().appendingPathComponent(YNABImportTestFixture.fullExportFileName)
+            try YNABImportTestFixture.fullExportArchive().write(to: url, options: .atomic)
+            return url
+        } catch {
+            StartupDiagnostics.log("DebugSeeder failed to write the YNAB sample: \(error)")
+            return nil
+        }
     }
 
     private static func writeDebugImportCSV(_ csv: String, fileName: String) -> URL? {

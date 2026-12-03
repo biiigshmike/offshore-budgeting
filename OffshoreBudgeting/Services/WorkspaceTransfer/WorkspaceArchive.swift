@@ -227,6 +227,7 @@ struct PlannedExpensePayload: Codable, Equatable {
     var categoryID: UUID?
     var sourcePresetID: UUID?
     var sourceBudgetID: UUID?
+    var recordedImportPayee: String? = nil
 }
 
 struct VariableExpensePayload: Codable, Equatable {

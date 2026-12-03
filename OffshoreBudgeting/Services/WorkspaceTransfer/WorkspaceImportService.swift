@@ -218,7 +218,8 @@ struct WorkspaceImportService {
                     card: object(payload.cardID, in: cardsByOldID),
                     category: object(payload.categoryID, in: categoriesByOldID),
                     sourcePresetID: payload.sourcePresetID.flatMap { presetIDMap[$0] },
-                    sourceBudgetID: payload.sourceBudgetID.flatMap { budgetIDMap[$0] }
+                    sourceBudgetID: payload.sourceBudgetID.flatMap { budgetIDMap[$0] },
+                    recordedImportPayee: payload.recordedImportPayee
                 )
                 modelContext.insert(plannedExpense)
                 plannedExpensesByOldID[payload.id] = plannedExpense

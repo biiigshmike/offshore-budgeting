@@ -135,6 +135,7 @@ struct WorkspaceTransferServiceTests {
         let context = try makeContext()
         let source = try seedTransferWorkspace(in: context)
         let sourceWorkspace = source.workspace
+        source.plannedExpense.recordedImportPayee = "Apartment LLC"
         let plan = try #require(sourceWorkspace.incomes?.first)
         let receipt = Income(source: "Bank deposit", amount: 1_930, date: date(2026, 6, 14),
                              isPlanned: false, workspace: sourceWorkspace, sourcePlannedIncomeID: plan.id)
@@ -218,6 +219,7 @@ struct WorkspaceTransferServiceTests {
         #expect(importedPlanned.category?.id == importedCategory.id)
         #expect(importedPlanned.sourcePresetID == importedPreset.id)
         #expect(importedPlanned.sourceBudgetID == importedBudget.id)
+        #expect(importedPlanned.recordedImportPayee == "Apartment LLC")
 
         let importedVariableExpenses = try fetchAll(VariableExpense.self, in: context).filter { $0.workspace?.id == imported.id }
         let importedVariable = try #require(importedVariableExpenses.first)
@@ -347,6 +349,7 @@ struct WorkspaceTransferServiceTests {
         #expect(decoded.schemaVersion == 1)
         #expect(decoded.selectedSections.contains(.marinaAliases))
         #expect(decoded.assistantAliasRules.count == 1)
+        #expect(decoded.plannedExpenses.first?.recordedImportPayee == nil)
 
         let importer = WorkspaceImportService()
         let preview = try importer.preview(for: decoded)

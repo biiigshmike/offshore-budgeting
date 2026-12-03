@@ -1,0 +1,287 @@
+import SwiftData
+import SwiftUI
+import UniformTypeIdentifiers
+
+struct HistoryImportView: View {
+    let source: HistoryImportSource
+    let workspace: Workspace
+    let isOnboarding: Bool
+    let onFinish: (HistoryImportReceipt?) -> Void
+
+    @Environment(\.modelContext) private var modelContext
+    @State private var review: HistoryImportReview?
+    @State private var receipt: HistoryImportReceipt?
+    @State private var fileName: String?
+    @State private var isChoosingFile = false
+    @State private var isLoading = false
+    @State private var isConfirming = false
+    @State private var errorMessage: String?
+    @State private var dateOrderFiles: [URL] = []
+    @State private var loadedFiles: [URL] = []
+    @State private var loadedDateOrder: YNABRegisterImportParser.DateOrder?
+    @State private var planFileName: String?
+    @State private var registerFileName: String?
+    @State private var isAddingCompanion = false
+    @State private var isChoosingDateOrder = false
+
+    var body: some View {
+        let items = review.map { review in review.rows.map { review.item(for: $0) } } ?? []
+        let readyCount = items.count(where: { $0.status == .ready })
+        let suggestions = review?.recurringSuggestions(from: items) ?? []
+        let planning = review.flatMap { review in
+            review.ynabBudgets?.request(review: review, items: items, suggestions: suggestions)
+        }
+
+        List {
+            if let receipt {
+                HistoryImportReceiptSection(source: source, receipt: receipt, workspaceName: workspace.name)
+            } else {
+                fileSection
+
+                if let review {
+                    HistoryImportReviewSections(review: review, items: items)
+                    if let plan = review.ynabBudgets, let planning {
+                        YNABPlanningReviewSections(plan: plan, review: review, items: items, suggestions: suggestions, request: planning)
+                    }
+                }
+            }
+        }
+        .listStyle(.insetGrouped)
+        .navigationTitle(source.navigationTitle)
+        .toolbar {
+            if receipt == nil {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel") { onFinish(nil) }
+                        .accessibilityIdentifier(source.accessibilityID(isOnboarding ? "skip" : "cancel"))
+                }
+            }
+
+            ToolbarItem(placement: .confirmationAction) {
+                if let receipt {
+                    Button {
+                        onFinish(receipt)
+                    } label: {
+                        Text(isOnboarding ? "Continue Setup" : "Done")
+                    }
+                    .tint(.accentColor)
+                    .glassProminentButtonStyleCompat()
+                    .accessibilityIdentifier(source.accessibilityID("continue"))
+                } else {
+                    Button("Import") { isConfirming = true }
+                        .disabled(isLoading || (readyCount == 0 && planning?.hasChanges != true))
+                        .tint(.accentColor)
+                        .glassProminentButtonStyleCompat()
+                        .accessibilityIdentifier(source.accessibilityID("commit"))
+                }
+            }
+        }
+        .fileImporter(isPresented: $isChoosingFile, allowedContentTypes: source.allowedContentTypes,
+                      allowsMultipleSelection: source == .ynab) { result in
+            let add = isAddingCompanion
+            isAddingCompanion = false
+            switch result {
+            case .success(let urls):
+                load(add ? loadedFiles + urls : urls, dateOrder: add ? loadedDateOrder : nil)
+            case .failure(let error):
+                errorMessage = error.localizedDescription
+            }
+        }
+        #if OFFSHORE_SCREENSHOTS
+        .onAppear(perform: preloadScreenshotSample)
+        #endif
+        .alert("Choose the YNAB date format", isPresented: $isChoosingDateOrder) {
+            Button("Month / Day / Year") { chooseDateOrder(.monthDayYear) }
+            Button("Day / Month / Year") { chooseDateOrder(.dayMonthYear) }
+            Button("Cancel", role: .cancel) { dateOrderFiles = [] }
+        } message: {
+            Text("Choose the date order used by your YNAB plan to read dates like 04/05/2026.")
+        }
+        .alert("Couldn’t import history", isPresented: isShowingError) {
+            Button("OK", role: .cancel) { }
+        } message: {
+            Text(errorMessage ?? "")
+        }
+        .alert(planning == nil ? String(localized: "Import selected transactions?") : String(localized: "Import selected history and budgets?"), isPresented: $isConfirming) {
+            Button("Import") { commit(items: items, planning: planning) }
+            Button("Cancel", role: .cancel) { }
+        } message: {
+            Text(confirmationMessage(entries: items.compactMap(\.entry), planning: planning))
+        }
+    }
+
+    private var fileSection: some View {
+        Section {
+            LabeledContent("Import into", value: workspace.name)
+            if let fileName {
+                LabeledContent("File", value: fileName)
+            }
+            if source == .ynab {
+                if let planFileName, planFileName != fileName { LabeledContent("Plan", value: planFileName) }
+                if let registerFileName, registerFileName != fileName { LabeledContent("Register", value: registerFileName) }
+            }
+            if let range = review?.dateRange {
+                LabeledContent("Date range") {
+                    Text(range.lowerBound..<range.upperBound, format: Date.IntervalFormatStyle(date: .abbreviated))
+                }
+            }
+            if isLoading {
+                ProgressView(source == .monarch ? "Reading CSV…" : "Reading YNAB export…")
+            } else {
+                Button(loadedFiles.isEmpty ? "Choose File" : "Choose Another File", systemImage: "doc", action: chooseFile)
+                    .accessibilityIdentifier(source.accessibilityID("chooseFile"))
+                if source == .ynab, loadedFiles.count == 1, loadedFiles.first?.pathExtension.lowercased() != "zip",
+                   (planFileName == nil) != (registerFileName == nil) {
+                    Button(planFileName == nil ? "Add Plan File" : "Add Register File", systemImage: "plus") {
+                        isAddingCompanion = true
+                        isChoosingFile = true
+                    }
+                }
+            }
+            Link(source.exportHelpTitle, destination: source.exportHelpURL)
+        } footer: {
+            Text(source.exportInstructions)
+        }
+    }
+
+    private var isShowingError: Binding<Bool> {
+        Binding(
+            get: { errorMessage != nil },
+            set: { if !$0 { errorMessage = nil } }
+        )
+    }
+
+    private func confirmationMessage(entries: [HistoryImportService.Entry], planning: YNABBudgetImportReview.Request?) -> String {
+        if let planning {
+            let updated = planning.months.count - planning.creates
+            var changes = [String(localized: "Import into \(workspace.name).")]
+            if !entries.isEmpty {
+                changes[0] = String(localized: "Import \(entries.count) transactions into \(workspace.name).")
+            }
+            if planning.creates > 0 {
+                changes.append(String(localized: "Create \(planning.creates) budgets."))
+            }
+            if updated > 0 {
+                changes.append(String(localized: "Apply changes to \(updated) existing budgets."))
+            }
+            if planning.limitCount > 0 {
+                changes.append(String(localized: "Apply \(planning.limitCount) limits."))
+            }
+            if planning.presets.count == 1 {
+                changes.append(String(localized: "Assign 1 preset."))
+            } else if planning.presets.count > 1 {
+                changes.append(String(localized: "Assign \(planning.presets.count) presets."))
+            }
+            return changes.joined(separator: " ")
+        }
+        let cards = Self.creations(in: entries.map(\.card))
+        let categories = Self.creations(in: entries.compactMap(\.category))
+        return String(localized: "Import \(entries.count) transactions into \(workspace.name) and create \(cards) cards and \(categories) categories.")
+    }
+
+    private static func creations(in targets: [HistoryImportService.Target]) -> Int {
+        let names = targets.compactMap { target -> String? in
+            guard case .create(let name) = target else { return nil }
+            return HistoryImportService.normalizedName(name)
+        }
+        return Set(names).count
+    }
+
+    private func chooseFile() {
+        #if DEBUG
+        let arguments = ProcessInfo.processInfo.arguments
+        if UITestSupport.isEnabled {
+            do {
+                if source == .ynab, arguments.contains("-uiTestUseYNABFullExportFixture") {
+                    load([try YNABImportTestFixture.fullExportFileURL()])
+                    return
+                }
+                let fixtureArgument = source == .monarch ? "-uiTestUseMonarchImportFixture" : "-uiTestUseYNABImportFixture"
+                if arguments.contains(fixtureArgument) {
+                    let url = try source == .monarch ? MonarchImportTestFixture.fileURL() : YNABImportTestFixture.fileURL()
+                    load([url])
+                    return
+                }
+            } catch {
+                errorMessage = error.localizedDescription
+                return
+            }
+        }
+        #endif
+
+        isAddingCompanion = false
+        isChoosingFile = true
+    }
+
+    #if OFFSHORE_SCREENSHOTS
+    private func preloadScreenshotSample() {
+        guard review == nil, !isLoading, dateOrderFiles.isEmpty else { return }
+        switch source {
+        case .monarch:
+            if let url = DebugSeeder.ensureDebugMonarchImportSampleCSV() { load([url]) }
+        case .ynab:
+            if let url = DebugSeeder.ensureDebugYNABImportSampleArchive() { load([url]) }
+        }
+    }
+    #endif
+
+    private func chooseDateOrder(_ dateOrder: YNABRegisterImportParser.DateOrder) {
+        let urls = dateOrderFiles
+        dateOrderFiles = []
+        load(urls, dateOrder: dateOrder)
+    }
+
+    private func load(_ urls: [URL], dateOrder: YNABRegisterImportParser.DateOrder? = nil) {
+        guard let first = urls.first, !isLoading else { return }
+        isLoading = true
+        let source = source
+        Task {
+            defer { isLoading = false }
+            do {
+                let files = try await Task.detached {
+                    switch source {
+                    case .monarch:
+                        try YNABImportFiles(
+                            transactions: MonarchCSVImportParser.parse(url: first), planRows: [],
+                            registerFileName: nil, planFileName: nil
+                        )
+                    case .ynab:
+                        try YNABExportImportParser.parse(urls: urls, dateOrder: dateOrder)
+                    }
+                }.value
+                let snapshot = try HistoryImportService.load(workspaceID: workspace.id, container: modelContext.container)
+                review = HistoryImportReview(
+                    source: source, rows: files.transactions, snapshot: snapshot,
+                    ynabPlan: files.planFileName == nil ? nil : files.planRows
+                )
+                fileName = urls.count == 1 ? first.lastPathComponent : nil
+                loadedFiles = urls
+                loadedDateOrder = dateOrder
+                planFileName = files.planFileName
+                registerFileName = files.registerFileName
+            } catch YNABRegisterImportParser.ParseError.ambiguousDateOrder {
+                dateOrderFiles = urls
+                isChoosingDateOrder = true
+            } catch {
+                errorMessage = error.localizedDescription
+            }
+        }
+    }
+
+    private func commit(items: [HistoryImportReview.Item], planning: YNABBudgetImportReview.Request?) {
+        let entries = items.compactMap(\.entry)
+        guard !entries.isEmpty || planning?.hasChanges == true else { return }
+
+        do {
+            let result = try HistoryImportService.commit(
+                source: source,
+                workspaceID: workspace.id,
+                container: modelContext.container,
+                entries: entries,
+                ynabPlanning: planning
+            )
+            receipt = HistoryImportReceipt(result: result, items: items, includesPlanning: planning != nil)
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+    }
+}

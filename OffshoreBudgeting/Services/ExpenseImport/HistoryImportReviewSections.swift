@@ -1,8 +1,8 @@
 import SwiftUI
 
-struct MonarchImportReviewSections: View {
-    let review: MonarchImportReview
-    let items: [MonarchImportReview.Item]
+struct HistoryImportReviewSections: View {
+    let review: HistoryImportReview
+    let items: [HistoryImportReview.Item]
 
     @State private var categoriesExpanded = false
     @State private var readyExpanded = false
@@ -17,13 +17,13 @@ struct MonarchImportReviewSections: View {
             Section("Needs Attention (\(attention.count))") {
                 groupedRows(attention)
             }
-            .accessibilityIdentifier("monarchImport.needsAttention")
+            .accessibilityIdentifier(review.source.accessibilityID("needsAttention"))
         }
 
         if !review.accounts.isEmpty {
             Section("Match Accounts to Cards") {
                 ForEach(review.accounts, id: \.self) { account in
-                    MonarchImportMappingPicker(review: review, name: account, isAccount: true)
+                    HistoryImportMappingPicker(review: review, field: .account(account))
                 }
             }
         }
@@ -36,8 +36,8 @@ struct MonarchImportReviewSections: View {
                 )
 
                 if categoriesExpanded {
-                    ForEach(review.categories, id: \.self) { category in
-                        MonarchImportMappingPicker(review: review, name: category, isAccount: false)
+                    ForEach(review.categories) { category in
+                        HistoryImportMappingPicker(review: review, field: .category(category))
                     }
                 }
             }
@@ -49,7 +49,7 @@ struct MonarchImportReviewSections: View {
                     title: String(localized: "Ready to Import (\(ready.count))"),
                     isExpanded: $readyExpanded
                 )
-                .accessibilityIdentifier("monarchImport.ready")
+                .accessibilityIdentifier(review.source.accessibilityID("ready"))
 
                 if readyExpanded {
                     groupedRows(ready)
@@ -63,7 +63,7 @@ struct MonarchImportReviewSections: View {
                     title: String(localized: "Skipped (\(skipped.count))"),
                     isExpanded: $skippedExpanded
                 )
-                .accessibilityIdentifier("monarchImport.skipped")
+                .accessibilityIdentifier(review.source.accessibilityID("skipped"))
 
                 if skippedExpanded {
                     groupedRows(skipped)
@@ -72,7 +72,7 @@ struct MonarchImportReviewSections: View {
         }
     }
 
-    private func groupedRows(_ items: [MonarchImportReview.Item]) -> some View {
+    private func groupedRows(_ items: [HistoryImportReview.Item]) -> some View {
         let groups = Dictionary(grouping: items, by: \.row.account)
         let accounts = groups.keys.sorted { $0.localizedStandardCompare($1) == .orderedAscending }
         return ForEach(accounts, id: \.self) { account in
@@ -93,9 +93,9 @@ struct MonarchImportReviewSections: View {
         }
     }
 
-    private func rowLink(_ item: MonarchImportReview.Item) -> some View {
+    private func rowLink(_ item: HistoryImportReview.Item) -> some View {
         NavigationLink {
-            MonarchImportRowDetail(review: review, row: item.row)
+            HistoryImportRowDetail(review: review, row: item.row)
         } label: {
             VStack(alignment: .leading, spacing: 4) {
                 LabeledContent {

@@ -1,15 +1,19 @@
 import Foundation
 
-struct MonarchImportReceipt {
+struct HistoryImportReceipt {
     let importedCount: Int
     let cardCount: Int
     let categoryCount: Int
     let createdCardCount: Int
     let createdCategoryCount: Int
     let dateRange: ClosedRange<Date>?
-    let skippedCounts: [MonarchImportReview.Status: Int]
+    let skippedCounts: [HistoryImportReview.Status: Int]
+    let result: HistoryImportService.Receipt
+    let includesPlanning: Bool
 
-    init(result: MonarchImportService.Receipt, items: [MonarchImportReview.Item]) {
+    init(result: HistoryImportService.Receipt, items: [HistoryImportReview.Item], includesPlanning: Bool = false) {
+        self.result = result
+        self.includesPlanning = includesPlanning
         importedCount = result.importedCount
         cardCount = result.cardCount
         categoryCount = result.categoryCount
@@ -21,7 +25,7 @@ struct MonarchImportReceipt {
         }
         dateRange = importedDates.min().flatMap { first in importedDates.max().map { first...$0 } }
 
-        var counts: [MonarchImportReview.Status: Int] = [:]
+        var counts: [HistoryImportReview.Status: Int] = [:]
         for item in items where !result.importedRowIDs.contains(item.id) {
             if result.duplicateRowIDs.contains(item.id) {
                 counts[.duplicate, default: 0] += 1

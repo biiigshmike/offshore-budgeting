@@ -187,32 +187,18 @@ struct ManagePresetsForBudgetSheet: View {
             modelContext.delete(link)
         }
         
-        // 2) Delete planned expenses that were generated for THIS budget from THIS preset
-        deleteGeneratedPlannedExpenses(budgetID: budget.id, presetID: preset.id)
+        try? BudgetPlannedExpenseCleanupService.deleteGeneratedExpenses(
+            forUnlinkedPresetID: preset.id,
+            budgetID: budget.id,
+            workspaceID: workspace.id,
+            modelContext: modelContext
+        )
 
         Task {
             await LocalNotificationService.syncFromUserDefaultsIfPossible(
                 modelContext: modelContext,
                 workspaceID: workspace.id
             )
-        }
-    }
-    
-    private func deleteGeneratedPlannedExpenses(budgetID: UUID, presetID: UUID) {
-        let descriptor = FetchDescriptor<PlannedExpense>(
-            predicate: #Predicate { expense in
-                expense.sourceBudgetID == budgetID &&
-                expense.sourcePresetID == presetID
-            }
-        )
-        
-        do {
-            let matches = try modelContext.fetch(descriptor)
-            for expense in matches {
-                PlannedExpenseDeletionService.delete(expense, modelContext: modelContext)
-            }
-        } catch {
-            // Intentionally ignore fetch errors for now.
         }
     }
     

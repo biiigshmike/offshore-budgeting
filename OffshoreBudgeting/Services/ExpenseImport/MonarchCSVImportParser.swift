@@ -1,53 +1,5 @@
 import Foundation
 
-nonisolated enum MonarchImportKind: String, CaseIterable, Hashable, Sendable {
-    case purchase
-    case refund
-    case income
-}
-
-nonisolated enum MonarchImportDisposition: Equatable, Sendable {
-    case ready(MonarchImportKind)
-    case needsClassification
-    case invalid
-    case transfer
-}
-
-nonisolated enum MonarchImportValidationIssue: Equatable, Sendable {
-    case malformedRecord
-    case missingAccount
-    case invalidDate
-    case invalidAmount
-    case missingMerchant
-
-    var message: String {
-        switch self {
-        case .malformedRecord: String(localized: "The CSV fields in this row could not be read.")
-        case .missingAccount: String(localized: "The source account is missing.")
-        case .invalidDate: String(localized: "The transaction date is missing or invalid.")
-        case .invalidAmount: String(localized: "The transaction amount is invalid or zero.")
-        case .missingMerchant: String(localized: "The merchant and original description are both missing.")
-        }
-    }
-}
-
-nonisolated struct MonarchImportRow: Identifiable, Equatable, Sendable {
-    let id: Int
-    let account: String
-    let date: Date?
-    let amount: Decimal?
-    let merchant: String
-    let category: String
-    let originalDescription: String
-    let notes: String
-    let tags: String
-    let sourceID: String?
-    let disposition: MonarchImportDisposition
-    let dateText: String
-    let amountText: String
-    let validationIssue: MonarchImportValidationIssue?
-}
-
 nonisolated enum MonarchCSVImportParser {
     enum ParseError: LocalizedError, Equatable {
         case balanceExport
@@ -69,11 +21,11 @@ nonisolated enum MonarchCSVImportParser {
         }
     }
 
-    static func parse(url: URL) throws -> [MonarchImportRow] {
+    static func parse(url: URL) throws -> [HistoryImportRow] {
         try parse(csv: CSVParser.parse(url: url))
     }
 
-    static func parse(csv: ParsedCSV) throws -> [MonarchImportRow] {
+    static func parse(csv: ParsedCSV) throws -> [HistoryImportRow] {
         let headers = csv.headers.map(normalized)
         if headers.contains("balance"), !headers.contains("amount") {
             throw ParseError.balanceExport
@@ -137,7 +89,7 @@ nonisolated enum MonarchCSVImportParser {
         malformed: Bool,
         columns: Columns,
         dates: DateReader
-    ) -> MonarchImportRow {
+    ) -> HistoryImportRow {
         func value(_ index: Int?) -> String {
             guard let index, fields.indices.contains(index) else { return "" }
             return fields[index].trimmingCharacters(in: .whitespacesAndNewlines)
@@ -155,8 +107,8 @@ nonisolated enum MonarchCSVImportParser {
         let tags = value(columns.tags)
         let sourceID = value(columns.id)
 
-        let validationIssue: MonarchImportValidationIssue?
-        let disposition: MonarchImportDisposition
+        let validationIssue: HistoryImportValidationIssue?
+        let disposition: HistoryImportDisposition
         if malformed {
             validationIssue = .malformedRecord
             disposition = .invalid
@@ -180,7 +132,7 @@ nonisolated enum MonarchCSVImportParser {
             disposition = .invalid
         }
 
-        return MonarchImportRow(
+        return HistoryImportRow(
             id: id,
             account: account,
             date: date,
@@ -204,7 +156,7 @@ nonisolated enum MonarchCSVImportParser {
         merchant: String,
         originalDescription: String,
         tags: String
-    ) -> MonarchImportDisposition {
+    ) -> HistoryImportDisposition {
         let category = normalized(category)
         if category == "transfer" || category == "credit card payment" {
             return .transfer

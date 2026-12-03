@@ -4,6 +4,15 @@ enum OnboardingHistoryChoice: String {
     case unselected
     case startFresh
     case monarch
+    case ynab
+
+    var importSource: HistoryImportSource? {
+        switch self {
+        case .unselected, .startFresh: nil
+        case .monarch: .monarch
+        case .ynab: .ynab
+        }
+    }
 }
 
 enum OnboardingResetService {

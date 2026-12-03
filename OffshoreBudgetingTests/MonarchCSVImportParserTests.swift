@@ -104,7 +104,7 @@ struct MonarchCSVImportParserTests {
         #expect(csv.malformedRowIndices.isEmpty)
     }
 
-    private func parse(_ contents: String) throws -> [MonarchImportRow] {
+    private func parse(_ contents: String) throws -> [HistoryImportRow] {
         try MonarchCSVImportParser.parse(csv: CSVParser.parse(contents: contents))
     }
 }

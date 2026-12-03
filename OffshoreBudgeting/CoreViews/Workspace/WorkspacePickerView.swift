@@ -24,7 +24,7 @@ struct WorkspacePickerView: View {
         case editWorkspace(Workspace)
         case exportWorkspace(Workspace)
         case importPreview(WorkspaceImportPreview)
-        case importHistory(Workspace)
+        case importHistory(Workspace, HistoryImportSource)
 
         var id: String {
             switch self {
@@ -38,8 +38,8 @@ struct WorkspacePickerView: View {
                 return "exportWorkspace-\(workspace.id.uuidString)"
             case .importPreview(let preview):
                 return "importPreview-\(preview.id)"
-            case .importHistory(let workspace):
-                return "importHistory-\(workspace.id.uuidString)"
+            case .importHistory(let workspace, let source):
+                return "importHistory-\(source.rawValue)-\(workspace.id.uuidString)"
             }
         }
     }
@@ -68,6 +68,7 @@ struct WorkspacePickerView: View {
     @State private var exportFilename: String = "Offshore-Workspace.json"
     @State private var showingFileExporter: Bool = false
     @State private var showingFileImporter: Bool = false
+    @State private var showingHistorySources = false
     @State private var pendingImportArchive: WorkspaceArchive? = nil
     @State private var transferAlert: WorkspaceTransferAlert? = nil
 
@@ -215,9 +216,9 @@ struct WorkspacePickerView: View {
                     )
                 }
 
-            case .importHistory(let workspace):
+            case .importHistory(let workspace, let source):
                 NavigationStack {
-                    MonarchImportView(workspace: workspace, isOnboarding: false) { _ in
+                    HistoryImportView(source: source, workspace: workspace, isOnboarding: false) { _ in
                         sheetRoute = nil
                     }
                 }
@@ -243,6 +244,13 @@ struct WorkspacePickerView: View {
             allowsMultipleSelection: false
         ) { result in
             handleImportResult(result)
+        }
+        .confirmationDialog("Import History", isPresented: $showingHistorySources, titleVisibility: .visible) {
+            ForEach(HistoryImportSource.allCases, id: \.rawValue) { source in
+                Button(source.displayName) { openHistoryImport(source: source) }
+                    .accessibilityIdentifier("workspace.importHistory.\(source.rawValue)")
+            }
+            Button("Cancel", role: .cancel) { }
         }
     }
 
@@ -272,7 +280,7 @@ struct WorkspacePickerView: View {
             }
 
             Button("Import History", systemImage: "clock.arrow.circlepath") {
-                openHistoryImport()
+                showingHistorySources = true
             }
             .disabled(selectedWorkspace == nil)
             .accessibilityIdentifier("workspace.importHistory")
@@ -281,13 +289,13 @@ struct WorkspacePickerView: View {
         .accessibilityIdentifier("workspace.actions")
     }
 
-    private func openHistoryImport() {
+    private func openHistoryImport(source: HistoryImportSource) {
         guard let selectedWorkspace else { return }
         do {
             if modelContext.hasChanges {
                 try modelContext.save()
             }
-            sheetRoute = .importHistory(selectedWorkspace)
+            sheetRoute = .importHistory(selectedWorkspace, source)
         } catch {
             showTransferAlert(title: "Couldn’t Open Import History", error: error)
         }

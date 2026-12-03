@@ -132,7 +132,8 @@ struct WorkspaceExportService {
                     cardID: $0.card?.id,
                     categoryID: $0.category?.id,
                     sourcePresetID: $0.sourcePresetID,
-                    sourceBudgetID: $0.sourceBudgetID
+                    sourceBudgetID: $0.sourceBudgetID,
+                    recordedImportPayee: $0.recordedImportPayee
                 )
             },
             variableExpenses: variableExpenses.map {
