@@ -4,20 +4,13 @@ struct HistoryImportMappingPicker: View {
     enum Field {
         case account(String)
         case category(HistoryImportReview.SourceCategory)
-
-        var title: String {
-            switch self {
-            case .account(let name): name
-            case .category(let category): category.title
-            }
-        }
     }
 
     let review: HistoryImportReview
     let field: Field
 
     var body: some View {
-        Picker(field.title, selection: selection) {
+        Picker(title, selection: selection) {
             Text(isAccount ? "Choose a card" : "Choose a category")
                 .tag(nil as HistoryImportReview.Mapping?)
             ForEach(isAccount ? review.snapshot.cards : review.snapshot.categories) { destination in
@@ -39,8 +32,17 @@ struct HistoryImportMappingPicker: View {
     }
 
     private var canCreate: Bool {
-        if case .category(let category) = field { return review.canCreateCategory(category) }
-        return true
+        switch field {
+        case .account(let key): review.canCreateCard(key)
+        case .category(let category): review.canCreateCategory(category)
+        }
+    }
+
+    private var title: String {
+        switch field {
+        case .account(let key): review.accountTitle(for: key)
+        case .category(let category): category.title
+        }
     }
 
     private var selection: Binding<HistoryImportReview.Mapping?> {

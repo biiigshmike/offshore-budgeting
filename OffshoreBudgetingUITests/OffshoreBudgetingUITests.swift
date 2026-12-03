@@ -390,6 +390,65 @@ final class OffshoreBudgetingUITests: XCTestCase {
         XCTAssertTrue(app.navigationBars.buttons["ynabImport.continue"].firstMatch.exists)
     }
 
+    @MainActor
+    func testOnboarding_copilotImportsBudgetsAndRecordedPresetPayments() {
+        let app = makeAppForUITesting(scenario: "-uiTestScenarioWorkspaceProgress")
+        app.launchArguments += [
+            "-uiTestFreshBudgetingOnboarding", "-uiTestUseCopilotImportFixture",
+            "-AppleLanguages", "(en)", "-AppleLocale", "en_US"
+        ]
+        openHistoryOnboarding(source: "copilot", in: app)
+
+        let header = app.navigationBars["Import from Copilot Money"].firstMatch
+        XCTAssertTrue(header.waitForExistence(timeout: 5))
+        XCTAssertTrue(header.buttons["copilotImport.skip"].firstMatch.exists)
+        let commit = header.buttons["copilotImport.commit"].firstMatch
+        XCTAssertTrue(commit.exists)
+        XCTAssertFalse(commit.isEnabled)
+
+        let chooseFile = app.buttons["copilotImport.chooseFile"].firstMatch
+        XCTAssertTrue(chooseFile.waitForExistence(timeout: 5))
+        chooseFile.tap()
+        XCTAssertTrue(commit.wait(for: \.isEnabled, toEqual: true, timeout: 5))
+        XCTAssertTrue(app.staticTexts["Needs Attention (1)"].firstMatch.exists)
+
+        let assign = app.switches["copilotImport.assignPreset"].firstMatch
+        for _ in 0..<8 where !assign.isHittable { app.swipeUp() }
+        XCTAssertTrue(assign.isHittable)
+        XCTAssertEqual(assign.value as? String, "0")
+        assign.coordinate(withNormalizedOffset: CGVector(dx: 0.92, dy: 0.5)).tap()
+        XCTAssertEqual(assign.value as? String, "1")
+
+        commit.tap()
+        let confirmation = app.alerts["Import selected history and budgets?"]
+        let importConfirmation = confirmation.buttons["Import"]
+        XCTAssertTrue(importConfirmation.waitForExistence(timeout: 5))
+        XCTAssertTrue(confirmation.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "Import 6 transactions")).firstMatch.exists)
+        XCTAssertTrue(confirmation.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "Assign 1 preset")).firstMatch.exists)
+        importConfirmation.tap()
+
+        let continueSetup = app.navigationBars.buttons["copilotImport.continue"].firstMatch
+        XCTAssertTrue(continueSetup.waitForExistence(timeout: 5))
+        XCTAssertEqual(continueSetup.label, "Continue")
+        let transactions = app.descendants(matching: .any)["copilotImport.receipt.importedCount"].firstMatch
+        XCTAssertTrue(transactions.waitForExistence(timeout: 5), "The receipt should open at its transaction summary.")
+
+        for (identifier, count) in [
+            ("importedCount", "6"), ("budgets", "3"), ("limits", "0"), ("presets", "1"), ("recordedPayments", "3")
+        ] {
+            let item = app.descendants(matching: .any).matching(identifier: "copilotImport.receipt.\(identifier)").firstMatch
+            for _ in 0..<5 where !item.exists { app.swipeUp() }
+            XCTAssertTrue(item.exists)
+            XCTAssertTrue(
+                item.label.contains(count) || item.value as? String == count || item.staticTexts[count].exists,
+                "Expected \(identifier) to contain \(count). Found \(item.label), value \(String(describing: item.value))."
+            )
+        }
+
+        continueSetup.tap()
+        XCTAssertTrue(privacyStepTitle(in: app, usesICloud: false).waitForExistence(timeout: 5))
+    }
+
     #if OFFSHORE_SCREENSHOTS
     @MainActor
     func testScreenshots_preloadsTheSelectedHistoryProviderSample() {

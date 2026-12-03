@@ -48,8 +48,8 @@ enum HistoryImportService {
         let cards: [Destination]
         let categories: [Destination]
         let archivedCategoryNames: Set<String>
-        let budgets: [YNABBudgetImportReview.BudgetSnapshot]
-        let presets: [YNABRecurringImport.PresetDetails]
+        let budgets: [HistoryImportPlanningReview.BudgetSnapshot]
+        let presets: [HistoryImportRecurringPresets.PresetDetails]
         fileprivate let recordedPayments: Set<HistoricalFingerprint>
         fileprivate let plannedOccurrences: Set<HistoricalFingerprint>
         fileprivate let sourceKeys: Set<String>
@@ -86,7 +86,7 @@ enum HistoryImportService {
                       merchant: row.merchant
                   ) else { return false }
             let matches = history[fingerprint] ?? []
-            if source == .ynab, kind == nil || kind == .purchase, recordedPayments.contains(fingerprint) {
+            if source != .monarch, kind == nil || kind == .purchase, recordedPayments.contains(fingerprint) {
                 return true
             }
             return kind.map(matches.contains) ?? !matches.isEmpty
@@ -134,7 +134,7 @@ enum HistoryImportService {
         workspaceID: UUID,
         container: ModelContainer,
         entries: [Entry],
-        ynabPlanning: YNABBudgetImportReview.Request? = nil,
+        planning: HistoryImportPlanningReview.Request? = nil,
         persist: (ModelContext) throws -> Void = { try $0.save() }
     ) throws -> Receipt {
         var data = try WorkspaceData(workspaceID: workspaceID, container: container)
@@ -146,8 +146,8 @@ enum HistoryImportService {
         var receipt = Receipt()
         var expenses: [ResolvedExpense] = []
 
-        if let ynabPlanning,
-           source != .ynab || ynabPlanning.expectedBudgets != snapshot.budgets {
+        if let planning,
+           source == .monarch || planning.expectedBudgets != snapshot.budgets {
             throw ImportError.budgetPreviewChanged
         }
 
@@ -230,19 +230,19 @@ enum HistoryImportService {
         }
 
         var recordedRowIDs: Set<Int> = []
-        if let ynabPlanning {
-            let budgets = try applyBudgets(ynabPlanning, data: &data, receipt: &receipt)
-            let resolvedPresets = try ynabPlanning.presets.compactMap { suggestion -> YNABRecurringImport.ResolvedSuggestion? in
+        if let planning {
+            let budgets = try applyBudgets(planning, data: &data, receipt: &receipt)
+            let resolvedPresets = try planning.presets.compactMap { suggestion -> HistoryImportRecurringPresets.ResolvedSuggestion? in
                 guard let card = try data.cards.existing(for: suggestion.card) else { return nil }
                 let category = try suggestion.category.flatMap { try data.categories.existing(for: $0) }
                 guard suggestion.category == nil || category != nil else { return nil }
                 return .init(suggestion: suggestion, card: card, category: category)
             }
             let approvedPaymentIDs = Set(expenses.filter { !$0.entry.acceptsPossibleDuplicate }.map { $0.entry.row.id })
-            let recurring = try YNABRecurringImport.stage(
+            let recurring = try HistoryImportRecurringPresets.stage(
                 resolvedPresets, approvedBudgetIDs: budgets, approvedRowIDs: approvedPaymentIDs,
-                in: data.workspace, latestRegisterDate: ynabPlanning.latestRegisterDate,
-                today: max(ynabPlanning.previewDate, .now), calendar: ynabPlanning.calendar, modelContext: data.context
+                in: data.workspace, latestTransactionDate: planning.latestTransactionDate,
+                today: max(planning.previewDate, .now), calendar: planning.calendar, modelContext: data.context
             )
             recordedRowIDs = recurring.recordedRowIDs
             receipt.createdPresetCount = recurring.createdPresetCount
@@ -301,7 +301,7 @@ enum HistoryImportService {
     }
 
     private static func applyBudgets(
-        _ request: YNABBudgetImportReview.Request, data: inout WorkspaceData, receipt: inout Receipt
+        _ request: HistoryImportPlanningReview.Request, data: inout WorkspaceData, receipt: inout Receipt
     ) throws -> Set<UUID> {
         guard Set(request.months.map(\.range)).count == request.months.count else { throw ImportError.budgetPreviewChanged }
         let cards = try request.cardTargets.compactMap { try data.cards.existing(for: $0) }
@@ -316,7 +316,7 @@ enum HistoryImportService {
             let budget: Budget
             if let id = month.budgetID {
                 guard let existing = data.budgets.first(where: { $0.id == id }),
-                      YNABBudgetImportReview.BudgetSnapshot(existing).range == month.range else {
+                      HistoryImportPlanningReview.BudgetSnapshot(existing).range == month.range else {
                     throw ImportError.budgetPreviewChanged
                 }
                 budget = existing
@@ -510,9 +510,9 @@ enum HistoryImportService {
                 archivedCategoryNames: Set(categories.filter(\.isArchived).map {
                     HistoryImportService.normalizedName($0.name)
                 }),
-                budgets: budgets.map { YNABBudgetImportReview.BudgetSnapshot($0) }
+                budgets: budgets.map { HistoryImportPlanningReview.BudgetSnapshot($0) }
                     .sorted { $0.id.uuidString < $1.id.uuidString },
-                presets: presets.map { YNABRecurringImport.PresetDetails(preset: $0) },
+                presets: presets.map { HistoryImportRecurringPresets.PresetDetails(preset: $0) },
                 recordedPayments: recordedPayments,
                 plannedOccurrences: plannedOccurrences,
                 sourceKeys: Set(expenses.compactMap(\.importSourceKey) + incomes.compactMap(\.importSourceKey)),

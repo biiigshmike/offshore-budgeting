@@ -94,6 +94,47 @@ final class ScreenshotModeLaunchUITests: XCTestCase {
         XCTAssertEqual(assertScreenshotSession(app), originalValidation)
     }
 
+    func testCopilotHistoryPreloadsTheScreenshotSample() {
+        let app = makeApp(arguments: ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"])
+        app.launch()
+        dismissKnownPrompts(app)
+        openSettings(app)
+
+        let workspaceMenu = app.navigationBars["Settings"].buttons["Workspaces"]
+        XCTAssertTrue(workspaceMenu.waitForExistence(timeout: 5))
+        workspaceMenu.tap()
+        app.buttons["Manage Workspaces"].firstMatch.tap()
+
+        let workspaceActions = app.buttons["workspace.actions"].firstMatch
+        XCTAssertTrue(workspaceActions.waitForExistence(timeout: 5))
+        workspaceActions.tap()
+        app.buttons["workspace.importHistory"].firstMatch.tap()
+        let copilot = app.buttons.matching(NSPredicate(
+            format: "identifier == %@ OR label == %@", "workspace.importHistory.copilot", "Copilot Money"
+        )).firstMatch
+        XCTAssertTrue(copilot.waitForExistence(timeout: 5))
+        copilot.tap()
+
+        let header = app.navigationBars["Import from Copilot Money"].firstMatch
+        XCTAssertTrue(header.waitForExistence(timeout: 8))
+        let importButton = header.buttons["copilotImport.commit"].firstMatch
+        let cancel = header.buttons["copilotImport.cancel"].firstMatch
+        XCTAssertTrue(importButton.wait(for: \.isEnabled, toEqual: true, timeout: 5))
+        XCTAssertTrue(cancel.exists)
+        let sampleName = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "Copilot Money Sample.csv")).firstMatch
+        XCTAssertTrue(sampleName.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Needs Attention (1)"].firstMatch.exists)
+
+        for (identifier, title) in [("ready", "Ready to Import (6)"), ("skipped", "Skipped (4)")] {
+            let row = element("copilotImport.\(identifier)", in: app)
+            reveal(row, in: app)
+            XCTAssertTrue(row.label.contains(title) || row.staticTexts[title].exists)
+        }
+
+        cancel.tap()
+        XCTAssertTrue(workspaceActions.waitForExistence(timeout: 5))
+    }
+
     func testOpenFailureShowsErrorAndNeverNormalData() {
         assertFaultIsContained(stage: "Open")
     }
@@ -200,6 +241,17 @@ final class ScreenshotModeLaunchUITests: XCTestCase {
     private func openDiagnostics(_ app: XCUIApplication) {
         dismissKnownPrompts(app)
         if app.navigationBars["Startup Diagnostics"].waitForExistence(timeout: 1) { return }
+        openSettings(app)
+        let about = element("settings_about", in: app)
+        reveal(about, in: app)
+        about.tap()
+        let diagnostics = element("startupDiagnosticsLink", in: app)
+        reveal(diagnostics, in: app)
+        diagnostics.tap()
+        XCTAssertTrue(app.navigationBars["Startup Diagnostics"].waitForExistence(timeout: 5))
+    }
+
+    private func openSettings(_ app: XCUIApplication) {
         if !app.navigationBars["Settings"].waitForExistence(timeout: 1) {
             let tab = app.tabBars.buttons["Settings"]
             if tab.waitForExistence(timeout: 3) {
@@ -219,13 +271,6 @@ final class ScreenshotModeLaunchUITests: XCTestCase {
         }
         XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 10))
         dismissKnownPrompts(app)
-        let about = element("settings_about", in: app)
-        reveal(about, in: app)
-        about.tap()
-        let diagnostics = element("startupDiagnosticsLink", in: app)
-        reveal(diagnostics, in: app)
-        diagnostics.tap()
-        XCTAssertTrue(app.navigationBars["Startup Diagnostics"].waitForExistence(timeout: 5))
     }
 
     private func dismissKnownPrompts(_ app: XCUIApplication) {

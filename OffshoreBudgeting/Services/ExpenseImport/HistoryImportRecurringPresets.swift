@@ -1,7 +1,7 @@
 import Foundation
 
 @MainActor
-enum YNABRecurringImport {
+enum HistoryImportRecurringPresets {
     enum BillingDay: Hashable {
         case day(Int)
         case lastDay
@@ -26,6 +26,12 @@ enum YNABRecurringImport {
         var billingDay: BillingDay { id.billingDay }
         var rowIDs: Set<Int> { Set(purchases.map(\.id)) }
         var dates: [Date] { purchases.map(\.date) }
+        var payeeNames: Set<String> { Set(purchases.map(\.payee)).union([title]) }
+
+        func matchesPayee(_ name: String) -> Bool {
+            let key = payeeKey(name)
+            return key == id.payee || purchases.contains { payeeKey($0.payee) == key }
+        }
     }
 
     struct Purchase: Identifiable {
@@ -89,7 +95,8 @@ enum YNABRecurringImport {
                 }
             }
         }
-        return suggestions.sorted {
+        let suggestionsByID = Dictionary(grouping: suggestions, by: \.id)
+        return suggestionsByID.values.compactMap { $0.count == 1 ? $0.first : nil }.sorted {
             let order = $0.title.localizedStandardCompare($1.title)
             if order != .orderedSame { return order == .orderedAscending }
             return ($0.purchases.first?.id ?? 0) < ($1.purchases.first?.id ?? 0)
@@ -102,7 +109,7 @@ enum YNABRecurringImport {
         cardID: UUID?,
         categoryID: UUID?
     ) -> PresetMatch {
-        let sameName = presets.filter { payeeKey($0.title) == suggestion.id.payee }
+        let sameName = presets.filter { suggestion.matchesPayee($0.title) }
         guard !sameName.isEmpty else { return .create }
         guard sameName.count == 1, let preset = sameName.first, !preset.isArchived,
               let cardID, preset.cardID == cardID,
@@ -130,8 +137,13 @@ enum YNABRecurringImport {
             : .day(preset.monthlyDayOfMonth)
     }
 
+    private enum SeriesIdentity: Hashable {
+        case payee(String)
+        case association(String)
+    }
+
     private struct Terms: Hashable {
-        let payee: String
+        let series: SeriesIdentity
         let card: HistoryImportService.Target
         let category: HistoryImportService.Target?
         let amount: Decimal
@@ -140,6 +152,7 @@ enum YNABRecurringImport {
     private struct Candidate {
         let terms: Terms
         let purchase: Purchase
+        let title: String
         let originalCard: HistoryImportService.Target
         let originalCategory: HistoryImportService.Target?
         let month: Int
@@ -158,13 +171,18 @@ enum YNABRecurringImport {
             let key = payeeKey(payee)
             guard !key.isEmpty, let year = components.year, let calendarMonth = components.month,
                   let day = components.day else { return nil }
+            let association = row.recurringAssociation.trimmingCharacters(in: .whitespacesAndNewlines)
+            let series: SeriesIdentity = association.isEmpty
+                ? .payee(key)
+                : .association(HistoryImportService.normalizedName(association))
             terms = Terms(
-                payee: key,
+                series: series,
                 card: Self.normalizedTarget(entry.card),
                 category: entry.category.map(Self.normalizedTarget),
                 amount: -amount
             )
             purchase = Purchase(id: row.id, date: calendar.startOfDay(for: date), payee: payee)
+            title = association.isEmpty ? payee : association
             originalCard = entry.card
             originalCategory = entry.category
             month = year * 12 + calendarMonth
@@ -203,13 +221,13 @@ enum YNABRecurringImport {
         guard let latest = entries.last else { return nil }
         return Suggestion(
             id: .init(
-                payee: latest.terms.payee,
+                payee: payeeKey(latest.title),
                 card: latest.terms.card,
                 category: latest.terms.category,
                 amount: latest.terms.amount,
                 billingDay: billingDay
             ),
-            title: latest.purchase.payee,
+            title: latest.title,
             card: latest.originalCard,
             category: latest.originalCategory,
             purchases: entries.map(\.purchase)

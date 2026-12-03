@@ -14,11 +14,13 @@ nonisolated enum HistoryImportDisposition: Equatable, Sendable {
     case openingBalance
     case splitParent
     case unsupportedSplit
+    case pending
+    case excludedAtSource
 
     var allowsImport: Bool {
         switch self {
         case .ready, .needsClassification: true
-        case .invalid, .transfer, .openingBalance, .splitParent, .unsupportedSplit: false
+        case .invalid, .transfer, .openingBalance, .splitParent, .unsupportedSplit, .pending, .excludedAtSource: false
         }
     }
 }
@@ -29,6 +31,8 @@ nonisolated enum HistoryImportValidationIssue: Equatable, Sendable {
     case invalidDate
     case invalidAmount
     case missingMerchant
+    case invalidSourceStatus
+    case invalidExclusionMarker
 
     var message: String {
         switch self {
@@ -37,6 +41,8 @@ nonisolated enum HistoryImportValidationIssue: Equatable, Sendable {
         case .invalidDate: String(localized: "The transaction date is missing or invalid.")
         case .invalidAmount: String(localized: "The transaction amount is invalid or zero.")
         case .missingMerchant: String(localized: "The merchant and original description are both missing.")
+        case .invalidSourceStatus: String(localized: "The transaction status must be Posted or Pending.")
+        case .invalidExclusionMarker: String(localized: "The excluded value must be True or False.")
         }
     }
 }
@@ -60,4 +66,11 @@ nonisolated struct HistoryImportRow: Identifiable, Equatable, Sendable {
     var clearingStatus: String = ""
     var isCategoryMappable: Bool = true
     var isSplitComponent: Bool = false
+    var accountMask: String = ""
+    var recurringAssociation: String = ""
+    var sourceStatus: String = ""
+
+    var accountTitle: String {
+        accountMask.isEmpty || account.isEmpty ? account : "\(account) · \(accountMask)"
+    }
 }

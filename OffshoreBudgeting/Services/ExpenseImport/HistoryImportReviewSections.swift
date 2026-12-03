@@ -73,15 +73,17 @@ struct HistoryImportReviewSections: View {
     }
 
     private func groupedRows(_ items: [HistoryImportReview.Item]) -> some View {
-        let groups = Dictionary(grouping: items, by: \.row.account)
-        let accounts = groups.keys.sorted { $0.localizedStandardCompare($1) == .orderedAscending }
+        let groups = Dictionary(grouping: items) { review.accountKey(for: $0.row) }
+        let accounts = groups.keys.sorted {
+            review.accountTitle(for: $0).localizedStandardCompare(review.accountTitle(for: $1)) == .orderedAscending
+        }
         return ForEach(accounts, id: \.self) { account in
             if groups.count > 1 {
                 Group {
                     if account.isEmpty {
                         Text("Account Missing")
                     } else {
-                        Text(account)
+                        Text(review.accountTitle(for: account))
                     }
                 }
                 .font(.subheadline.weight(.semibold))
@@ -114,7 +116,7 @@ struct HistoryImportReviewSections: View {
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                 } else {
-                    Text(item.row.account)
+                    Text(review.accountTitle(for: review.accountKey(for: item.row)))
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                 }

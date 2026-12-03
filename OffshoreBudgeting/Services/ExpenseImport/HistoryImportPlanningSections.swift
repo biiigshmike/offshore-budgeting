@@ -1,11 +1,11 @@
 import SwiftUI
 
-struct YNABPlanningReviewSections: View {
-    let plan: YNABBudgetImportReview
+struct HistoryImportPlanningSections: View {
+    let plan: HistoryImportPlanningReview
     let review: HistoryImportReview
     let items: [HistoryImportReview.Item]
-    let suggestions: [YNABRecurringImport.Suggestion]
-    let request: YNABBudgetImportReview.Request
+    let suggestions: [HistoryImportRecurringPresets.Suggestion]
+    let request: HistoryImportPlanningReview.Request
     @State private var monthsExpanded = false
     @State private var expandedMonths: Set<Date> = []
 
@@ -15,7 +15,7 @@ struct YNABPlanningReviewSections: View {
                 title: String(localized: "Monthly Budgets (\(request.months.count) selected)"),
                 isExpanded: $monthsExpanded
             )
-            .accessibilityIdentifier("ynabImport.monthlyBudgets")
+            .accessibilityIdentifier(review.source.accessibilityID("monthlyBudgets"))
             if monthsExpanded {
                 ForEach(plan.months) { month in
                     TrailingDisclosureRow(title: month.title, isExpanded: Binding(
@@ -40,7 +40,11 @@ struct YNABPlanningReviewSections: View {
             }
         } footer: {
             if monthsExpanded {
-                Text("Open a month to review its card links and limits or approve changes to an existing budget.")
+                if review.source == .copilot {
+                    Text("Months come from posted transactions. Open a month to review its card links or approve changes to an existing budget.")
+                } else {
+                    Text("Open a month to review its card links and limits or approve changes to an existing budget.")
+                }
             }
         }
 
@@ -51,14 +55,14 @@ struct YNABPlanningReviewSections: View {
                 }
             } header: {
                 Text("Suggested Presets")
-                    .accessibilityIdentifier("ynabImport.suggestedPresets")
+                    .accessibilityIdentifier(review.source.accessibilityID("suggestedPresets"))
             } footer: {
                 Text("Offshore looks for fixed payments on the same monthly schedule. Select the bills you want to keep as presets.")
             }
         }
     }
 
-    private func monthDetails(_ month: YNABBudgetImportReview.Month) -> some View {
+    private func monthDetails(_ month: HistoryImportPlanningReview.Month) -> some View {
         let selected = plan.selectedMonths.contains(month.id)
         let destination = plan.destination(for: month)
         let dateLabel = month.range.lowerBound.formatted(date: .abbreviated, time: .omitted)
@@ -120,7 +124,7 @@ struct YNABPlanningReviewSections: View {
         }
     }
 
-    private func presetRow(_ suggestion: YNABRecurringImport.Suggestion) -> some View {
+    private func presetRow(_ suggestion: HistoryImportRecurringPresets.Suggestion) -> some View {
         let match = plan.presetMatch(for: suggestion, review: review)
         let toggle = Binding(
             get: { plan.selectedPresets.contains(suggestion.id) },
@@ -146,7 +150,7 @@ struct YNABPlanningReviewSections: View {
                 Toggle(isOn: toggle) {
                     if case .reuse = match { Text("Use Existing Preset") } else { Text("Assign as Preset") }
                 }
-                .accessibilityIdentifier("ynabImport.assignPreset")
+                .accessibilityIdentifier(review.source.accessibilityID("assignPreset"))
                 if toggle.wrappedValue {
                     if !recorded.isEmpty {
                         LabeledContent("Proposed recorded payments", value: recorded.map(\.name).joined(separator: ", "))
@@ -164,9 +168,9 @@ struct YNABPlanningReviewSections: View {
         }
     }
 
-    private func eligibleMonths(for suggestion: YNABRecurringImport.Suggestion) -> [(name: String, recorded: Bool)] {
+    private func eligibleMonths(for suggestion: HistoryImportRecurringPresets.Suggestion) -> [(name: String, recorded: Bool)] {
         guard request.cardTargets.contains(suggestion.card) else { return [] }
-        let cutoff = max(plan.calendar.startOfDay(for: plan.previewDate), request.latestRegisterDate ?? .distantPast)
+        let cutoff = max(plan.calendar.startOfDay(for: plan.previewDate), request.latestTransactionDate ?? .distantPast)
         let paidDates = items.filter { item in
             guard let entry = item.entry else { return false }
             return suggestion.rowIDs.contains(item.id) && !entry.acceptsPossibleDuplicate
@@ -190,9 +194,9 @@ struct YNABPlanningReviewSections: View {
             guard !competingBudget else { return nil }
             if paidDates.contains(dueDate) { return (month.title, true) }
             guard dueDate > cutoff else { return nil }
-            if let cardID = existingID(suggestion.card), review.snapshot.hasMatchingBill(
-                cardID: cardID, date: dueDate, amount: suggestion.amount, payee: suggestion.title
-            ) { return nil }
+            if let cardID = existingID(suggestion.card), suggestion.payeeNames.contains(where: {
+                review.snapshot.hasMatchingBill(cardID: cardID, date: dueDate, amount: suggestion.amount, payee: $0)
+            }) { return nil }
             return (month.title, false)
         }
     }

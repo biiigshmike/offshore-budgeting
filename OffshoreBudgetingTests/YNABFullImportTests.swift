@@ -15,7 +15,7 @@ struct YNABFullImportTests {
 
         let result = try HistoryImportService.commit(
             source: .ynab, workspaceID: workspaceID, container: container,
-            entries: items.compactMap(\.entry), ynabPlanning: plan
+            entries: items.compactMap(\.entry), planning: plan
         )
         let receipt = HistoryImportReceipt(result: result, items: items, includesPlanning: true)
         #expect(receipt.skippedCounts == [.transfer: 2, .openingBalance: 1])
@@ -60,7 +60,7 @@ struct YNABFullImportTests {
         #expect(throws: FailedSave.self) {
             try HistoryImportService.commit(
                 source: .ynab, workspaceID: workspaceID, container: container,
-                entries: items.compactMap(\.entry), ynabPlanning: approved
+                entries: items.compactMap(\.entry), planning: approved
             ) { _ in throw FailedSave() }
         }
         let context = ModelContext(container)
@@ -75,7 +75,7 @@ struct YNABFullImportTests {
         let plan = try approve(review, recurring: false).1
         let result = try HistoryImportService.commit(
             source: .ynab, workspaceID: workspaceID, container: container,
-            entries: items.compactMap(\.entry), ynabPlanning: plan
+            entries: items.compactMap(\.entry), planning: plan
         )
         #expect(result.importedCount == 8 && result.recordedPaymentCount == 0)
         #expect(try ModelContext(container).fetch(FetchDescriptor<VariableExpense>()).filter {
@@ -107,7 +107,7 @@ struct YNABFullImportTests {
         """)
         let snapshot = try HistoryImportService.load(workspaceID: workspaceID, container: container)
         let review = HistoryImportReview(source: .ynab, rows: [], snapshot: snapshot, ynabPlan: rows)
-        let plan = try #require(review.ynabBudgets)
+        let plan = try #require(review.planning)
         #expect(Set(plan.months.map { month($0.id) }) == [9, 11])
         let september = try #require(plan.months.first { month($0.id) == 9 })
         #expect(september.matches.map(\.id) == [existing.id])
@@ -118,7 +118,7 @@ struct YNABFullImportTests {
         plan.limitSelections[limit.id] = true
         let request = plan.request(review: review, items: [], suggestions: [])
         let receipt = try HistoryImportService.commit(
-            source: .ynab, workspaceID: workspaceID, container: container, entries: [], ynabPlanning: request
+            source: .ynab, workspaceID: workspaceID, container: container, entries: [], planning: request
         )
         #expect(receipt.createdBudgetCount == 1 && receipt.updatedBudgetCount == 1 && receipt.appliedLimitCount == 1)
         let refreshed = ModelContext(container)
@@ -135,7 +135,7 @@ struct YNABFullImportTests {
         Month,Category Group,Category,Assigned,Activity,Available
         Feb 2024,Essentials,Groceries,150,0,150
         """)
-        let plan = YNABBudgetImportReview(
+        let plan = HistoryImportPlanningReview(
             planRows: planRows, rows: [], budgets: [], calendar: Calendar(identifier: .islamicCivil)
         )
         let range = try #require(plan.months.first?.range)
@@ -147,11 +147,11 @@ struct YNABFullImportTests {
 
     private struct FailedSave: Error {}
 
-    private func approve(_ review: HistoryImportReview, recurring: Bool) throws -> ([HistoryImportReview.Item], YNABBudgetImportReview.Request) {
+    private func approve(_ review: HistoryImportReview, recurring: Bool) throws -> ([HistoryImportReview.Item], HistoryImportPlanningReview.Request) {
         let deposit = try #require(review.rows.first { $0.merchant == "Studio Deposit" })
         review.setKind(.income, for: deposit)
         let items = review.rows.map { review.item(for: $0) }
-        let plan = try #require(review.ynabBudgets)
+        let plan = try #require(review.planning)
         let suggestions = review.recurringSuggestions(from: items)
         plan.selectedPresets = recurring ? Set(suggestions.map(\.id)) : []
         return (items, plan.request(review: review, items: items, suggestions: suggestions))

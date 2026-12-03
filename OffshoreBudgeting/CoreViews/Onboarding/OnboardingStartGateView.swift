@@ -130,6 +130,8 @@ struct OnboardingStartGateView: View {
                     .accessibilityIdentifier("onboarding.history.monarch")
                 historyChoiceButton("YNAB", systemImage: "tray.and.arrow.down", choice: .ynab)
                     .accessibilityIdentifier("onboarding.history.ynab")
+                historyChoiceButton("Copilot Money", systemImage: "tray.and.arrow.down", choice: .copilot)
+                    .accessibilityIdentifier("onboarding.history.copilot")
             }
         }
         .listStyle(.insetGrouped)

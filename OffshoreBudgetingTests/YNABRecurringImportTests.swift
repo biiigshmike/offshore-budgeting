@@ -24,7 +24,7 @@ struct YNABRecurringImportTests {
             purchase(53, payee: "Changed Terms", month: 3, day: 15)
         ]
 
-        let suggestions = YNABRecurringImport.suggestions(from: monthly + monthEnd + gapped + split + ambiguous + varying)
+        let suggestions = HistoryImportRecurringPresets.suggestions(from: monthly + monthEnd + gapped + split + ambiguous + varying)
         #expect(suggestions.count == 2)
         #expect(suggestions.first { $0.rowIDs == [1, 2, 3] }?.billingDay == .day(28))
         #expect(suggestions.first { $0.rowIDs == [4, 5, 6] }?.billingDay == .lastDay)
@@ -38,10 +38,10 @@ struct YNABRecurringImportTests {
         _ = fixture.budget("Overlap", from: date(5, 10), through: date(5, 20))
         let suggestion = try monthlySuggestion()
 
-        let result = try YNABRecurringImport.stage(
+        let result = try HistoryImportRecurringPresets.stage(
             [.init(suggestion: suggestion, card: fixture.card, category: fixture.category)],
             approvedBudgetIDs: [history.id, forecast.id], approvedRowIDs: [1, 3],
-            in: fixture.workspace, latestRegisterDate: date(4, 10), today: date(3, 31),
+            in: fixture.workspace, latestTransactionDate: date(4, 10), today: date(3, 31),
             modelContext: fixture.context
         )
 
@@ -63,10 +63,10 @@ struct YNABRecurringImportTests {
         #expect(try fixture.context.fetchCount(FetchDescriptor<BudgetPresetLink>()) == 2)
         #expect(unselected.presetLinks?.isEmpty ?? true)
 
-        let reopened = try YNABRecurringImport.stage(
+        let reopened = try HistoryImportRecurringPresets.stage(
             [.init(suggestion: suggestion, card: fixture.card, category: fixture.category)],
             approvedBudgetIDs: [history.id, forecast.id], approvedRowIDs: [],
-            in: fixture.workspace, latestRegisterDate: date(4, 10), today: date(3, 31),
+            in: fixture.workspace, latestTransactionDate: date(4, 10), today: date(3, 31),
             modelContext: fixture.context
         )
         #expect(reopened.recordedRowIDs.isEmpty)
@@ -92,10 +92,10 @@ struct YNABRecurringImportTests {
         try fixture.context.save()
 
         let suggestion = try monthlySuggestion()
-        let result = try YNABRecurringImport.stage(
+        let result = try HistoryImportRecurringPresets.stage(
             [.init(suggestion: suggestion, card: fixture.card, category: fixture.category)],
             approvedBudgetIDs: [january.id, february.id, march.id], approvedRowIDs: [1, 2, 3],
-            in: fixture.workspace, latestRegisterDate: date(3, 13), today: date(3, 20),
+            in: fixture.workspace, latestTransactionDate: date(3, 13), today: date(3, 20),
             modelContext: fixture.context
         )
         #expect(result.recordedRowIDs == [1])
@@ -118,10 +118,10 @@ struct YNABRecurringImportTests {
         let march = fixture.standaloneExpense(on: date(3, 13), category: nil)
         try fixture.context.save()
 
-        let result = try YNABRecurringImport.stage(
+        let result = try HistoryImportRecurringPresets.stage(
             [.init(suggestion: monthlySuggestion(), card: fixture.card, category: fixture.category)],
             approvedBudgetIDs: [budget.id], approvedRowIDs: [1, 2, 3],
-            in: fixture.workspace, latestRegisterDate: date(3, 13), today: date(3, 20),
+            in: fixture.workspace, latestTransactionDate: date(3, 13), today: date(3, 20),
             modelContext: fixture.context
         )
 
@@ -162,10 +162,10 @@ struct YNABRecurringImportTests {
         fixture.context.insert(differentAmount)
         try fixture.context.save()
 
-        let result = try YNABRecurringImport.stage(
+        let result = try HistoryImportRecurringPresets.stage(
             [.init(suggestion: monthlySuggestion(), card: fixture.card, category: fixture.category)],
             approvedBudgetIDs: [forecast.id], approvedRowIDs: [],
-            in: fixture.workspace, latestRegisterDate: date(3, 13), today: date(3, 20),
+            in: fixture.workspace, latestTransactionDate: date(3, 13), today: date(3, 20),
             modelContext: fixture.context
         )
 
@@ -177,10 +177,10 @@ struct YNABRecurringImportTests {
     @Test func explicitlyApprovedPresetCanBeCreatedWithoutSelectedBudgets() throws {
         let fixture = try Fixture()
         let suggestion = try monthlySuggestion()
-        let result = try YNABRecurringImport.stage(
+        let result = try HistoryImportRecurringPresets.stage(
             [.init(suggestion: suggestion, card: fixture.card, category: fixture.category)],
             approvedBudgetIDs: [], approvedRowIDs: [1, 2, 3],
-            in: fixture.workspace, latestRegisterDate: date(3, 13), today: date(3, 20),
+            in: fixture.workspace, latestTransactionDate: date(3, 13), today: date(3, 20),
             modelContext: fixture.context
         )
 
@@ -193,9 +193,9 @@ struct YNABRecurringImportTests {
         #expect(try fixture.expenses().isEmpty)
     }
 
-    private func monthlySuggestion() throws -> YNABRecurringImport.Suggestion {
+    private func monthlySuggestion() throws -> HistoryImportRecurringPresets.Suggestion {
         let entries = [1, 2, 3].map { purchase($0, month: $0, day: 13) }
-        return try #require(YNABRecurringImport.suggestions(from: entries).first)
+        return try #require(HistoryImportRecurringPresets.suggestions(from: entries).first)
     }
 
     private func purchase(

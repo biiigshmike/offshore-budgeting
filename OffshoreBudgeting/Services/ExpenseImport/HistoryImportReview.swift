@@ -51,6 +51,8 @@ final class HistoryImportReview {
         case invalid
         case skippedAccount
         case excluded
+        case pending
+        case excludedAtSource
 
         var title: String {
             switch self {
@@ -68,6 +70,8 @@ final class HistoryImportReview {
             case .invalid: String(localized: "Invalid transaction data")
             case .skippedAccount: String(localized: "Account skipped")
             case .excluded: String(localized: "Excluded from import")
+            case .pending: String(localized: "Pending in Copilot")
+            case .excludedAtSource: String(localized: "Excluded in Copilot")
             }
         }
 
@@ -98,18 +102,27 @@ final class HistoryImportReview {
         let allowsCreation: Bool
     }
 
+    private struct AccountDestination {
+        let title: String
+        let name: String
+        let suggestedMapping: Mapping?
+        let allowsCreation: Bool
+    }
+
     let source: HistoryImportSource
     let rows: [HistoryImportRow]
     let snapshot: HistoryImportService.Snapshot
     let accounts: [String]
-    let ynabBudgets: YNABBudgetImportReview?
+    let planning: HistoryImportPlanningReview?
     private(set) var categories: [SourceCategory]
     let dateRange: ClosedRange<Date>?
+    let latestPostedDate: Date?
 
     var accountMappings: [String: Mapping]
     var categoryMappings: [SourceCategory: Mapping]
 
     private let categoryDestinations: [SourceCategory: CategoryDestination]
+    private let accountDestinations: [String: AccountDestination]
     private let fileDuplicateStatuses: [Int: Status]
     private let previouslyImportedRowIDs: Set<Int>
     private var kinds: [Int: HistoryImportKind] = [:]
@@ -130,20 +143,31 @@ final class HistoryImportReview {
 
         let dates = rows.compactMap(\.date)
         dateRange = dates.min().flatMap { first in dates.max().map { first...$0 } }
+        latestPostedDate = source == .copilot ? rows.lazy.filter {
+            $0.validationIssue == nil && HistoryImportService.normalizedName($0.sourceStatus) == "posted"
+        }.compactMap(\.date).max() : dates.max()
 
         let candidates = rows.filter {
             $0.disposition.allowsImport && !importedIDs.contains($0.id) && duplicateStatuses[$0.id] == nil
         }
-        accounts = Self.sortedNames(candidates.map(\.account))
+        let availableAccounts = Self.accountDestinations(for: rows, source: source, cards: snapshot.cards)
+        accountDestinations = availableAccounts
+        let accountKeys = Set(candidates.map { Self.accountKey(for: $0, source: source) })
+        accounts = accountKeys.sorted {
+            let lhs = availableAccounts[$0]?.title ?? $0
+            let rhs = availableAccounts[$1]?.title ?? $1
+            let order = lhs.localizedStandardCompare(rhs)
+            return order == .orderedSame ? $0 < $1 : order == .orderedAscending
+        }
         let categorizedRows = candidates.filter(Self.hasMappableCategory)
         let planCategories = (ynabPlan ?? []).filter {
-            $0.validationIssue == nil && $0.assigned.map { $0 > 0 } == true && YNABBudgetImportReview.isCategory($0)
+            $0.validationIssue == nil && $0.assigned.map { $0 > 0 } == true && HistoryImportPlanningReview.isCategory($0)
         }.map { SourceCategory(name: $0.category, group: $0.categoryGroup) }
         let visibleCategories = Self.sortedCategories(categorizedRows.filter {
             $0.disposition != .ready(.income)
         }.map(SourceCategory.init(row:)) + planCategories)
         categories = visibleCategories
-        accountMappings = Self.suggestedMappings(for: accounts, destinations: snapshot.cards)
+        accountMappings = availableAccounts.filter { accountKeys.contains($0.key) }.compactMapValues(\.suggestedMapping)
         let destinations = Self.categoryDestinations(
             for: Set(categorizedRows.map(SourceCategory.init(row:)) + planCategories),
             source: source,
@@ -151,7 +175,8 @@ final class HistoryImportReview {
         )
         categoryDestinations = destinations
         categoryMappings = destinations.compactMapValues(\.suggestedMapping)
-        ynabBudgets = ynabPlan.map { YNABBudgetImportReview(planRows: $0, rows: rows, budgets: snapshot.budgets) }
+        let planRows: [YNABPlanImportRow]? = source == .copilot ? [] : ynabPlan
+        planning = planRows.map { HistoryImportPlanningReview(planRows: $0, rows: rows, budgets: snapshot.budgets) }
     }
 
     func item(for row: HistoryImportRow) -> Item {
@@ -167,15 +192,19 @@ final class HistoryImportReview {
             status = .splitParent
         } else if row.disposition == .unsupportedSplit {
             status = .unsupportedSplit
+        } else if row.disposition == .pending {
+            status = .pending
+        } else if row.disposition == .excludedAtSource {
+            status = .excludedAtSource
         } else if previouslyImportedRowIDs.contains(row.id) {
             status = .duplicate
         } else if let duplicateStatus = fileDuplicateStatuses[row.id] {
             status = duplicateStatus
         } else if excludedRowIDs.contains(row.id) {
             status = .excluded
-        } else if accountMappings[row.account] == .skip {
+        } else if accountMappings[accountKey(for: row)] == .skip {
             status = .skippedAccount
-        } else if let card = accountMappings[row.account]?.target(named: row.account) {
+        } else if let card = cardTarget(for: row) {
             return mappedItem(for: row, card: card)
         } else {
             status = .needsAccount
@@ -210,13 +239,25 @@ final class HistoryImportReview {
     }
 
     func acceptPossibleDuplicate(_ row: HistoryImportRow) {
-        guard case .existing(let cardID) = accountMappings[row.account],
+        guard case .existing(let cardID) = accountMappings[accountKey(for: row)],
               let kind = kind(for: row) else { return }
         duplicateApprovals[row.id] = DuplicateApproval(cardID: cardID, kind: kind)
     }
 
     func setAccountMapping(_ mapping: Mapping?, for account: String) {
         accountMappings[account] = mapping
+    }
+
+    func accountKey(for row: HistoryImportRow) -> String {
+        Self.accountKey(for: row, source: source)
+    }
+
+    func accountTitle(for key: String) -> String {
+        accountDestinations[key]?.title ?? key
+    }
+
+    func canCreateCard(_ key: String) -> Bool {
+        accountDestinations[key]?.allowsCreation == true
     }
 
     func setCategoryMapping(_ mapping: Mapping?, for category: SourceCategory) {
@@ -233,15 +274,15 @@ final class HistoryImportReview {
         return mapping.target(named: destination.name)
     }
 
-    func recurringSuggestions(from items: [Item]) -> [YNABRecurringImport.Suggestion] {
-        guard let ynabBudgets else { return [] }
+    func recurringSuggestions(from items: [Item]) -> [HistoryImportRecurringPresets.Suggestion] {
+        guard let planning else { return [] }
         let evidence = items.compactMap { item -> HistoryImportService.Entry? in
             if let entry = item.entry { return entry }
             guard item.status == .possibleDuplicate,
-                  let card = accountMappings[item.row.account]?.target(named: item.row.account) else { return nil }
+                  let card = cardTarget(for: item.row) else { return nil }
             return mappedItem(for: item.row, card: card, includingPossibleDuplicate: true).entry
         }
-        return YNABRecurringImport.suggestions(from: evidence, calendar: ynabBudgets.calendar)
+        return HistoryImportRecurringPresets.suggestions(from: evidence, calendar: planning.calendar)
     }
 
     private func mappedItem(
@@ -279,8 +320,11 @@ final class HistoryImportReview {
         return Item(row: row, status: .ready, entry: entry)
     }
 
-    private static func sortedNames(_ names: [String]) -> [String] {
-        Set(names.filter { !$0.isEmpty }).sorted { $0.localizedStandardCompare($1) == .orderedAscending }
+    private func cardTarget(for row: HistoryImportRow) -> HistoryImportService.Target? {
+        let key = accountKey(for: row)
+        guard let destination = accountDestinations[key], let mapping = accountMappings[key],
+              mapping != .create || destination.allowsCreation else { return nil }
+        return mapping.target(named: destination.name)
     }
 
     private static func sortedCategories(_ categories: [SourceCategory]) -> [SourceCategory] {
@@ -292,22 +336,45 @@ final class HistoryImportReview {
         return row.isCategoryMappable && !normalized.isEmpty && normalized != "uncategorized"
     }
 
-    private static func suggestedMappings(
-        for names: [String],
-        destinations: [HistoryImportService.Destination]
-    ) -> [String: Mapping] {
-        let byName = Dictionary(grouping: destinations) { HistoryImportService.normalizedName($0.name) }
-        var mappings: [String: Mapping] = [:]
-        for name in names {
-            let key = HistoryImportService.normalizedName(name)
-            let matches = byName[key] ?? []
-            if matches.isEmpty {
-                mappings[name] = .create
-            } else if matches.count == 1, let match = matches.first {
-                mappings[name] = .existing(match.id)
+    private static func accountKey(for row: HistoryImportRow, source: HistoryImportSource) -> String {
+        guard source == .copilot, !row.account.isEmpty else { return row.account }
+        let name = HistoryImportService.normalizedName(row.account)
+        return "\(name.utf8.count):\(name)\(row.accountMask)"
+    }
+
+    private static func accountDestinations(
+        for rows: [HistoryImportRow], source: HistoryImportSource, cards: [HistoryImportService.Destination]
+    ) -> [String: AccountDestination] {
+        let existing = Dictionary(grouping: cards) { HistoryImportService.normalizedName($0.name) }
+        let accounts = Dictionary(grouping: rows.filter { !$0.account.isEmpty }) {
+            accountKey(for: $0, source: source)
+        }.compactMapValues(\.first)
+        let byName = Dictionary(grouping: accounts.values) { HistoryImportService.normalizedName($0.account) }
+        let names = accounts.mapValues { row in
+            let key = HistoryImportService.normalizedName(row.account)
+            let maskedKey = HistoryImportService.normalizedName(row.accountTitle)
+            if source == .copilot, !row.accountMask.isEmpty, existing[maskedKey] != nil {
+                return row.accountTitle
             }
+            let needsMask = source == .copilot && (byName[key]?.count ?? 0) > 1
+            guard needsMask else { return row.account }
+            return row.accountMask.isEmpty ? String(localized: "\(row.account) (no account mask)") : row.accountTitle
         }
-        return mappings
+        let byDestination = Dictionary(grouping: names.values, by: HistoryImportService.normalizedName)
+        return Dictionary(uniqueKeysWithValues: names.compactMap { key, name in
+            guard let row = accounts[key] else { return nil }
+            let normalized = HistoryImportService.normalizedName(name)
+            let matches = existing[normalized] ?? []
+            let uniqueSource = source != .copilot || byDestination[normalized]?.count == 1
+            let isUnambiguous = uniqueSource && matches.count <= 1
+            let mapping: Mapping? = isUnambiguous ? matches.first.map { .existing($0.id) } ?? .create : nil
+            return (key, AccountDestination(
+                title: row.accountMask.isEmpty ? name : row.accountTitle,
+                name: name,
+                suggestedMapping: mapping,
+                allowsCreation: source != .copilot || isUnambiguous
+            ))
+        })
     }
 
     private static func categoryDestinations(
@@ -321,7 +388,7 @@ final class HistoryImportReview {
         let proposed = Dictionary(uniqueKeysWithValues: categories.map { category in
             let key = HistoryImportService.normalizedName(category.name)
             let groupedKey = HistoryImportService.normalizedName(category.title)
-            let useGroup = source == .ynab && !category.group.isEmpty && (
+            let useGroup = source != .monarch && !category.group.isEmpty && (
                 (byLeaf[key]?.count ?? 0) > 1 || existing[groupedKey] != nil
                     || snapshot.archivedCategoryNames.contains(groupedKey)
             )
@@ -332,7 +399,7 @@ final class HistoryImportReview {
         return Dictionary(uniqueKeysWithValues: proposed.map { category, name in
             let key = HistoryImportService.normalizedName(name)
             let matches = existing[key] ?? []
-            let hasSourceCollision = source == .ynab && (byProposedName[key]?.count ?? 0) > 1
+            let hasSourceCollision = source != .monarch && (byProposedName[key]?.count ?? 0) > 1
             let allowsCreation = !hasSourceCollision && matches.count <= 1 && !snapshot.archivedCategoryNames.contains(key)
             let mapping: Mapping?
             if !hasSourceCollision && matches.count == 1, let match = matches.first {

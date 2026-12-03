@@ -3,7 +3,7 @@ import Observation
 
 @MainActor
 @Observable
-final class YNABBudgetImportReview {
+final class HistoryImportPlanningReview {
     struct Limits: Equatable {
         let minimum: Double?
         let maximum: Double?
@@ -61,8 +61,8 @@ final class YNABBudgetImportReview {
         let months: [MonthChange]
         let expectedBudgets: [BudgetSnapshot]
         let cardTargets: Set<HistoryImportService.Target>
-        let presets: [YNABRecurringImport.Suggestion]
-        let latestRegisterDate: Date?
+        let presets: [HistoryImportRecurringPresets.Suggestion]
+        let latestTransactionDate: Date?
         let previewDate: Date
         let calendar: Calendar
 
@@ -93,7 +93,7 @@ final class YNABBudgetImportReview {
     var selectedMonths: Set<Date>
     var selectedBudgetIDs: [Date: UUID]
     var limitSelections: [Int: Bool] = [:]
-    var selectedPresets: Set<YNABRecurringImport.Suggestion.ID> = []
+    var selectedPresets: Set<HistoryImportRecurringPresets.Suggestion.ID> = []
     private let planByMonth: [Date: [YNABPlanImportRow]]
     private let spendingCategories: Set<HistoryImportReview.SourceCategory>
 
@@ -112,8 +112,8 @@ final class YNABBudgetImportReview {
         let planDates = datedRows.compactMap { row in
             row.assigned.map({ $0 != 0 }) == true || row.activity.map({ $0 != 0 }) == true ? row.month : nil
         }
-        let registerDates = rows.filter { $0.disposition.allowsImport }.compactMap(\.date)
-        let dates = Set((planDates + registerDates).map { Self.monthStart($0, calendar: calendar) })
+        let transactionDates = rows.filter { $0.disposition.allowsImport }.compactMap(\.date)
+        let dates = Set((planDates + transactionDates).map { Self.monthStart($0, calendar: calendar) })
         let months = dates.sorted().map { start in
             let dates = BudgetingPeriod.monthly.defaultRange(containing: start, calendar: calendar)
             let range = dates.start...dates.end
@@ -186,7 +186,7 @@ final class YNABBudgetImportReview {
         limit.reason == nil && (limitSelections[limit.id] ?? limit.preselected)
     }
 
-    func request(review: HistoryImportReview, items: [HistoryImportReview.Item], suggestions: [YNABRecurringImport.Suggestion]) -> Request {
+    func request(review: HistoryImportReview, items: [HistoryImportReview.Item], suggestions: [HistoryImportRecurringPresets.Suggestion]) -> Request {
         let cards = Set(items.compactMap(\.entry).map(\.card)).union(
             review.accountMappings.values.compactMap { mapping in
                 guard case .existing(let id) = mapping else { return nil }
@@ -207,14 +207,14 @@ final class YNABBudgetImportReview {
             expectedBudgets: budgets,
             cardTargets: cards,
             presets: presets,
-            latestRegisterDate: review.dateRange?.upperBound,
+            latestTransactionDate: review.latestPostedDate,
             previewDate: previewDate,
             calendar: calendar
         )
     }
 
-    func presetMatch(for suggestion: YNABRecurringImport.Suggestion, review: HistoryImportReview) -> YNABRecurringImport.PresetMatch {
-        YNABRecurringImport.presetMatch(
+    func presetMatch(for suggestion: HistoryImportRecurringPresets.Suggestion, review: HistoryImportReview) -> HistoryImportRecurringPresets.PresetMatch {
+        HistoryImportRecurringPresets.presetMatch(
             for: suggestion, presets: review.snapshot.presets,
             cardID: Self.existingID(suggestion.card), categoryID: suggestion.category.flatMap(Self.existingID)
         )

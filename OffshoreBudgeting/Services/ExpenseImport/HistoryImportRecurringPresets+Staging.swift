@@ -1,7 +1,7 @@
 import Foundation
 import SwiftData
 
-extension YNABRecurringImport {
+extension HistoryImportRecurringPresets {
     struct ResolvedSuggestion {
         let suggestion: Suggestion
         let card: Card
@@ -37,7 +37,7 @@ extension YNABRecurringImport {
         approvedBudgetIDs: Set<UUID>,
         approvedRowIDs: Set<Int>,
         in workspace: Workspace,
-        latestRegisterDate: Date?,
+        latestTransactionDate: Date?,
         today: Date = .now,
         calendar: Calendar = .current,
         modelContext: ModelContext
@@ -56,7 +56,7 @@ extension YNABRecurringImport {
             predicate: #Predicate { $0.workspace?.id == workspaceID }
         )).filter { !$0.isDeleted }
         var expensesByDay = Dictionary(grouping: existingExpenses) { calendar.startOfDay(for: $0.expenseDate) }
-        let cutoff = max(calendar.startOfDay(for: today), latestRegisterDate.map { calendar.startOfDay(for: $0) } ?? .distantPast)
+        let cutoff = max(calendar.startOfDay(for: today), latestTransactionDate.map { calendar.startOfDay(for: $0) } ?? .distantPast)
         let firstUpcomingDay = calendar.date(byAdding: .day, value: 1, to: cutoff)
         let futureDebits = try modelContext.fetch(FetchDescriptor<VariableExpense>(
             predicate: #Predicate { $0.workspace?.id == workspaceID && $0.transactionDate > cutoff }
@@ -147,7 +147,7 @@ extension YNABRecurringImport {
                     guard cardWindows.filter({ $0.contains(date) }).count == 1,
                           matchingExpenses(on: date, for: value, preset: preset, expensesByDay: expensesByDay).isEmpty,
                           !futureDebitsByDay[date, default: []].contains(where: {
-                              $0.card?.id == value.card.id && payeeKey($0.descriptionText) == suggestion.id.payee
+                              $0.card?.id == value.card.id && suggestion.matchesPayee($0.descriptionText)
                                   && matches(amount: $0.spendingAmount(), expected: suggestion.amount)
                           })
                     else { continue }
@@ -201,7 +201,7 @@ extension YNABRecurringImport {
     ) -> [PlannedExpense] {
         (expensesByDay[date] ?? []).filter {
             $0.sourcePresetID == preset.id || (
-                $0.card?.id == value.card.id && payeeKey($0.title) == value.suggestion.id.payee
+                $0.card?.id == value.card.id && value.suggestion.matchesPayee($0.title)
                     && matches(amount: $0.plannedAmount, expected: value.suggestion.amount)
             )
         }
@@ -218,7 +218,7 @@ extension YNABRecurringImport {
             && expense.actualAmount == 0 && expense.recordedImportPayee == nil
             && expense.allocation == nil && expense.offsetSettlement == nil && expense.savingsLedgerEntry == nil
             && expense.card?.id == suggestion.card.id && expense.category?.id == suggestion.category?.id
-            && payeeKey(expense.title) == suggestion.suggestion.id.payee
+            && suggestion.suggestion.matchesPayee(expense.title)
             && matches(amount: expense.plannedAmount, expected: suggestion.suggestion.amount)
     }
 

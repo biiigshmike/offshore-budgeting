@@ -11,12 +11,16 @@ struct HistoryImportRowDetail: View {
                 LabeledContent("Row", value: row.id.formatted())
                 if !row.dateText.isEmpty { LabeledContent("Date", value: row.dateText) }
                 if !row.amountText.isEmpty { LabeledContent("Amount", value: row.amountText) }
-                if !row.account.isEmpty { LabeledContent("Account", value: row.account) }
+                if !row.account.isEmpty {
+                    LabeledContent("Account", value: review.accountTitle(for: review.accountKey(for: row)))
+                }
                 if !row.category.isEmpty { LabeledContent("Category", value: row.category) }
                 if !row.categoryGroup.isEmpty { LabeledContent("Category Group", value: row.categoryGroup) }
                 if !row.originalDescription.isEmpty { LabeledContent("Original Description", value: row.originalDescription) }
                 if !row.notes.isEmpty { LabeledContent(review.source == .ynab ? "Memo" : "Notes", value: row.notes) }
                 if !row.clearingStatus.isEmpty { LabeledContent("Clearing Status", value: row.clearingStatus) }
+                if !row.sourceStatus.isEmpty { LabeledContent("Transaction Status", value: row.sourceStatus) }
+                if !row.recurringAssociation.isEmpty { LabeledContent("Recurring", value: row.recurringAssociation) }
                 if !row.tags.isEmpty { LabeledContent("Tags", value: row.tags) }
             }
 
@@ -26,7 +30,7 @@ struct HistoryImportRowDetail: View {
                 switch status {
                 case .ready, .needsAccount, .needsCategory, .needsClassification, .possibleDuplicate:
                     if status == .needsAccount {
-                        HistoryImportMappingPicker(review: review, field: .account(row.account))
+                        HistoryImportMappingPicker(review: review, field: .account(review.accountKey(for: row)))
                     }
                     if status == .needsCategory {
                         HistoryImportMappingPicker(review: review, field: .category(.init(row: row)))
@@ -52,7 +56,8 @@ struct HistoryImportRowDetail: View {
                 case .conflictingID:
                     Text("More than one transaction in the file uses this ID. Check the source file and try again.")
                         .foregroundStyle(.secondary)
-                case .duplicate, .invalid, .transfer, .skippedAccount, .openingBalance, .splitParent, .unsupportedSplit:
+                case .duplicate, .invalid, .transfer, .skippedAccount, .openingBalance, .splitParent, .unsupportedSplit,
+                     .pending, .excludedAtSource:
                     EmptyView()
                 }
             }

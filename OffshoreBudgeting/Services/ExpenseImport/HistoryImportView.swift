@@ -29,7 +29,7 @@ struct HistoryImportView: View {
         let readyCount = items.count(where: { $0.status == .ready })
         let suggestions = review?.recurringSuggestions(from: items) ?? []
         let planning = review.flatMap { review in
-            review.ynabBudgets?.request(review: review, items: items, suggestions: suggestions)
+            review.planning?.request(review: review, items: items, suggestions: suggestions)
         }
 
         List {
@@ -40,12 +40,13 @@ struct HistoryImportView: View {
 
                 if let review {
                     HistoryImportReviewSections(review: review, items: items)
-                    if let plan = review.ynabBudgets, let planning {
-                        YNABPlanningReviewSections(plan: plan, review: review, items: items, suggestions: suggestions, request: planning)
+                    if let plan = review.planning, let planning {
+                        HistoryImportPlanningSections(plan: plan, review: review, items: items, suggestions: suggestions, request: planning)
                     }
                 }
             }
         }
+        .id(receipt != nil)
         .listStyle(.insetGrouped)
         .navigationTitle(source.navigationTitle)
         .toolbar {
@@ -61,7 +62,7 @@ struct HistoryImportView: View {
                     Button {
                         onFinish(receipt)
                     } label: {
-                        Text(isOnboarding ? "Continue Setup" : "Done")
+                        Text(isOnboarding ? "Continue" : "Done")
                     }
                     .tint(.accentColor)
                     .glassProminentButtonStyleCompat()
@@ -125,7 +126,7 @@ struct HistoryImportView: View {
                 }
             }
             if isLoading {
-                ProgressView(source == .monarch ? "Reading CSV…" : "Reading YNAB export…")
+                ProgressView(source == .ynab ? "Reading YNAB export…" : "Reading CSV…")
             } else {
                 Button(loadedFiles.isEmpty ? "Choose File" : "Choose Another File", systemImage: "doc", action: chooseFile)
                     .accessibilityIdentifier(source.accessibilityID("chooseFile"))
@@ -150,7 +151,7 @@ struct HistoryImportView: View {
         )
     }
 
-    private func confirmationMessage(entries: [HistoryImportService.Entry], planning: YNABBudgetImportReview.Request?) -> String {
+    private func confirmationMessage(entries: [HistoryImportService.Entry], planning: HistoryImportPlanningReview.Request?) -> String {
         if let planning {
             let updated = planning.months.count - planning.creates
             var changes = [String(localized: "Import into \(workspace.name).")]
@@ -191,15 +192,21 @@ struct HistoryImportView: View {
         let arguments = ProcessInfo.processInfo.arguments
         if UITestSupport.isEnabled {
             do {
-                if source == .ynab, arguments.contains("-uiTestUseYNABFullExportFixture") {
+                switch source {
+                case .monarch where arguments.contains("-uiTestUseMonarchImportFixture"):
+                    load([try MonarchImportTestFixture.fileURL()])
+                    return
+                case .ynab where arguments.contains("-uiTestUseYNABFullExportFixture"):
                     load([try YNABImportTestFixture.fullExportFileURL()])
                     return
-                }
-                let fixtureArgument = source == .monarch ? "-uiTestUseMonarchImportFixture" : "-uiTestUseYNABImportFixture"
-                if arguments.contains(fixtureArgument) {
-                    let url = try source == .monarch ? MonarchImportTestFixture.fileURL() : YNABImportTestFixture.fileURL()
-                    load([url])
+                case .ynab where arguments.contains("-uiTestUseYNABImportFixture"):
+                    load([try YNABImportTestFixture.fileURL()])
                     return
+                case .copilot where arguments.contains("-uiTestUseCopilotImportFixture"):
+                    load([try CopilotImportTestFixture.fileURL()])
+                    return
+                default:
+                    break
                 }
             } catch {
                 errorMessage = error.localizedDescription
@@ -220,6 +227,8 @@ struct HistoryImportView: View {
             if let url = DebugSeeder.ensureDebugMonarchImportSampleCSV() { load([url]) }
         case .ynab:
             if let url = DebugSeeder.ensureDebugYNABImportSampleArchive() { load([url]) }
+        case .copilot:
+            if let url = DebugSeeder.ensureDebugCopilotImportSampleCSV() { load([url]) }
         }
     }
     #endif
@@ -246,6 +255,11 @@ struct HistoryImportView: View {
                         )
                     case .ynab:
                         try YNABExportImportParser.parse(urls: urls, dateOrder: dateOrder)
+                    case .copilot:
+                        try YNABImportFiles(
+                            transactions: CopilotCSVImportParser.parse(url: first), planRows: [],
+                            registerFileName: nil, planFileName: nil
+                        )
                     }
                 }.value
                 let snapshot = try HistoryImportService.load(workspaceID: workspace.id, container: modelContext.container)
@@ -267,7 +281,7 @@ struct HistoryImportView: View {
         }
     }
 
-    private func commit(items: [HistoryImportReview.Item], planning: YNABBudgetImportReview.Request?) {
+    private func commit(items: [HistoryImportReview.Item], planning: HistoryImportPlanningReview.Request?) {
         let entries = items.compactMap(\.entry)
         guard !entries.isEmpty || planning?.hasChanges == true else { return }
 
@@ -277,7 +291,7 @@ struct HistoryImportView: View {
                 workspaceID: workspace.id,
                 container: modelContext.container,
                 entries: entries,
-                ynabPlanning: planning
+                planning: planning
             )
             receipt = HistoryImportReceipt(result: result, items: items, includesPlanning: planning != nil)
         } catch {
