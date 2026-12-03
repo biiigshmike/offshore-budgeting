@@ -214,10 +214,11 @@ final class OffshoreBudgetingUITests: XCTestCase {
 
     @MainActor
     func testOnboarding_monarchCanBeSkippedWithoutChoosingFile() {
-        let app = makeAppForUITesting(scenario: "-uiTestFreshBudgetingOnboarding")
+        let app = makeAppForUITesting(scenario: "-uiTestScenarioWorkspaceProgress")
+        app.launchArguments.append("-uiTestFreshBudgetingOnboarding")
         openMonarchOnboarding(in: app)
 
-        let skip = app.buttons["monarchImport.skip"].firstMatch
+        let skip = app.navigationBars.buttons["monarchImport.skip"].firstMatch
         XCTAssertTrue(skip.waitForExistence(timeout: 5))
         skip.tap()
 
@@ -230,27 +231,34 @@ final class OffshoreBudgetingUITests: XCTestCase {
 
     @MainActor
     func testOnboarding_monarchImportsAndCanReopenFromManageWorkspaces() {
-        let app = makeAppForUITesting(scenario: "-uiTestFreshBudgetingOnboarding")
-        app.launchArguments += ["-uiTestUseMonarchImportFixture", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+        let app = makeAppForUITesting(scenario: "-uiTestScenarioWorkspaceProgress")
+        app.launchArguments += [
+            "-uiTestFreshBudgetingOnboarding", "-uiTestUseMonarchImportFixture",
+            "-AppleLanguages", "(en)", "-AppleLocale", "en_US"
+        ]
         openMonarchOnboarding(in: app)
 
         let chooseFile = app.buttons["monarchImport.chooseFile"].firstMatch
         XCTAssertTrue(chooseFile.waitForExistence(timeout: 5))
-        chooseFile.tap()
 
-        let commit = app.buttons["monarchImport.commit"].firstMatch
+        let commit = app.navigationBars.buttons["monarchImport.commit"].firstMatch
         XCTAssertTrue(commit.waitForExistence(timeout: 5))
-        XCTAssertTrue(commit.label.contains("3"))
+        XCTAssertFalse(commit.isEnabled)
+
+        chooseFile.tap()
+        XCTAssertTrue(commit.wait(for: \.isEnabled, toEqual: true, timeout: 5))
         commit.tap()
 
-        let importConfirmation = app.buttons["Import"].firstMatch
+        let confirmation = app.alerts["Import selected transactions?"]
+        let importConfirmation = confirmation.buttons["Import"]
         XCTAssertTrue(importConfirmation.waitForExistence(timeout: 5))
+        XCTAssertTrue(confirmation.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "Import 3 transactions")).firstMatch.exists)
         importConfirmation.tap()
 
         let transactions = app.descendants(matching: .any).matching(identifier: "monarchImport.receipt.importedCount").firstMatch
         XCTAssertTrue(transactions.waitForExistence(timeout: 5))
         XCTAssertTrue(transactions.label.contains("3") || transactions.value as? String == "3" || transactions.staticTexts["3"].exists)
-        app.buttons["monarchImport.continue"].tap()
+        app.navigationBars.buttons["monarchImport.continue"].firstMatch.tap()
 
         XCTAssertTrue(privacyStepTitle(in: app, usesICloud: false).waitForExistence(timeout: 5))
         app.buttons["Next"].tap()

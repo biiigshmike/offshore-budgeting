@@ -4,6 +4,10 @@ struct MonarchImportReviewSections: View {
     let review: MonarchImportReview
     let items: [MonarchImportReview.Item]
 
+    @State private var categoriesExpanded = false
+    @State private var readyExpanded = false
+    @State private var skippedExpanded = false
+
     var body: some View {
         let attention = items.filter { $0.status.needsAttention }
         let ready = items.filter { $0.status == .ready }
@@ -26,7 +30,12 @@ struct MonarchImportReviewSections: View {
 
         if !review.categories.isEmpty {
             Section {
-                DisclosureGroup("Match Categories (\(review.categories.count))") {
+                TrailingDisclosureRow(
+                    title: String(localized: "Match Categories (\(review.categories.count))"),
+                    isExpanded: $categoriesExpanded
+                )
+
+                if categoriesExpanded {
                     ForEach(review.categories, id: \.self) { category in
                         MonarchImportMappingPicker(review: review, name: category, isAccount: false)
                     }
@@ -36,19 +45,29 @@ struct MonarchImportReviewSections: View {
 
         if !ready.isEmpty {
             Section {
-                DisclosureGroup("Ready to Import (\(ready.count))") {
+                TrailingDisclosureRow(
+                    title: String(localized: "Ready to Import (\(ready.count))"),
+                    isExpanded: $readyExpanded
+                )
+                .accessibilityIdentifier("monarchImport.ready")
+
+                if readyExpanded {
                     groupedRows(ready)
                 }
-                .accessibilityIdentifier("monarchImport.ready")
             }
         }
 
         if !skipped.isEmpty {
             Section {
-                DisclosureGroup("Skipped (\(skipped.count))") {
+                TrailingDisclosureRow(
+                    title: String(localized: "Skipped (\(skipped.count))"),
+                    isExpanded: $skippedExpanded
+                )
+                .accessibilityIdentifier("monarchImport.skipped")
+
+                if skippedExpanded {
                     groupedRows(skipped)
                 }
-                .accessibilityIdentifier("monarchImport.skipped")
             }
         }
     }

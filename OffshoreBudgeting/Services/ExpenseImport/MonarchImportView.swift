@@ -34,14 +34,31 @@ struct MonarchImportView: View {
         .listStyle(.insetGrouped)
         .navigationTitle("Import from Monarch Money")
         .toolbar {
-            ToolbarItem(placement: .cancellationAction) {
-                if receipt == nil && !isOnboarding {
+            if receipt == nil {
+                ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel") { onFinish(nil) }
+                        .accessibilityIdentifier(isOnboarding ? "monarchImport.skip" : "monarchImport.cancel")
                 }
             }
-        }
-        .safeAreaInset(edge: .bottom) {
-            actions(readyCount: readyCount)
+
+            ToolbarItem(placement: .confirmationAction) {
+                if let receipt {
+                    Button {
+                        onFinish(receipt)
+                    } label: {
+                        Text(isOnboarding ? "Continue Setup" : "Done")
+                    }
+                    .tint(.accentColor)
+                    .glassProminentButtonStyleCompat()
+                    .accessibilityIdentifier("monarchImport.continue")
+                } else {
+                    Button("Import") { isConfirming = true }
+                        .disabled(isLoading || readyCount == 0)
+                        .tint(.accentColor)
+                        .glassProminentButtonStyleCompat()
+                        .accessibilityIdentifier("monarchImport.commit")
+                }
+            }
         }
         .fileImporter(isPresented: $isChoosingFile, allowedContentTypes: [.commaSeparatedText]) { result in
             switch result {
@@ -93,47 +110,6 @@ struct MonarchImportView: View {
         } footer: {
             Text("In Monarch on the web, open Settings, then Data, and download transactions as a CSV.")
         }
-    }
-
-    private func actions(readyCount: Int) -> some View {
-        VStack(spacing: 8) {
-            if let receipt {
-                Button {
-                    onFinish(receipt)
-                } label: {
-                    Text(isOnboarding ? "Continue Setup" : "Done")
-                        .frame(maxWidth: .infinity)
-                }
-                .buttonStyle(.borderedProminent)
-                .accessibilityIdentifier("monarchImport.continue")
-            } else {
-                if review != nil {
-                    Button {
-                        isConfirming = true
-                    } label: {
-                        Group {
-                            if readyCount == 1 {
-                                Text("Import 1 Transaction")
-                            } else {
-                                Text("Import \(readyCount) Transactions")
-                            }
-                        }
-                        .frame(maxWidth: .infinity)
-                    }
-                    .buttonStyle(.borderedProminent)
-                    .disabled(isLoading || readyCount == 0)
-                    .accessibilityIdentifier("monarchImport.commit")
-                }
-                if isOnboarding {
-                    Button("Continue Without Importing") { onFinish(nil) }
-                        .accessibilityIdentifier("monarchImport.skip")
-                }
-            }
-        }
-        .padding(.horizontal)
-        .padding(.vertical, 8)
-        .frame(maxWidth: .infinity)
-        .background(.bar)
     }
 
     private var isShowingError: Binding<Bool> {
