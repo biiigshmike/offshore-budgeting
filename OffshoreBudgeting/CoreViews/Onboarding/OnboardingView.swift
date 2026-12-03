@@ -35,6 +35,7 @@ struct OnboardingView: View {
     
     @AppStorage("onboarding_didChooseDataSource") private var didChooseDataSource: Bool = false
     @AppStorage("onboarding_didPressGetStarted") private var didPressGetStarted: Bool = false
+    @AppStorage(OnboardingResetService.historyChoiceKey) private var historyChoice = OnboardingHistoryChoice.unselected
     // MARK: - SwiftData
     
     @Query(sort: \Workspace.name, order: .forward)
@@ -55,6 +56,9 @@ struct OnboardingView: View {
     
     @State private var showingMissingWorkspaceAlert: Bool = false
     @State private var showingMissingCardAlert: Bool = false
+    @State private var showingHistoryImportSaveError = false
+    @State private var historyImportWorkspace: Workspace?
+    @State private var historyImportResult: (workspaceID: UUID, receipt: MonarchImportReceipt)?
     @State private var showingGetStartedICloudChoice: Bool = false
     @State private var isCheckingICloudForGetStarted: Bool = false
     @State private var showingRestartRequired: Bool = false
@@ -70,6 +74,11 @@ struct OnboardingView: View {
             return found
         }
         return workspaces.first
+    }
+
+    private var currentHistoryImportReceipt: MonarchImportReceipt? {
+        guard let historyImportResult, historyImportResult.workspaceID == currentWorkspace?.id else { return nil }
+        return historyImportResult.receipt
     }
     
     private var isICloudBootstrapping: Bool {
@@ -165,6 +174,11 @@ struct OnboardingView: View {
         } message: {
             Text("Create at least one card to continue.")
         }
+        .alert("Couldn’t Open Import History", isPresented: $showingHistoryImportSaveError) {
+            Button("OK", role: .cancel) { }
+        } message: {
+            Text("Offshore couldn’t save the selected workspace. Try again.")
+        }
         .alert("Existing iCloud Data Detected", isPresented: $showingSkipPrompt) {
             Button("Continue Setup", role: .cancel) { }
             Button("Skip Onboarding", role: .destructive) { completeOnboarding(skippingToExistingData: true) }
@@ -204,6 +218,19 @@ struct OnboardingView: View {
                 }
             )
             .presentationDetents([.large])
+        }
+        .appSheet(item: $historyImportWorkspace) { workspace in
+            NavigationStack {
+                MonarchImportView(workspace: workspace, isOnboarding: true) { receipt in
+                    if let receipt {
+                        historyImportResult = (workspace.id, receipt)
+                    }
+                    historyChoice = .startFresh
+                    historyImportWorkspace = nil
+                    goNext()
+                }
+            }
+            .interactiveDismissDisabled()
         }
     }
     
@@ -311,7 +338,11 @@ struct OnboardingView: View {
     private var categoriesStep: some View {
         Group {
             if let ws = currentWorkspace {
-                OnboardingCategoriesStep(workspace: ws, navigationButtons: navigationButtons)
+                OnboardingCategoriesStep(
+                    workspace: ws,
+                    importedCategoryCount: currentHistoryImportReceipt?.createdCategoryCount ?? 0,
+                    navigationButtons: navigationButtons
+                )
             } else {
                 workspaceUnavailableStep(title: "Categories")
             }
@@ -323,7 +354,11 @@ struct OnboardingView: View {
     private var cardsStep: some View {
         Group {
             if let ws = currentWorkspace {
-                OnboardingCardsStep(workspace: ws, navigationButtons: navigationButtons)
+                OnboardingCardsStep(
+                    workspace: ws,
+                    importedCardCount: currentHistoryImportReceipt?.createdCardCount ?? 0,
+                    navigationButtons: navigationButtons
+                )
             } else {
                 workspaceUnavailableStep(title: "Cards")
             }
@@ -393,6 +428,11 @@ struct OnboardingView: View {
             if selectedWorkspaceID.isEmpty {
                 selectedWorkspaceID = (workspaces.first?.id.uuidString ?? "")
             }
+
+            if historyChoice == .monarch {
+                openHistoryImport()
+                return
+            }
             
         case Step.cards.rawValue:
             // Require at least one card before presets.
@@ -412,6 +452,20 @@ struct OnboardingView: View {
             completeOnboarding()
         } else {
             goNext()
+        }
+    }
+
+    private func openHistoryImport() {
+        guard let workspaceID = UUID(uuidString: selectedWorkspaceID),
+              let workspace = workspaces.first(where: { $0.id == workspaceID }) else {
+            showingMissingWorkspaceAlert = true
+            return
+        }
+        do {
+            try modelContext.save()
+            historyImportWorkspace = workspace
+        } catch {
+            showingHistoryImportSaveError = true
         }
     }
     
@@ -518,6 +572,7 @@ struct OnboardingView: View {
         
         didCompleteOnboarding = true
         onboardingStep = 0
+        historyChoice = .unselected
         defaults.removeObject(forKey: OnboardingResetService.isRepeatingKey)
     }
     
@@ -990,6 +1045,7 @@ private struct OnboardingCategoriesStep: View {
 
     
     let workspace: Workspace
+    let importedCategoryCount: Int
     let navigationButtons: OnboardingNavigationButtons
     
     @Environment(\.modelContext) private var modelContext
@@ -1015,8 +1071,9 @@ private struct OnboardingCategoriesStep: View {
     @State private var showingCategoryDeleteConfirm: Bool = false
     @State private var pendingCategoryDelete: (() -> Void)? = nil
     
-    init(workspace: Workspace, navigationButtons: OnboardingNavigationButtons) {
+    init(workspace: Workspace, importedCategoryCount: Int, navigationButtons: OnboardingNavigationButtons) {
         self.workspace = workspace
+        self.importedCategoryCount = importedCategoryCount
         self.navigationButtons = navigationButtons
         let workspaceID = workspace.id
         _categories = Query(
@@ -1042,6 +1099,12 @@ private struct OnboardingCategoriesStep: View {
             List {
                 if #available(iOS 26.0, macCatalyst 26.0, *) {
                     header.subtitleRow
+                }
+
+                if importedCategoryCount > 0 {
+                    Label("\(importedCategoryCount) from Monarch", systemImage: "checkmark.circle")
+                        .foregroundStyle(.secondary)
+                        .accessibilityIdentifier("onboarding.history.importedCategories")
                 }
 
                 if categories.isEmpty {
@@ -1113,6 +1176,7 @@ private struct OnboardingCardsStep: View {
 
     
     let workspace: Workspace
+    let importedCardCount: Int
     let navigationButtons: OnboardingNavigationButtons
     
     @Environment(\.modelContext) private var modelContext
@@ -1138,8 +1202,9 @@ private struct OnboardingCardsStep: View {
     @State private var showingCardDeleteConfirm: Bool = false
     @State private var pendingCardDelete: (() -> Void)? = nil
     
-    init(workspace: Workspace, navigationButtons: OnboardingNavigationButtons) {
+    init(workspace: Workspace, importedCardCount: Int, navigationButtons: OnboardingNavigationButtons) {
         self.workspace = workspace
+        self.importedCardCount = importedCardCount
         self.navigationButtons = navigationButtons
         let workspaceID = workspace.id
         _cards = Query(
@@ -1201,6 +1266,13 @@ private struct OnboardingCardsStep: View {
                 header.descriptionText
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.bottom, 14)
+            }
+
+            if importedCardCount > 0 {
+                Label("\(importedCardCount) from Monarch", systemImage: "checkmark.circle")
+                    .foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .accessibilityIdentifier("onboarding.history.importedCards")
             }
 
             if cards.isEmpty {

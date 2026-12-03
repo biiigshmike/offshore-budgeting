@@ -7,14 +7,22 @@
 
 import Foundation
 
-struct ParsedCSV {
+nonisolated struct ParsedCSV: Sendable {
     let headers: [String]
     let rows: [[String]]
+    let malformedRowIndices: Set<Int>
+
+    init(headers: [String], rows: [[String]], malformedRowIndices: Set<Int> = []) {
+        self.headers = headers
+        self.rows = rows
+        self.malformedRowIndices = malformedRowIndices
+    }
 }
 
-enum CSVParserError: LocalizedError {
+nonisolated enum CSVParserError: LocalizedError {
     case unreadableFile
     case empty
+    case malformedHeader
 
     var errorDescription: String? {
         switch self {
@@ -22,11 +30,13 @@ enum CSVParserError: LocalizedError {
             return String(localized: "The selected CSV could not be read.")
         case .empty:
             return String(localized: "The selected CSV is empty.")
+        case .malformedHeader:
+            return String(localized: "The CSV column headings could not be read.")
         }
     }
 }
 
-struct CSVParser {
+nonisolated struct CSVParser {
 
     static func parse(url: URL) throws -> ParsedCSV {
         let didStartAccessing = url.startAccessingSecurityScopedResource()
@@ -46,28 +56,30 @@ struct CSVParser {
             throw CSVParserError.unreadableFile
         }
 
-        let lines = content
-            .split(whereSeparator: \.isNewline)
-            .map { String($0) }
-            .filter { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+        return try parse(contents: content)
+    }
 
-        guard !lines.isEmpty else { throw CSVParserError.empty }
+    static func parse(contents: String) throws -> ParsedCSV {
+        let contents = contents.hasPrefix("\u{FEFF}") ? contents.dropFirst() : contents[...]
+        let records = readRecords(contents)
+        guard let header = records.first else { throw CSVParserError.empty }
+        guard !header.isMalformed else { throw CSVParserError.malformedHeader }
 
-        let headerFields = splitCSVLine(lines[0])
-        let headers = headerFields.map {
+        let headers = header.fields.map {
             $0.trimmingCharacters(in: .whitespacesAndNewlines)
         }
+        var rows: [[String]] = []
+        var malformedRowIndices: Set<Int> = []
+        rows.reserveCapacity(records.count - 1)
 
-        var outRows: [[String]] = []
-        outRows.reserveCapacity(max(0, lines.count - 1))
-
-        for line in lines.dropFirst() {
-            let fields = splitCSVLine(line)
-            let padded = pad(fields, to: headers.count)
-            outRows.append(padded)
+        for record in records.dropFirst() {
+            if record.isMalformed || record.fields.count > headers.count {
+                malformedRowIndices.insert(rows.count)
+            }
+            rows.append(pad(record.fields, to: headers.count))
         }
 
-        return ParsedCSV(headers: headers, rows: outRows)
+        return ParsedCSV(headers: headers, rows: rows, malformedRowIndices: malformedRowIndices)
     }
 
     private static func pad(_ arr: [String], to count: Int) -> [String] {
@@ -76,38 +88,76 @@ struct CSVParser {
         return arr + Array(repeating: "", count: count - arr.count)
     }
 
-    private static func splitCSVLine(_ line: String) -> [String] {
-        var result: [String] = []
-        var current = ""
-        var inQuotes = false
+    private enum FieldState {
+        case unquoted
+        case quoted
+        case closedQuote
+    }
 
-        var i = line.startIndex
-        while i < line.endIndex {
-            let ch = line[i]
+    private struct Record {
+        let fields: [String]
+        let isMalformed: Bool
+    }
 
-            if ch == "\"" {
-                if inQuotes {
-                    let next = line.index(after: i)
-                    if next < line.endIndex, line[next] == "\"" {
-                        current.append("\"")
-                        i = next
-                    } else {
-                        inQuotes = false
-                    }
-                } else {
-                    inQuotes = true
-                }
-            } else if ch == ",", !inQuotes {
-                result.append(current)
-                current = ""
-            } else {
-                current.append(ch)
-            }
+    private static func readRecords(_ contents: Substring) -> [Record] {
+        var records: [Record] = []
+        var fields: [String] = []
+        var field = ""
+        var state = FieldState.unquoted
+        var isMalformed = false
 
-            i = line.index(after: i)
+        func finishField() {
+            fields.append(field)
+            field = ""
+            state = .unquoted
         }
 
-        result.append(current)
-        return result
+        func finishRecord() {
+            finishField()
+            let isBlank = fields.count == 1 &&
+                fields[0].trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+            if !isBlank || isMalformed {
+                records.append(Record(fields: fields, isMalformed: isMalformed))
+            }
+            fields = []
+            isMalformed = false
+        }
+
+        var index = contents.startIndex
+        while index < contents.endIndex {
+            let character = contents[index]
+            let nextIndex = contents.index(after: index)
+
+            if state == .quoted {
+                if character != "\"" {
+                    field.append(character)
+                } else if nextIndex < contents.endIndex, contents[nextIndex] == "\"" {
+                    field.append("\"")
+                    index = contents.index(after: nextIndex)
+                    continue
+                } else {
+                    state = .closedQuote
+                }
+            } else if character.isNewline {
+                finishRecord()
+            } else if character == "," {
+                finishField()
+            } else if character == "\"", state == .unquoted, field.allSatisfy(\.isWhitespace) {
+                field = ""
+                state = .quoted
+            } else {
+                if character == "\"" || (state == .closedQuote && !character.isWhitespace) {
+                    isMalformed = true
+                }
+                field.append(character)
+            }
+            index = nextIndex
+        }
+
+        if state == .quoted {
+            isMalformed = true
+        }
+        finishRecord()
+        return records
     }
 }

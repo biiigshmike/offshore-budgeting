@@ -744,6 +744,7 @@ final class VariableExpense {
     var amount: Double = 0
     var kindRaw: String = VariableExpenseKind.debit.rawValue
     var transactionDate: Date = Date.now
+    var importSourceKey: String? = nil
 
     @Relationship(inverse: \Workspace.variableExpenses)
     var workspace: Workspace? = nil
@@ -1360,6 +1361,7 @@ final class Income {
     var isPlanned: Bool = false
     var isException: Bool = false
     var sourcePlannedIncomeID: UUID? = nil
+    var importSourceKey: String? = nil
 
     @Relationship(inverse: \Workspace.incomes)
     var workspace: Workspace? = nil

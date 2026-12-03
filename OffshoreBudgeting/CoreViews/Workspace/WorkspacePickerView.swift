@@ -24,6 +24,7 @@ struct WorkspacePickerView: View {
         case editWorkspace(Workspace)
         case exportWorkspace(Workspace)
         case importPreview(WorkspaceImportPreview)
+        case importHistory(Workspace)
 
         var id: String {
             switch self {
@@ -37,6 +38,8 @@ struct WorkspacePickerView: View {
                 return "exportWorkspace-\(workspace.id.uuidString)"
             case .importPreview(let preview):
                 return "importPreview-\(preview.id)"
+            case .importHistory(let workspace):
+                return "importHistory-\(workspace.id.uuidString)"
             }
         }
     }
@@ -211,6 +214,13 @@ struct WorkspacePickerView: View {
                         onImport: importPendingArchive
                     )
                 }
+
+            case .importHistory(let workspace):
+                NavigationStack {
+                    MonarchImportView(workspace: workspace, isOnboarding: false) { _ in
+                        sheetRoute = nil
+                    }
+                }
             }
         }
         .fileExporter(
@@ -260,8 +270,27 @@ struct WorkspacePickerView: View {
             Button("Import Workspace", systemImage: "square.and.arrow.down") {
                 showingFileImporter = true
             }
+
+            Button("Import History", systemImage: "clock.arrow.circlepath") {
+                openHistoryImport()
+            }
+            .disabled(selectedWorkspace == nil)
+            .accessibilityIdentifier("workspace.importHistory")
         }
         .labelStyle(.iconOnly)
+        .accessibilityIdentifier("workspace.actions")
+    }
+
+    private func openHistoryImport() {
+        guard let selectedWorkspace else { return }
+        do {
+            if modelContext.hasChanges {
+                try modelContext.save()
+            }
+            sheetRoute = .importHistory(selectedWorkspace)
+        } catch {
+            showTransferAlert(title: "Couldn’t Open Import History", error: error)
+        }
     }
 
     private func requestDelete(_ workspace: Workspace) {

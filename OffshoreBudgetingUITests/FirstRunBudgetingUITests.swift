@@ -20,6 +20,7 @@ final class FirstRunBudgetingUITests: XCTestCase {
         app.launch()
 
         tap(app.buttons["Get Started"], in: app)
+        tap(app.buttons["onboarding.history.startFresh"], in: app)
         tap(app.buttons["On Device"], in: app)
         for title in ["Workspaces", "Privacy"] {
             XCTAssertTrue(app.navigationBars[title].waitForExistence(timeout: 5))
@@ -64,6 +65,7 @@ final class FirstRunBudgetingUITests: XCTestCase {
         app.launch()
 
         tap(app.buttons["Get Started"], in: app)
+        tap(app.buttons["onboarding.history.startFresh"], in: app)
         tap(app.buttons["On Device"], in: app)
         for title in ["Workspaces", "Privacy", "Categories"] {
             XCTAssertTrue(app.navigationBars[title].waitForExistence(timeout: 5))

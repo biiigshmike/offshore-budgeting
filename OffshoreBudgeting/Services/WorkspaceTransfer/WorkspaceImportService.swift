@@ -237,6 +237,7 @@ struct WorkspaceImportService {
                     card: object(payload.cardID, in: cardsByOldID),
                     category: object(payload.categoryID, in: categoriesByOldID)
                 )
+                expense.importSourceKey = payload.importSourceKey
                 modelContext.insert(expense)
                 variableExpensesByOldID[payload.id] = expense
             }
@@ -255,6 +256,7 @@ struct WorkspaceImportService {
                     card: object(payload.cardID, in: cardsByOldID),
                     sourcePlannedIncomeID: payload.sourcePlannedIncomeID.flatMap { incomeIDMap[$0] }
                 )
+                income.importSourceKey = payload.importSourceKey
                 modelContext.insert(income)
             }
 
