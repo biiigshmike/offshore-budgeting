@@ -83,6 +83,17 @@ struct SettingsReleaseLogsView: View {
 
     static let releaseSections: [ReleaseSection] = [
         ReleaseSection(
+            version: "2.5.5",
+            build: "33",
+            items: [
+                ReleaseItem(
+                    systemImage: "ladybug.slash",
+                    title: "Budgets to Check",
+                    description: "Fixes a bug that could freeze the app when opening a budget from Period Review."
+                )
+            ]
+        ),
+        ReleaseSection(
             version: "2.5.4",
             build: "30",
             items: [

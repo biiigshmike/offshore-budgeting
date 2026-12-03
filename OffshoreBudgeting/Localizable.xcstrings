@@ -37107,6 +37107,52 @@
         }
       }
     },
+    "Fixes a bug that could freeze the app when opening a budget from Period Review." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يُصلح خللًا كان قد يتسبب في تجمّد التطبيق عند فتح ميزانية من «مراجعة الفترة»."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Behebt einen Fehler, durch den die App beim Öffnen eines Budgets aus der „Zeitraumprüfung“ hängen bleiben konnte."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fixes a bug that could freeze the app when opening a budget from Period Review."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Corrige un error que podía bloquear la app al abrir un presupuesto desde «Revisión del período»."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Corrige un problème qui pouvait bloquer l’app à l’ouverture d’un budget depuis « Examen des périodes »."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Corrige um erro que podia travar o app ao abrir um orçamento pela «Revisão do período»."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "修复了从“期间回顾”打开预算时可能导致 App 卡住的问题。"
+          }
+        }
+      }
+    },
     "Fixes an issue where post‑dated budgets didn’t always update the Offshore Savings running total.\n\nNote: If the graph or running total doesn’t update right away, edit and save a budget that includes post‑dated entries (for example, adjust an expense), then return and undo the change. This should trigger the update and reflect accurate totals." : {
       "localizations" : {
         "ar" : {
