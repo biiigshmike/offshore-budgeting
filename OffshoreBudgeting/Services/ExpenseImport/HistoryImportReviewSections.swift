@@ -112,7 +112,7 @@ struct HistoryImportReviewSections: View {
                 }
 
                 if item.status != .ready {
-                    Text(item.row.validationIssue?.message ?? item.status.title)
+                    Text(item.row.validationIssue?.message ?? item.status.title(for: review.source))
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                 } else {

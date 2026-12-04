@@ -4,11 +4,15 @@ import UniformTypeIdentifiers
 nonisolated enum HistoryImportSource: String, CaseIterable, Sendable {
     case ynab
     case copilot
+    case rocketMoney
+
+    var isTransactionOnly: Bool { self != .ynab }
 
     var displayName: String {
         switch self {
         case .ynab: String(localized: "YNAB")
         case .copilot: String(localized: "Copilot Money")
+        case .rocketMoney: String(localized: "Rocket Money")
         }
     }
 
@@ -16,12 +20,13 @@ nonisolated enum HistoryImportSource: String, CaseIterable, Sendable {
         switch self {
         case .ynab: String(localized: "Import from YNAB")
         case .copilot: String(localized: "Import from Copilot Money")
+        case .rocketMoney: String(localized: "Import from Rocket Money")
         }
     }
 
     var allowedContentTypes: [UTType] {
         switch self {
-        case .copilot: [.commaSeparatedText]
+        case .copilot, .rocketMoney: [.commaSeparatedText]
         case .ynab: [.zip, .commaSeparatedText, .tabSeparatedText]
         }
     }
@@ -30,6 +35,7 @@ nonisolated enum HistoryImportSource: String, CaseIterable, Sendable {
         switch self {
         case .ynab: String(localized: "How to export from YNAB")
         case .copilot: String(localized: "How to export from Copilot Money")
+        case .rocketMoney: String(localized: "How to export from Rocket Money")
         }
     }
 
@@ -39,6 +45,8 @@ nonisolated enum HistoryImportSource: String, CaseIterable, Sendable {
             URL(string: "https://support.ynab.com/en_us/how-to-export-plan-data-Sy_CouWA9")!
         case .copilot:
             URL(string: "https://help.copilot.money/en/articles/5944414-exporting-your-transaction-data")!
+        case .rocketMoney:
+            URL(string: "https://help.rocketmoney.com/en/articles/10296106-exporting-transactions")!
         }
     }
 
@@ -48,6 +56,8 @@ nonisolated enum HistoryImportSource: String, CaseIterable, Sendable {
             String(localized: "In YNAB on the web, open your plan menu and choose Export Plan. Choose the ZIP or its Plan and Register files. To bring over transactions on their own, choose the Register.")
         case .copilot:
             String(localized: "On iPhone, open Settings in Copilot Money, scroll to Account, and tap Export your transactions. Share the CSV to Files, then choose it here. On iPad, Mac, or the web, you can also export from the Transactions tab.")
+        case .rocketMoney:
+            String(localized: "In Rocket Money, open Transactions and choose Export on the web or CSV Download in the mobile app. Open the download link from your email on a computer, then choose the CSV here.")
         }
     }
 

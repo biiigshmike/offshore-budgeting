@@ -24,7 +24,7 @@ struct HistoryImportRowDetail: View {
             }
 
             Section("Import") {
-                LabeledContent("Status", value: row.validationIssue?.message ?? status.title)
+                LabeledContent("Status", value: row.validationIssue?.message ?? status.title(for: review.source))
 
                 switch status {
                 case .ready, .needsAccount, .needsCategory, .needsClassification, .possibleDuplicate:

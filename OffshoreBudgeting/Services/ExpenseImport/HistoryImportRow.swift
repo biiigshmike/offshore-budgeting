@@ -65,10 +65,20 @@ nonisolated struct HistoryImportRow: Identifiable, Equatable, Sendable {
     var isCategoryMappable: Bool = true
     var isSplitComponent: Bool = false
     var accountMask: String = ""
+    var accountInstitution: String = ""
+    var sourceAccountID: Int? = nil
     var recurringAssociation: String = ""
     var sourceStatus: String = ""
+    var preservesSourceNote = false
 
     var accountTitle: String {
-        accountMask.isEmpty || account.isEmpty ? account : "\(account) · \(accountMask)"
+        guard !account.isEmpty else { return "" }
+        return [account, accountInstitution, accountMask].filter { !$0.isEmpty }.joined(separator: " · ")
+    }
+
+    var hasHistoryNote: Bool { preservesSourceNote && !notes.isEmpty && notes != merchant }
+
+    var historyText: String {
+        hasHistoryNote ? "\(merchant)\n\n\(notes)" : merchant
     }
 }

@@ -54,8 +54,8 @@ struct HistoryImportReceiptSection: View {
 
         if !receipt.skippedCounts.isEmpty {
             Section {
-                ForEach(receipt.skippedCounts.keys.sorted { $0.title < $1.title }, id: \.self) { status in
-                    LabeledContent(status.title, value: receipt.skippedCounts[status, default: 0].formatted())
+                ForEach(receipt.skippedCounts.keys.sorted { $0.title(for: source) < $1.title(for: source) }, id: \.self) { status in
+                    LabeledContent(status.title(for: source), value: receipt.skippedCounts[status, default: 0].formatted())
                 }
             } header: {
                 Text("Skipped Rows")

@@ -68,7 +68,13 @@ struct HistoryImportView: View {
                     .glassProminentButtonStyleCompat()
                     .accessibilityIdentifier(source.accessibilityID("continue"))
                 } else {
-                    Button("Import") { isConfirming = true }
+                    Button("Import") {
+                        if source == .rocketMoney {
+                            commit(items: items, planning: planning)
+                        } else {
+                            isConfirming = true
+                        }
+                    }
                         .disabled(isLoading || (readyCount == 0 && planning?.hasChanges != true))
                         .tint(.accentColor)
                         .glassProminentButtonStyleCompat()
@@ -202,6 +208,9 @@ struct HistoryImportView: View {
                 case .copilot where arguments.contains("-uiTestUseCopilotImportFixture"):
                     load([try CopilotImportTestFixture.fileURL()])
                     return
+                case .rocketMoney where arguments.contains("-uiTestUseRocketMoneyImportFixture"):
+                    load([try RocketMoneyImportTestFixture.fileURL()])
+                    return
                 default:
                     break
                 }
@@ -224,6 +233,8 @@ struct HistoryImportView: View {
             if let url = DebugSeeder.ensureDebugYNABImportSampleArchive() { load([url]) }
         case .copilot:
             if let url = DebugSeeder.ensureDebugCopilotImportSampleCSV() { load([url]) }
+        case .rocketMoney:
+            if let url = DebugSeeder.ensureDebugRocketMoneyImportSampleCSV() { load([url]) }
         }
     }
     #endif
@@ -248,6 +259,11 @@ struct HistoryImportView: View {
                     case .copilot:
                         try YNABImportFiles(
                             transactions: CopilotCSVImportParser.parse(url: first), planRows: [],
+                            registerFileName: nil, planFileName: nil
+                        )
+                    case .rocketMoney:
+                        try YNABImportFiles(
+                            transactions: RocketMoneyCSVImportParser.parse(url: first), planRows: [],
                             registerFileName: nil, planFileName: nil
                         )
                     }

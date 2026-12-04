@@ -40,7 +40,9 @@ struct HistoryImportPlanningSections: View {
             }
         } footer: {
             if monthsExpanded {
-                if review.source == .copilot {
+                if review.source == .rocketMoney {
+                    Text("New months come from approved transactions. Open a month to review its cards or approve changes to an existing budget.")
+                } else if review.source == .copilot {
                     Text("Months come from posted transactions. Open a month to review its card links or approve changes to an existing budget.")
                 } else {
                     Text("Open a month to review its card links and limits or approve changes to an existing budget.")
@@ -63,7 +65,8 @@ struct HistoryImportPlanningSections: View {
     }
 
     private func monthDetails(_ month: HistoryImportPlanningReview.Month) -> some View {
-        let selected = plan.selectedMonths.contains(month.id)
+        let needsTransactions = plan.needsApprovedTransactions(for: month, approvedMonthIDs: plan.approvedMonthIDs(from: items))
+        let selected = plan.selectedMonths.contains(month.id) && !needsTransactions
         let destination = plan.destination(for: month)
         let dateLabel = month.range.lowerBound.formatted(date: .abbreviated, time: .omitted)
             + " – " + month.range.upperBound.formatted(date: .abbreviated, time: .omitted)
@@ -98,7 +101,13 @@ struct HistoryImportPlanningSections: View {
                     Text("Create overlapping budget")
                 }
             }
-            .disabled(!month.matches.isEmpty && destination == nil)
+            .disabled(needsTransactions || (!month.matches.isEmpty && destination == nil))
+
+            if needsTransactions {
+                Text("Approve a transaction in this month to include the budget.")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+            }
 
             if selected {
                 let cards = request.cardTargets.map(cardName).sorted { $0.localizedStandardCompare($1) == .orderedAscending }
@@ -160,7 +169,9 @@ struct HistoryImportPlanningSections: View {
                     }
                     let hasFallback = recorded.count < suggestion.rowIDs.count
                     if hasFallback {
-                        Text("Payments already in Offshore, outside selected budgets, or in overlapping budgets keep their current treatment.")
+                        Text(review.source == .rocketMoney
+                             ? "Payments with notes stay in the ledger. Payments already in Offshore or outside an eligible budget keep their current treatment."
+                             : "Payments already in Offshore, outside selected budgets, or in overlapping budgets keep their current treatment.")
                             .font(.subheadline).foregroundStyle(.secondary)
                     }
                 }
@@ -173,7 +184,7 @@ struct HistoryImportPlanningSections: View {
         let cutoff = max(plan.calendar.startOfDay(for: plan.previewDate), request.latestTransactionDate ?? .distantPast)
         let paidDates = items.filter { item in
             guard let entry = item.entry else { return false }
-            return suggestion.rowIDs.contains(item.id) && !entry.acceptsPossibleDuplicate
+            return suggestion.rowIDs.contains(item.id) && !entry.acceptsPossibleDuplicate && !entry.row.hasHistoryNote
         }.compactMap(\.row.date)
 
         return request.months.compactMap { change in

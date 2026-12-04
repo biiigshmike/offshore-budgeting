@@ -390,6 +390,66 @@ final class OffshoreBudgetingUITests: XCTestCase {
         XCTAssertTrue(privacyStepTitle(in: app, usesICloud: false).waitForExistence(timeout: 5))
     }
 
+    @MainActor
+    func testOnboarding_rocketMoneyImportsThePrefilledSetupWithOneConfirmation() {
+        let app = makeAppForUITesting(scenario: "-uiTestScenarioWorkspaceProgress")
+        app.launchArguments += [
+            "-uiTestFreshBudgetingOnboarding", "-uiTestUseRocketMoneyImportFixture",
+            "-AppleLanguages", "(en)", "-AppleLocale", "en_US"
+        ]
+        openHistoryOnboarding(source: "rocketMoney", in: app)
+        assertRocketMoneySampleReceipt(in: app, finishLabel: "Continue")
+        XCTAssertTrue(privacyStepTitle(in: app, usesICloud: false).waitForExistence(timeout: 5))
+    }
+
+    @MainActor
+    func testImportHistory_rocketMoneyCanCancelThenImportAndReviewDuplicates() {
+        let app = makeAppForUITesting(scenario: "-uiTestScenarioWorkspaceProgress")
+        app.launchArguments += ["-uiTestUseRocketMoneyImportFixture", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+        app.launch()
+        let skipProgress = app.buttons["workspaceProgressSkip"]
+        if skipProgress.waitForExistence(timeout: 5) { skipProgress.tap() }
+        openManageWorkspaces(in: app)
+        chooseHistorySource("rocketMoney", in: app)
+
+        let chooseFile = app.buttons["rocketMoneyImport.chooseFile"].firstMatch
+        XCTAssertTrue(chooseFile.waitForExistence(timeout: 5))
+        chooseFile.tap()
+        let commit = app.navigationBars.buttons["rocketMoneyImport.commit"].firstMatch
+        XCTAssertTrue(commit.wait(for: \.isEnabled, toEqual: true, timeout: 5))
+        app.navigationBars.buttons["rocketMoneyImport.cancel"].firstMatch.tap()
+
+        chooseHistorySource("rocketMoney", in: app)
+        assertRocketMoneySampleReceipt(in: app, finishLabel: "Done")
+
+        chooseHistorySource("rocketMoney", in: app)
+        XCTAssertTrue(chooseFile.waitForExistence(timeout: 5))
+        chooseFile.tap()
+        XCTAssertTrue(app.staticTexts["Needs Attention (7)"].firstMatch.waitForExistence(timeout: 5))
+        XCTAssertFalse(commit.isEnabled)
+    }
+
+    @MainActor
+    private func assertRocketMoneySampleReceipt(in app: XCUIApplication, finishLabel: String) {
+        let chooseFile = app.buttons["rocketMoneyImport.chooseFile"].firstMatch
+        XCTAssertTrue(chooseFile.waitForExistence(timeout: 5))
+        chooseFile.tap()
+        XCTAssertTrue(app.staticTexts["Needs Attention (1)"].firstMatch.waitForExistence(timeout: 5))
+        let commit = app.navigationBars.buttons["rocketMoneyImport.commit"].firstMatch
+        XCTAssertTrue(commit.wait(for: \.isEnabled, toEqual: true, timeout: 5))
+        commit.tap()
+        let finish = app.navigationBars.buttons["rocketMoneyImport.continue"].firstMatch
+        XCTAssertTrue(finish.waitForExistence(timeout: 5))
+        XCTAssertEqual(finish.label, finishLabel)
+        for (identifier, count) in [("importedCount", "6"), ("budgets", "3"), ("limits", "0"), ("presets", "0")] {
+            let item = app.descendants(matching: .any).matching(identifier: "rocketMoneyImport.receipt.\(identifier)").firstMatch
+            for _ in 0..<5 where !item.exists { app.swipeUp() }
+            XCTAssertTrue(item.exists)
+            XCTAssertTrue(item.label.contains(count) || item.value as? String == count || item.staticTexts[count].exists)
+        }
+        finish.tap()
+    }
+
     #if OFFSHORE_SCREENSHOTS
     @MainActor
     func testScreenshots_preloadsTheSelectedHistoryProviderSample() {
@@ -400,7 +460,8 @@ final class OffshoreBudgetingUITests: XCTestCase {
 
         for (source, title, fileName) in [
             ("ynab", "Import from YNAB", "YNAB Sample Full Export.zip"),
-            ("copilot", "Import from Copilot Money", "Copilot Money Sample.csv")
+            ("copilot", "Import from Copilot Money", "Copilot Money Sample.csv"),
+            ("rocketMoney", "Import from Rocket Money", "Rocket Money Sample.csv")
         ] {
             chooseHistorySource(source, in: app)
             let header = app.navigationBars[title].firstMatch
@@ -509,7 +570,11 @@ final class OffshoreBudgetingUITests: XCTestCase {
         XCTAssertTrue(workspaceActions.waitForExistence(timeout: 5))
         workspaceActions.tap()
         app.buttons["workspace.importHistory"].firstMatch.tap()
-        let title = source == "ynab" ? "YNAB" : "Copilot Money"
+        let title = switch source {
+        case "ynab": "YNAB"
+        case "copilot": "Copilot Money"
+        default: "Rocket Money"
+        }
         let sourceButton = app.buttons.matching(NSPredicate(
             format: "identifier == %@ OR label == %@", "workspace.importHistory.\(source)", title
         )).firstMatch

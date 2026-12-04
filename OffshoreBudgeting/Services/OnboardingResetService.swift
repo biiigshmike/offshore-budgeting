@@ -5,12 +5,14 @@ enum OnboardingHistoryChoice: String {
     case startFresh
     case ynab
     case copilot
+    case rocketMoney
 
     var importSource: HistoryImportSource? {
         switch self {
         case .unselected, .startFresh: nil
         case .ynab: .ynab
         case .copilot: .copilot
+        case .rocketMoney: .rocketMoney
         }
     }
 }

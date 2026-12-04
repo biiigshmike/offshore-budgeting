@@ -13,6 +13,7 @@ extension HistoryImportRecurringPresets {
         case overlappingBudgets
         case conflictingPreset
         case existingOccurrence
+        case sourceNote
 
         var title: String {
             switch self {
@@ -20,6 +21,7 @@ extension HistoryImportRecurringPresets {
             case .overlappingBudgets: String(localized: "Overlapping budgets for this card and date")
             case .conflictingPreset: String(localized: "A preset with the same name needs review")
             case .existingOccurrence: String(localized: "A planned expense already exists for this date")
+            case .sourceNote: String(localized: "Kept in the ledger to preserve the source note")
             }
         }
     }
@@ -102,6 +104,10 @@ extension HistoryImportRecurringPresets {
             }
 
             for purchase in purchases {
+                guard !purchase.hasHistoryNote else {
+                    result.fallbackByRowID[purchase.id] = .sourceNote
+                    continue
+                }
                 let date = calendar.startOfDay(for: purchase.date)
                 let containingWindows = cardWindows.filter { $0.contains(date) }
                 guard containingWindows.count <= 1 else {

@@ -57,6 +57,7 @@ enum DebugSeeder {
             _ = ensureDebugImportSampleCSV(modelContext: context)
             _ = ensureDebugYNABImportSampleArchive()
             _ = ensureDebugCopilotImportSampleCSV()
+            _ = ensureDebugRocketMoneyImportSampleCSV()
             return workspaceID
         } catch {
             context.rollback()
@@ -86,6 +87,12 @@ enum DebugSeeder {
         guard isScreenshotModeEnabledForDebugTools else { return nil }
 
         return writeDebugImportCSV(CopilotImportTestFixture.contents, fileName: CopilotImportTestFixture.fileName)
+    }
+
+    static func ensureDebugRocketMoneyImportSampleCSV() -> URL? {
+        guard isScreenshotModeEnabledForDebugTools else { return nil }
+
+        return writeDebugImportCSV(RocketMoneyImportTestFixture.contents, fileName: RocketMoneyImportTestFixture.fileName)
     }
 
     static func ensureDebugYNABImportSampleArchive() -> URL? {

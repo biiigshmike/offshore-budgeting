@@ -90,6 +90,7 @@ final class HistoryImportPlanningReview {
     let budgets: [BudgetSnapshot]
     let calendar: Calendar
     let previewDate: Date
+    let requiresApprovedTransactionsForNewMonths: Bool
     var selectedMonths: Set<Date>
     var selectedBudgetIDs: [Date: UUID]
     var limitSelections: [Int: Bool] = [:]
@@ -97,12 +98,17 @@ final class HistoryImportPlanningReview {
     private let planByMonth: [Date: [YNABPlanImportRow]]
     private let spendingCategories: Set<HistoryImportReview.SourceCategory>
 
-    init(planRows: [YNABPlanImportRow], rows: [HistoryImportRow], budgets: [BudgetSnapshot], calendar localCalendar: Calendar = .current, now: Date = .now) {
+    init(
+        planRows: [YNABPlanImportRow], rows: [HistoryImportRow], budgets: [BudgetSnapshot],
+        calendar localCalendar: Calendar = .current, now: Date = .now,
+        requiresApprovedTransactionsForNewMonths: Bool = false
+    ) {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = localCalendar.timeZone
         calendar.locale = localCalendar.locale
         self.planRows = planRows
         self.budgets = budgets
+        self.requiresApprovedTransactionsForNewMonths = requiresApprovedTransactionsForNewMonths
         self.calendar = calendar
         previewDate = now
         let datedRows = planRows.filter { $0.validationIssue == nil && Self.isCategory($0) }
@@ -186,6 +192,19 @@ final class HistoryImportPlanningReview {
         limit.reason == nil && (limitSelections[limit.id] ?? limit.preselected)
     }
 
+    func needsApprovedTransactions(
+        for month: Month, approvedMonthIDs: Set<Date>
+    ) -> Bool {
+        requiresApprovedTransactionsForNewMonths && month.matches.isEmpty && !approvedMonthIDs.contains(month.id)
+    }
+
+    func approvedMonthIDs(from items: [HistoryImportReview.Item]) -> Set<Date> {
+        guard requiresApprovedTransactionsForNewMonths else { return [] }
+        return Set(items.compactMap { item in
+            item.entry?.row.date.map { Self.monthStart($0, calendar: calendar) }
+        })
+    }
+
     func request(review: HistoryImportReview, items: [HistoryImportReview.Item], suggestions: [HistoryImportRecurringPresets.Suggestion]) -> Request {
         let cards = Set(items.compactMap(\.entry).map(\.card)).union(
             review.accountMappings.values.compactMap { mapping in
@@ -193,8 +212,10 @@ final class HistoryImportPlanningReview {
                 return .existing(id)
             }
         )
+        let approvedMonthIDs = approvedMonthIDs(from: items)
         let approved = months.compactMap { month -> MonthChange? in
-            guard selectedMonths.contains(month.id) else { return nil }
+            guard selectedMonths.contains(month.id),
+                  !needsApprovedTransactions(for: month, approvedMonthIDs: approvedMonthIDs) else { return nil }
             let budget = destination(for: month)
             guard month.matches.isEmpty || budget != nil else { return nil }
             return MonthChange(range: month.range, budgetID: budget?.id, limits: limits(for: month, review: review).filter(isSelected))

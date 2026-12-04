@@ -66,16 +66,18 @@ enum HistoryImportService {
             cardID: UUID,
             kind: HistoryImportKind
         ) -> Bool {
-            guard let date = row.date,
-                  let amount = row.amount,
-                  let fingerprint = HistoricalFingerprint(
+            guard let date = row.date, let amount = row.amount else { return false }
+            let descriptions = row.hasHistoryNote ? [row.merchant, row.historyText] : [row.merchant]
+            return descriptions.contains { description in
+                guard let fingerprint = HistoricalFingerprint(
                       cardID: cardID,
                       date: date,
                       amount: NSDecimalNumber(decimal: amount).doubleValue,
-                      merchant: row.merchant
-                  ) else { return false }
-            return history[fingerprint]?.contains(kind) == true
-                || (kind == .purchase && recordedPayments.contains(fingerprint))
+                      merchant: description
+                ) else { return false }
+                return history[fingerprint]?.contains(kind) == true
+                    || (kind == .purchase && recordedPayments.contains(fingerprint))
+            }
         }
     }
 
@@ -170,7 +172,7 @@ enum HistoryImportService {
             switch entry.kind {
             case .income:
                 let income = Income(
-                    source: row.merchant,
+                    source: row.historyText,
                     amount: amount,
                     date: date,
                     isPlanned: false,
@@ -222,7 +224,7 @@ enum HistoryImportService {
 
         for item in expenses where !recordedRowIDs.contains(item.entry.row.id) {
             let expense = VariableExpense(
-                descriptionText: item.entry.row.merchant,
+                descriptionText: item.entry.row.historyText,
                 amount: item.amount,
                 kindRaw: (item.entry.kind == .refund ? VariableExpenseKind.credit : .debit).rawValue,
                 transactionDate: item.date,

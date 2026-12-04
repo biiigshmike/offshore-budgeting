@@ -38,6 +38,7 @@ enum HistoryImportRecurringPresets {
         let id: Int
         let date: Date
         let payee: String
+        var hasHistoryNote = false
     }
 
     struct PresetDetails: Identifiable {
@@ -181,7 +182,7 @@ enum HistoryImportRecurringPresets {
                 category: entry.category.map(Self.normalizedTarget),
                 amount: -amount
             )
-            purchase = Purchase(id: row.id, date: calendar.startOfDay(for: date), payee: payee)
+            purchase = Purchase(id: row.id, date: calendar.startOfDay(for: date), payee: payee, hasHistoryNote: row.hasHistoryNote)
             title = association.isEmpty ? payee : association
             originalCard = entry.card
             originalCategory = entry.category
