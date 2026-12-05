@@ -25,6 +25,7 @@ struct WorkspacePickerView: View {
         case exportWorkspace(Workspace)
         case importPreview(WorkspaceImportPreview)
         case importHistory(Workspace, HistoryImportSource)
+        case importReceipts(Workspace)
 
         var id: String {
             switch self {
@@ -40,6 +41,8 @@ struct WorkspacePickerView: View {
                 return "importPreview-\(preview.id)"
             case .importHistory(let workspace, let source):
                 return "importHistory-\(source.rawValue)-\(workspace.id.uuidString)"
+            case .importReceipts(let workspace):
+                return "importReceipts-\(workspace.id.uuidString)"
             }
         }
     }
@@ -68,7 +71,6 @@ struct WorkspacePickerView: View {
     @State private var exportFilename: String = "Offshore-Workspace.json"
     @State private var showingFileExporter: Bool = false
     @State private var showingFileImporter: Bool = false
-    @State private var showingHistorySources = false
     @State private var pendingImportArchive: WorkspaceArchive? = nil
     @State private var transferAlert: WorkspaceTransferAlert? = nil
 
@@ -101,6 +103,10 @@ struct WorkspacePickerView: View {
                         requestDelete(workspace)
                     }
                 )
+            }
+
+            Section {
+                importHistoryRow
             }
         }
         .navigationTitle("Workspaces")
@@ -154,18 +160,20 @@ struct WorkspacePickerView: View {
 
             if #available(iOS 26.0, macCatalyst 26.0, *) {
                 ToolbarItemGroup(placement: .primaryAction) {
+                    importToolbarMenu
                     exportToolbarButton
                 }
 
-                ToolbarSpacer(.flexible, placement: .primaryAction)
+                ToolbarSpacer(.fixed, placement: .primaryAction)
 
-                ToolbarItemGroup(placement: .primaryAction) {
-                    workspaceActionsMenu
+                ToolbarItem(placement: .primaryAction) {
+                    addWorkspaceToolbarButton
                 }
             } else {
                 ToolbarItemGroup(placement: .primaryAction) {
+                    importToolbarMenu
                     exportToolbarButton
-                    workspaceActionsMenu
+                    addWorkspaceToolbarButton
                 }
             }
         }
@@ -222,6 +230,11 @@ struct WorkspacePickerView: View {
                         sheetRoute = nil
                     }
                 }
+
+            case .importReceipts(let workspace):
+                NavigationStack {
+                    WorkspaceImportHistoryView(workspace: workspace)
+                }
             }
         }
         .fileExporter(
@@ -245,13 +258,6 @@ struct WorkspacePickerView: View {
         ) { result in
             handleImportResult(result)
         }
-        .confirmationDialog("Import History", isPresented: $showingHistorySources, titleVisibility: .visible) {
-            ForEach(HistoryImportSource.allCases, id: \.rawValue) { source in
-                Button(source.displayName) { openHistoryImport(source: source) }
-                    .accessibilityIdentifier("workspace.importHistory.\(source.rawValue)")
-            }
-            Button("Cancel", role: .cancel) { }
-        }
     }
 
     // MARK: - Actions
@@ -269,24 +275,42 @@ struct WorkspacePickerView: View {
         .labelStyle(.iconOnly)
     }
 
-    private var workspaceActionsMenu: some View {
-        Menu("Workspace Actions", systemImage: "plus") {
-            Button("Add Workspace", systemImage: "plus") {
-                sheetRoute = .addWorkspace
+    private var importToolbarMenu: some View {
+        Menu("Import From", systemImage: "square.and.arrow.down") {
+            Section("Offshore") {
+                Button("Workspace") { showingFileImporter = true }
             }
 
-            Button("Import Workspace", systemImage: "square.and.arrow.down") {
-                showingFileImporter = true
+            Section("Other") {
+                ForEach(HistoryImportSource.allCases, id: \.rawValue) { source in
+                    Button(source == .copilot ? String(localized: "Copilot") : source.displayName) {
+                        openHistoryImport(source: source)
+                    }
+                    .disabled(selectedWorkspace == nil)
+                    .accessibilityIdentifier("workspace.importHistory.\(source.rawValue)")
+                }
             }
+        }
+        .menuIndicator(.hidden)
+        .menuOrder(.fixed)
+        .labelStyle(.iconOnly)
+        .accessibilityIdentifier("workspace.importFrom")
+    }
 
-            Button("Import History", systemImage: "clock.arrow.circlepath") {
-                showingHistorySources = true
-            }
-            .disabled(selectedWorkspace == nil)
-            .accessibilityIdentifier("workspace.importHistory")
+    private var importHistoryRow: some View {
+        Button("Import History", systemImage: "clock.arrow.circlepath") {
+            guard let selectedWorkspace else { return }
+            sheetRoute = .importReceipts(selectedWorkspace)
+        }
+        .disabled(selectedWorkspace == nil)
+        .accessibilityIdentifier("workspace.importHistory")
+    }
+
+    private var addWorkspaceToolbarButton: some View {
+        Button("Add Workspace", systemImage: "plus") {
+            sheetRoute = .addWorkspace
         }
         .labelStyle(.iconOnly)
-        .accessibilityIdentifier("workspace.actions")
     }
 
     private func openHistoryImport(source: HistoryImportSource) {
@@ -584,11 +608,7 @@ private struct WorkspaceImportPreviewView: View {
                 }
             }
 
-            Section("Counts") {
-                ForEach(countRows) { row in
-                    LabeledContent(row.title, value: AppNumberFormat.integer(row.count))
-                }
-            }
+            WorkspaceImportCountsSection(counts: preview.counts)
         }
         .navigationTitle("Import Workspace")
         .toolbar {
@@ -601,28 +621,6 @@ private struct WorkspaceImportPreviewView: View {
             }
         }
     }
-
-    private var countRows: [WorkspaceImportCountRow] {
-        [
-            WorkspaceImportCountRow(title: "Budgets", count: preview.counts.budgets),
-            WorkspaceImportCountRow(title: "Budget Links", count: preview.counts.budgetCardLinks + preview.counts.budgetPresetLinks + preview.counts.budgetCategoryLimits),
-            WorkspaceImportCountRow(title: "Cards", count: preview.counts.cards),
-            WorkspaceImportCountRow(title: "Categories", count: preview.counts.categories),
-            WorkspaceImportCountRow(title: "Presets", count: preview.counts.presets),
-            WorkspaceImportCountRow(title: "Planned Expenses", count: preview.counts.plannedExpenses),
-            WorkspaceImportCountRow(title: "Variable Expenses", count: preview.counts.variableExpenses),
-            WorkspaceImportCountRow(title: "Reconciliation Records", count: preview.counts.allocationAccounts + preview.counts.expenseAllocations + preview.counts.allocationSettlements),
-            WorkspaceImportCountRow(title: "Savings Records", count: preview.counts.savingsAccounts + preview.counts.savingsLedgerEntries),
-            WorkspaceImportCountRow(title: "Expense Import Rules", count: preview.counts.importMerchantRules),
-            WorkspaceImportCountRow(title: "Income Records", count: preview.counts.incomeSeries + preview.counts.incomes)
-        ].filter { $0.count > 0 }
-    }
-}
-
-private struct WorkspaceImportCountRow: Identifiable {
-    let id = UUID()
-    let title: String
-    let count: Int
 }
 
 #Preview("Workspace Picker") {

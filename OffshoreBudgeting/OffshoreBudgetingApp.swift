@@ -293,6 +293,7 @@ struct OffshoreBudgetingApp: App {
             SavingsAccount.self,
             SavingsLedgerEntry.self,
             ImportMerchantRule.self,
+            WorkspaceImportRecord.self,
             AssistantAliasRule.self,
             MarinaChatSession.self,
             IncomeSeries.self,
@@ -467,28 +468,7 @@ struct OffshoreBudgetingApp: App {
             StartupDiagnostics.log("requested container failed error=\(String(reflecting: error)) details=\((error as NSError).userInfo)")
             #endif
             // Fallback local store (still needs a non-optional URL and CloudKitDatabase)
-            let fallbackSchema = Schema([
-                Workspace.self,
-                Budget.self,
-                BudgetCategoryLimit.self,
-                Card.self,
-                BudgetCardLink.self,
-                BudgetPresetLink.self,
-                Category.self,
-                Preset.self,
-                PlannedExpense.self,
-                VariableExpense.self,
-                AllocationAccount.self,
-                ExpenseAllocation.self,
-                AllocationSettlement.self,
-                SavingsAccount.self,
-                SavingsLedgerEntry.self,
-                ImportMerchantRule.self,
-                AssistantAliasRule.self,
-                MarinaChatSession.self,
-                IncomeSeries.self,
-                Income.self
-            ])
+            let fallbackSchema = modelSchema
 
             let appSupport = PersistentStoreLocation.directory(
                 in: FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first!

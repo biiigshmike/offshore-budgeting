@@ -296,7 +296,8 @@ struct HistoryImportView: View {
                 workspaceID: workspace.id,
                 container: modelContext.container,
                 entries: entries,
-                planning: planning
+                planning: planning,
+                history: (source, items)
             )
             receipt = HistoryImportReceipt(result: result, items: items, includesPlanning: planning != nil)
         } catch {

@@ -22,11 +22,13 @@ struct RocketMoneyHistoryImportTests {
         #expect(items.filter { $0.status.needsAttention }.map(\.status) == [.needsClassification])
         #expect(try ModelContext(container).fetchCount(FetchDescriptor<Budget>()) == 0)
         #expect(try ModelContext(container).fetchCount(FetchDescriptor<VariableExpense>()) == 0)
+        #expect(try ModelContext(container).fetchCount(FetchDescriptor<WorkspaceImportRecord>()) == 0)
 
         plan.selectedPresets.insert(suggestion.id)
         let request = plan.request(review: review, items: items, suggestions: suggestions)
         let result = try HistoryImportService.commit(
-            workspaceID: workspaceID, container: container, entries: items.compactMap(\.entry), planning: request
+            workspaceID: workspaceID, container: container, entries: items.compactMap(\.entry),
+            planning: request, history: (.rocketMoney, items)
         )
         let receipt = HistoryImportReceipt(result: result, items: items, includesPlanning: true)
         #expect(receipt.skippedCounts == [.needsClassification: 1, .transfer: 2, .excludedAtSource: 1, .invalid: 1])
@@ -35,6 +37,23 @@ struct RocketMoneyHistoryImportTests {
         #expect(result.createdPresetCount == 1 && result.recordedPaymentCount == 3 && result.upcomingBillCount == 0)
 
         let context = ModelContext(container)
+        let records = try context.fetch(FetchDescriptor<WorkspaceImportRecord>())
+        #expect(records.count == 1)
+        let record = try #require(records.first)
+        #expect(record.workspace?.id == workspaceID)
+        #expect(record.workspace?.importRecords?.count == 1)
+        guard case .transactions(let source, let savedReceipt)? = record.details else {
+            Issue.record("Expected a saved transaction import receipt")
+            return
+        }
+        #expect(source == .rocketMoney)
+        #expect(savedReceipt.importedCount == receipt.importedCount)
+        #expect(savedReceipt.cardCount == receipt.cardCount)
+        #expect(savedReceipt.categoryCount == receipt.categoryCount)
+        #expect(savedReceipt.dateRange == receipt.dateRange)
+        #expect(savedReceipt.skippedCounts == receipt.skippedCounts)
+        #expect(savedReceipt.result.recordedPaymentCount == receipt.result.recordedPaymentCount)
+
         let budgets = try context.fetch(FetchDescriptor<Budget>())
         let calendar = Calendar(identifier: .gregorian)
         #expect(Set(budgets.map { calendar.component(.month, from: $0.startDate) }) == [6, 7, 8])
@@ -67,6 +86,11 @@ struct RocketMoneyHistoryImportTests {
         #expect(repeatItems.filter { $0.status == .possibleDuplicate }.count == 6)
         #expect(repeatItems.compactMap(\.entry).isEmpty)
         #expect(!repeatPlan.request(review: reopened, items: repeatItems, suggestions: []).hasChanges)
+        let repeatResult = try HistoryImportService.commit(
+            workspaceID: workspaceID, container: container, entries: [], history: (.rocketMoney, repeatItems)
+        )
+        #expect(!repeatResult.didSave)
+        #expect(try ModelContext(container).fetchCount(FetchDescriptor<WorkspaceImportRecord>()) == 1)
     }
 
     @Test func failedSaveLeavesTheWorkspaceEmptyAndRetryUsesTheSelectedOptions() throws {
@@ -80,7 +104,8 @@ struct RocketMoneyHistoryImportTests {
         #expect(throws: SaveFailure.self) {
             try HistoryImportService.commit(
                 workspaceID: workspaceID, container: container, entries: items.compactMap(\.entry),
-                planning: plan.request(review: review, items: items, suggestions: suggestions)
+                planning: plan.request(review: review, items: items, suggestions: suggestions),
+                history: (.rocketMoney, items)
             ) { _ in throw SaveFailure() }
         }
 
@@ -90,6 +115,7 @@ struct RocketMoneyHistoryImportTests {
         #expect(try context.fetchCount(FetchDescriptor<Income>()) == 0)
         #expect(try context.fetchCount(FetchDescriptor<PlannedExpense>()) == 0)
         #expect(try context.fetchCount(FetchDescriptor<VariableExpense>()) == 0)
+        #expect(try context.fetchCount(FetchDescriptor<WorkspaceImportRecord>()) == 0)
         let workspace = try #require(try context.fetch(FetchDescriptor<Workspace>()).first { $0.id == workspaceID })
         #expect(WorkspaceProgressService.completedSteps(in: workspace).isEmpty)
 
@@ -189,13 +215,7 @@ struct RocketMoneyHistoryImportTests {
     }
 
     private func makeDestination() throws -> (ModelContainer, UUID, UUID) {
-        let schema = Schema([
-            Workspace.self, Budget.self, BudgetCategoryLimit.self, Card.self, BudgetCardLink.self,
-            BudgetPresetLink.self, Offshore.Category.self, Preset.self, PlannedExpense.self,
-            VariableExpense.self, AllocationAccount.self, ExpenseAllocation.self, AllocationSettlement.self,
-            SavingsAccount.self, SavingsLedgerEntry.self, ImportMerchantRule.self, AssistantAliasRule.self,
-            MarinaChatSession.self, IncomeSeries.self, Income.self
-        ])
+        let schema = OffshoreBudgetingApp.modelSchema
         let container = try ModelContainer(
             for: schema, configurations: [.init(schema: schema, isStoredInMemoryOnly: true, cloudKitDatabase: .none)]
         )

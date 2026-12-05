@@ -4,6 +4,7 @@ struct HistoryImportReceiptSection: View {
     let source: HistoryImportSource
     let receipt: HistoryImportReceipt
     let workspaceName: String
+    var showsReviewInstructions = true
 
     var body: some View {
         Section {
@@ -60,7 +61,9 @@ struct HistoryImportReceiptSection: View {
             } header: {
                 Text("Skipped Rows")
             } footer: {
-                Text("To review rows again, open Manage Workspaces, choose Import History, and select the same source and file.")
+                if showsReviewInstructions {
+                    Text("To review rows again, open Manage Workspaces, choose Import From, and select the same source and file.")
+                }
             }
         }
     }

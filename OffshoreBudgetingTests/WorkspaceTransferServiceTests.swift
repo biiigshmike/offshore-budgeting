@@ -6,28 +6,7 @@ import Testing
 @MainActor
 struct WorkspaceTransferServiceTests {
     private func makeContext() throws -> ModelContext {
-        let schema = Schema([
-            Workspace.self,
-            Budget.self,
-            BudgetCategoryLimit.self,
-            Card.self,
-            BudgetCardLink.self,
-            BudgetPresetLink.self,
-            Offshore.Category.self,
-            Preset.self,
-            PlannedExpense.self,
-            VariableExpense.self,
-            AllocationAccount.self,
-            ExpenseAllocation.self,
-            AllocationSettlement.self,
-            SavingsAccount.self,
-            SavingsLedgerEntry.self,
-            ImportMerchantRule.self,
-            AssistantAliasRule.self,
-            MarinaChatSession.self,
-            IncomeSeries.self,
-            Income.self
-        ])
+        let schema = OffshoreBudgetingApp.modelSchema
 
         let config = ModelConfiguration(isStoredInMemoryOnly: true)
         let container = try ModelContainer(for: schema, configurations: config)
@@ -60,15 +39,28 @@ struct WorkspaceTransferServiceTests {
             sections: [.savings],
             modelContext: context
         )
-        let decoded = try WorkspaceArchiveCoding.decode(WorkspaceArchiveCoding.encode(archive))
+        var decoded = try WorkspaceArchiveCoding.decode(WorkspaceArchiveCoding.encode(archive))
         #expect(decoded.savingsAccounts.first?.requiresPeriodReview == requiresReview)
         #expect(decoded.savingsAccounts.first?.requiresPeriodReviewChangedAt == reviewChoiceDate)
         #expect(decoded.savingsLedgerEntries.first?.reviewedInputFingerprint == "review-inputs-v1")
+        var orphanedEntry = try #require(decoded.savingsLedgerEntries.first)
+        orphanedEntry.id = UUID()
+        orphanedEntry.accountID = UUID()
+        decoded.savingsLedgerEntries.append(orphanedEntry)
+        let preview = try WorkspaceImportService().preview(for: decoded)
+        #expect(preview.counts.savingsLedgerEntries == archive.savingsLedgerEntries.count + 1)
         let imported = try WorkspaceImportService().importArchive(
             decoded,
             existingWorkspaces: try fetchAll(Workspace.self, in: context),
             modelContext: context
         )
+        #expect(source.workspace.importRecords?.isEmpty ?? true)
+        let receipt = try #require(imported.importRecords?.first)
+        guard case .workspaceFile(let counts)? = receipt.details else {
+            Issue.record("Expected a saved workspace file import receipt")
+            return
+        }
+        #expect(counts == WorkspaceArchivePayloadCounts(archive: archive))
         let importedAccount = try #require(try fetchAll(SavingsAccount.self, in: context)
             .first { $0.workspace?.id == imported.id })
         let importedEntry = try #require(try fetchAll(SavingsLedgerEntry.self, in: context)

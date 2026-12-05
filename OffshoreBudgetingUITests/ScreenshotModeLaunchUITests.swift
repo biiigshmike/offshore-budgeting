@@ -105,12 +105,11 @@ final class ScreenshotModeLaunchUITests: XCTestCase {
         workspaceMenu.tap()
         app.buttons["Manage Workspaces"].firstMatch.tap()
 
-        let workspaceActions = app.buttons["workspace.actions"].firstMatch
-        XCTAssertTrue(workspaceActions.waitForExistence(timeout: 5))
-        workspaceActions.tap()
-        app.buttons["workspace.importHistory"].firstMatch.tap()
+        let importFrom = app.buttons["workspace.importFrom"].firstMatch
+        XCTAssertTrue(importFrom.waitForExistence(timeout: 5))
+        importFrom.tap()
         let copilot = app.buttons.matching(NSPredicate(
-            format: "identifier == %@ OR label == %@", "workspace.importHistory.copilot", "Copilot Money"
+            format: "identifier == %@ OR label == %@", "workspace.importHistory.copilot", "Copilot"
         )).firstMatch
         XCTAssertTrue(copilot.waitForExistence(timeout: 5))
         XCTAssertTrue(app.buttons.matching(NSPredicate(
@@ -136,7 +135,7 @@ final class ScreenshotModeLaunchUITests: XCTestCase {
         }
 
         cancel.tap()
-        XCTAssertTrue(workspaceActions.waitForExistence(timeout: 5))
+        XCTAssertTrue(importFrom.waitForExistence(timeout: 5))
     }
 
     func testOpenFailureShowsErrorAndNeverNormalData() {

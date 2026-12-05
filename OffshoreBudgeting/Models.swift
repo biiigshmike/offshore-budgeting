@@ -371,6 +371,9 @@ final class Workspace {
     @Relationship(deleteRule: .cascade)
     var importMerchantRules: [ImportMerchantRule]? = nil
 
+    @Relationship(deleteRule: .cascade)
+    var importRecords: [WorkspaceImportRecord]? = nil
+
     // Retired assistant storage: preserve relationship names and cascades for existing stores.
     @Relationship(deleteRule: .cascade)
     var assistantAliasRules: [AssistantAliasRule]? = nil

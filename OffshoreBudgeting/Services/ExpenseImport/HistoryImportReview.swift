@@ -36,7 +36,7 @@ final class HistoryImportReview {
         var title: String { group.isEmpty ? name : "\(group) / \(name)" }
     }
 
-    enum Status: Hashable {
+    enum Status: String, Codable, Hashable {
         case ready
         case needsAccount
         case needsCategory

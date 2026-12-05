@@ -119,6 +119,7 @@ enum HistoryImportService {
         container: ModelContainer,
         entries: [Entry],
         planning: HistoryImportPlanningReview.Request? = nil,
+        history: (source: HistoryImportSource, items: [HistoryImportReview.Item])? = nil,
         persist: (ModelContext) throws -> Void = { try $0.save() }
     ) throws -> Receipt {
         var data = try WorkspaceData(workspaceID: workspaceID, container: container)
@@ -235,13 +236,20 @@ enum HistoryImportService {
             data.context.insert(expense)
         }
 
+        receipt.cardCount = usedCards.count
+        receipt.categoryCount = usedCategories.count
         if receipt.didSave {
+            if let history {
+                let summary = HistoryImportReceipt(result: receipt, items: history.items, includesPlanning: planning != nil)
+                data.context.insert(try WorkspaceImportRecord(
+                    details: .transactions(history.source, summary),
+                    workspace: data.workspace
+                ))
+            }
             try WorkspaceProgressService.saveCompleting(completedSteps, in: data.workspace) {
                 try persist(data.context)
             }
         }
-        receipt.cardCount = usedCards.count
-        receipt.categoryCount = usedCategories.count
         return receipt
     }
 

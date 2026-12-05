@@ -1,6 +1,28 @@
 import Foundation
 
-struct HistoryImportReceipt {
+struct HistoryImportReceipt: Codable {
+    struct ResultSummary: Codable {
+        let didSave: Bool
+        let createdBudgetCount: Int
+        let updatedBudgetCount: Int
+        let appliedLimitCount: Int
+        let createdPresetCount: Int
+        let recordedPaymentCount: Int
+        let upcomingBillCount: Int
+        let recurringFallbacks: [String: Int]
+
+        init(_ result: HistoryImportService.Receipt) {
+            didSave = result.didSave
+            createdBudgetCount = result.createdBudgetCount
+            updatedBudgetCount = result.updatedBudgetCount
+            appliedLimitCount = result.appliedLimitCount
+            createdPresetCount = result.createdPresetCount
+            recordedPaymentCount = result.recordedPaymentCount
+            upcomingBillCount = result.upcomingBillCount
+            recurringFallbacks = result.recurringFallbacks
+        }
+    }
+
     let importedCount: Int
     let cardCount: Int
     let categoryCount: Int
@@ -8,11 +30,11 @@ struct HistoryImportReceipt {
     let createdCategoryCount: Int
     let dateRange: ClosedRange<Date>?
     let skippedCounts: [HistoryImportReview.Status: Int]
-    let result: HistoryImportService.Receipt
+    let result: ResultSummary
     let includesPlanning: Bool
 
     init(result: HistoryImportService.Receipt, items: [HistoryImportReview.Item], includesPlanning: Bool = false) {
-        self.result = result
+        self.result = ResultSummary(result)
         self.includesPlanning = includesPlanning
         importedCount = result.importedCount
         cardCount = result.cardCount

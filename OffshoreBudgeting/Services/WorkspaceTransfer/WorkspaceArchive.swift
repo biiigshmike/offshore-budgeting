@@ -373,7 +373,7 @@ struct IncomePayload: Codable, Equatable {
     var importSourceKey: String? = nil
 }
 
-struct WorkspaceArchivePayloadCounts: Equatable {
+struct WorkspaceArchivePayloadCounts: Codable, Equatable {
     var budgets: Int
     var budgetCardLinks: Int
     var budgetPresetLinks: Int

@@ -1,7 +1,7 @@
 import Foundation
 import UniformTypeIdentifiers
 
-nonisolated enum HistoryImportSource: String, CaseIterable, Sendable {
+nonisolated enum HistoryImportSource: String, CaseIterable, Codable, Sendable {
     case ynab
     case copilot
     case rocketMoney

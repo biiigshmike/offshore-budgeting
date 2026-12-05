@@ -121,7 +121,7 @@ struct OnboardingStartGateView: View {
             }
 
             Section {
-                historyChoiceButton("Start fresh", systemImage: "sparkles", choice: .startFresh)
+                historyChoiceButton("Start fresh", systemImage: "doc", choice: .startFresh)
                     .accessibilityIdentifier("onboarding.history.startFresh")
             }
 
