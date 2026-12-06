@@ -125,7 +125,7 @@ struct OnboardingStartGateView: View {
                     .accessibilityIdentifier("onboarding.history.startFresh")
             }
 
-            Section("Bring your history") {
+            Section("Bring Your History") {
                 historyChoiceButton("YNAB", systemImage: "tray.and.arrow.down", choice: .ynab)
                     .accessibilityIdentifier("onboarding.history.ynab")
                 historyChoiceButton("Copilot Money", systemImage: "tray.and.arrow.down", choice: .copilot)
