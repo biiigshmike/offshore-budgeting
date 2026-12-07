@@ -181,8 +181,7 @@ private struct CurrentReleaseLogItemRow: View {
                 .padding(.top, 2)
 
             VStack(alignment: .leading, spacing: 4) {
-                Text(item.title)
-                    .font(.headline)
+                ReleaseItemTitle(item: item)
 
                 Text(item.description)
                     .font(.subheadline)

@@ -42,19 +42,22 @@ struct SettingsReleaseLogsView: View {
         let systemImage: String
         let title: String
         let description: String
+        let isBeta: Bool
 
         var id: String { "\(systemImage)|\(title)" }
 
-        init(systemImage: String, title: LocalizedStringResource, description: LocalizedStringResource) {
+        init(systemImage: String, title: LocalizedStringResource, description: LocalizedStringResource, isBeta: Bool = false) {
             self.systemImage = systemImage
             self.title = String(localized: title)
             self.description = String(localized: description)
+            self.isBeta = isBeta
         }
 
         init(systemImage: String, title: LocalizedStringResource, resolvedDescription: String) {
             self.systemImage = systemImage
             self.title = String(localized: title)
             self.description = resolvedDescription
+            self.isBeta = false
         }
     }
 
@@ -82,6 +85,18 @@ struct SettingsReleaseLogsView: View {
     // MARK: - Sections
 
     static let releaseSections: [ReleaseSection] = [
+        ReleaseSection(
+            version: "2.5.6",
+            build: "36",
+            items: [
+                ReleaseItem(
+                    systemImage: "tray.and.arrow.down",
+                    title: "Budgeting App Imports",
+                    description: "Import transactions from YNAB, Copilot Money, or Rocket Money. All three imports can set up monthly budgets and suggest recurring bills. With a full YNAB export, Offshore can also use your plan to set category limits.\n\nIn Manage Workspaces, choose Import from Another App. Follow the export steps, match accounts to cards, and review what will be saved.",
+                    isBeta: true
+                )
+            ]
+        ),
         ReleaseSection(
             version: "2.5.5",
             build: "35",
@@ -652,9 +667,7 @@ private struct ReleaseRow: View {
                 .frame(width: 24)
 
             VStack(alignment: .leading, spacing: 4) {
-                Text(item.title)
-                    .font(.headline)
-                    .foregroundStyle(.primary)
+                ReleaseItemTitle(item: item)
 
                 Text(item.description)
                     .font(.subheadline)
@@ -662,6 +675,46 @@ private struct ReleaseRow: View {
             }
         }
         .padding(.vertical, 6)
+    }
+}
+
+struct ReleaseItemTitle: View {
+    let item: SettingsReleaseLogsView.ReleaseItem
+
+    var body: some View {
+        if item.isBeta {
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    title.fixedSize(horizontal: true, vertical: false)
+                    betaBadge
+                }
+
+                VStack(alignment: .leading, spacing: 4) {
+                    title
+                    betaBadge
+                }
+            }
+            .accessibilityElement(children: .combine)
+        } else {
+            title
+        }
+    }
+
+    private var title: some View {
+        Text(item.title)
+            .font(.headline)
+            .foregroundStyle(.primary)
+    }
+
+    private var betaBadge: some View {
+        Text("Beta")
+            .textCase(.uppercase)
+            .font(.caption2.weight(.semibold))
+            .foregroundStyle(.primary)
+            .padding(.horizontal, 7)
+            .padding(.vertical, 3)
+            .background(Color.accentColor.opacity(0.18), in: Capsule())
+            .fixedSize()
     }
 }
 

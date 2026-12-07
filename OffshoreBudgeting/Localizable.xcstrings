@@ -13213,6 +13213,46 @@
         }
       }
     },
+    "Beta" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تجريبي"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "beta"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "beta"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bêta"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "beta"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "测试版"
+          }
+        }
+      }
+    },
     "Bowling" : {
       "localizations" : {
         "ar" : {
@@ -15117,6 +15157,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "可变总计"
+          }
+        }
+      }
+    },
+    "Budgeting App Imports" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الاستيراد من تطبيقات الميزانية"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Import aus Budget-Apps"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importación desde apps de presupuestos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importation depuis des apps de budget"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importação de apps de orçamento"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "从预算 App 导入"
           }
         }
       }
@@ -50789,6 +50869,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "导入摘要"
+          }
+        }
+      }
+    },
+    "Import transactions from YNAB, Copilot Money, or Rocket Money. All three imports can set up monthly budgets and suggest recurring bills. With a full YNAB export, Offshore can also use your plan to set category limits.\n\nIn Manage Workspaces, choose Import from Another App. Follow the export steps, match accounts to cards, and review what will be saved." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "استورد المعاملات من YNAB أو Copilot Money أو Rocket Money. يمكن لكل خيار إعداد ميزانيات شهرية واقتراح فواتير متكررة. عند استخدام ملف تصدير كامل من YNAB، يمكن لـ Offshore أيضًا استخدام خطتك لتحديد حدود الفئات.\n\nفي «إدارة مساحات العمل»، اختر «استيراد من تطبيق آخر». اتبع خطوات التصدير، وطابق الحسابات بالبطاقات، وراجع ما سيُحفظ."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importiere Transaktionen aus YNAB, Copilot Money oder Rocket Money. Bei allen drei Importen kannst du Monatsbudgets einrichten und dir wiederkehrende Rechnungen vorschlagen lassen. Bei einem vollständigen YNAB-Export kann Offshore deinen Plan auch nutzen, um Kategorielimits festzulegen.\n\nWähle unter „Arbeitsbereiche verwalten“ die Option „Aus anderer App importieren“. Folge der Exportanleitung, ordne die Konten deinen Karten zu und prüfe, was gespeichert wird."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importa transacciones de YNAB, Copilot Money o Rocket Money. Las tres opciones pueden configurar presupuestos mensuales y sugerir facturas recurrentes. Con una exportación completa de YNAB, Offshore también puede usar tu plan para establecer límites de categorías.\n\nEn «Gestionar espacios de trabajo», elige «Importar desde otra app». Sigue los pasos de exportación, vincula las cuentas con las tarjetas y revisa qué se guardará."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importez vos transactions depuis YNAB, Copilot Money ou Rocket Money. Les trois options permettent de créer des budgets mensuels et de suggérer des factures récurrentes. Avec un export complet de YNAB, Offshore peut aussi utiliser votre plan pour définir des limites de catégories.\n\nDans « Gérer les espaces de travail », choisissez « Importer depuis une autre app ». Suivez les étapes d’exportation, associez les comptes aux cartes et vérifiez ce qui sera enregistré."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importe transações do YNAB, Copilot Money ou Rocket Money. As três opções podem configurar orçamentos mensais e sugerir contas recorrentes. Com uma exportação completa do YNAB, o Offshore também pode usar seu plano para definir limites de categorias.\n\nEm «Gerenciar espaços de trabalho», escolha «Importar de outro app». Siga as etapas de exportação, vincule as contas aos cartões e revise o que será salvo."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "从 YNAB、Copilot Money 或 Rocket Money 导入交易。三种导入方式都可以设置月度预算并建议定期账单。使用完整的 YNAB 导出文件时，Offshore 还可以根据你的计划设置类别限额。\n\n在“管理工作区”中，选择“从其他 App 导入”。按照步骤导出文件，将账户匹配到卡片，然后检查将要保存的内容。"
           }
         }
       }
