@@ -87,7 +87,7 @@ struct SettingsReleaseLogsView: View {
     static let releaseSections: [ReleaseSection] = [
         ReleaseSection(
             version: "2.5.6",
-            build: "36",
+            build: "37",
             items: [
                 ReleaseItem(
                     systemImage: "tray.and.arrow.down",
