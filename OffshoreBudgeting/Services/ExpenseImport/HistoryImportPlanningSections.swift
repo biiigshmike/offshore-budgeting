@@ -10,44 +10,8 @@ struct HistoryImportPlanningSections: View {
     @State private var expandedMonths: Set<Date> = []
 
     var body: some View {
-        Section {
-            TrailingDisclosureRow(
-                title: String(localized: "Monthly Budgets (\(request.months.count) selected)"),
-                isExpanded: $monthsExpanded
-            )
-            .accessibilityIdentifier(review.source.accessibilityID("monthlyBudgets"))
-            if monthsExpanded {
-                ForEach(plan.months) { month in
-                    TrailingDisclosureRow(title: month.title, isExpanded: Binding(
-                        get: { expandedMonths.contains(month.id) },
-                        set: { if $0 { expandedMonths.insert(month.id) } else { expandedMonths.remove(month.id) } }
-                    ))
-                    if expandedMonths.contains(month.id) {
-                        monthDetails(month)
-                    }
-                }
-                if plan.months.isEmpty {
-                    Text("No budget months found")
-                        .foregroundStyle(.secondary)
-                }
-            }
-            if plan.invalidPlanCount > 0 {
-                DisclosureGroup("Skipped Plan Rows (\(plan.invalidPlanCount))") {
-                    ForEach(plan.planRows.filter { $0.validationIssue != nil }) { row in
-                        LabeledContent("Row \(row.id)", value: row.validationIssue?.message ?? "")
-                    }
-                }
-            }
-        } footer: {
-            if monthsExpanded {
-                if review.source == .rocketMoney {
-                    Text("New months come from approved transactions. Open a month to review its cards or approve changes to an existing budget.")
-                } else if review.source == .copilot {
-                    Text("Months come from posted transactions. Open a month to review its card links or approve changes to an existing budget.")
-                } else {
-                    Text("Open a month to review its card links and limits or approve changes to an existing budget.")
-                }
-            }
+        if !plan.months.isEmpty || plan.invalidPlanCount > 0 {
+            monthlyBudgetsSection
         }
 
         if !suggestions.isEmpty {
@@ -60,6 +24,46 @@ struct HistoryImportPlanningSections: View {
                     .accessibilityIdentifier(review.source.accessibilityID("suggestedPresets"))
             } footer: {
                 Text("Offshore looks for fixed payments on the same monthly schedule. Select the bills you want to keep as presets.")
+            }
+        }
+    }
+
+    private var monthlyBudgetsSection: some View {
+        Section {
+            if plan.includesMonthlyBudgets && !plan.months.isEmpty {
+                TrailingDisclosureRow(
+                    title: String(localized: "Monthly Budgets (\(request.months.count) selected)"),
+                    isExpanded: $monthsExpanded
+                )
+                .accessibilityIdentifier(review.source.accessibilityID("monthlyBudgets"))
+                if monthsExpanded {
+                    ForEach(plan.months) { month in
+                        TrailingDisclosureRow(title: month.title, isExpanded: Binding(
+                            get: { expandedMonths.contains(month.id) },
+                            set: { if $0 { expandedMonths.insert(month.id) } else { expandedMonths.remove(month.id) } }
+                        ))
+                        if expandedMonths.contains(month.id) {
+                            monthDetails(month)
+                        }
+                    }
+                }
+            }
+            if plan.invalidPlanCount > 0 {
+                DisclosureGroup("Skipped Plan Rows (\(plan.invalidPlanCount))") {
+                    ForEach(plan.planRows.filter { $0.validationIssue != nil }) { row in
+                        LabeledContent("Row \(row.id)", value: row.validationIssue?.message ?? "")
+                    }
+                }
+            }
+        } footer: {
+            if plan.includesMonthlyBudgets && monthsExpanded {
+                if review.source == .rocketMoney {
+                    Text("New months come from approved transactions. Open a month to review its cards or approve changes to an existing budget.")
+                } else if review.source == .copilot {
+                    Text("Months come from posted transactions. Open a month to review its card links or approve changes to an existing budget.")
+                } else {
+                    Text("Open a month to review its card links and limits or approve changes to an existing budget.")
+                }
             }
         }
     }
@@ -101,6 +105,7 @@ struct HistoryImportPlanningSections: View {
                     Text("Create overlapping budget")
                 }
             }
+            .tint(.accentColor)
             .disabled(needsTransactions || (!month.matches.isEmpty && destination == nil))
 
             if needsTransactions {
@@ -127,6 +132,7 @@ struct HistoryImportPlanningSections: View {
                         )) {
                             LabeledContent(limit.title, value: CurrencyFormatter.string(from: limit.amount))
                         }
+                        .tint(.accentColor)
                     }
                 }
             }
@@ -146,19 +152,38 @@ struct HistoryImportPlanningSections: View {
         case .day(let number): String(localized: "Day \(number) each month")
         case .lastDay: String(localized: "Last day of each month")
         }
+        let amount = CurrencyFormatter.string(from: NSDecimalNumber(decimal: suggestion.amount).doubleValue)
         return VStack(alignment: .leading, spacing: 6) {
-            Text(suggestion.title).font(.headline)
-            let amount = CurrencyFormatter.string(from: NSDecimalNumber(decimal: suggestion.amount).doubleValue)
-            let card = cardName(suggestion.card)
-            Text("\(amount) · \(day) · \(card) · \(suggestion.rowIDs.count) matching payments")
-                .foregroundStyle(.secondary)
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .firstTextBaseline) {
+                    Text(suggestion.title).fixedSize(horizontal: true, vertical: false)
+                    Spacer()
+                    Text(amount).fixedSize(horizontal: true, vertical: false)
+                }
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(suggestion.title)
+                    Text(amount)
+                }
+            }
+            .font(.headline)
+            .monospacedDigit()
+
+            VStack(alignment: .leading, spacing: 4) {
+                Text(day)
+                Text(cardName(suggestion.card))
+                Text("\(suggestion.rowIDs.count) matching payments")
+            }
+            .font(.subheadline)
+            .foregroundStyle(.secondary)
+
             if case .conflict = match {
                 Text("An existing preset has a conflicting name or schedule.")
                     .font(.subheadline).foregroundStyle(.secondary)
             } else {
                 Toggle(isOn: toggle) {
-                    if case .reuse = match { Text("Use Existing Preset") } else { Text("Assign as Preset") }
+                    if case .reuse = match { Text("Use Existing Preset") } else { Text("Create preset") }
                 }
+                .tint(.accentColor)
                 .accessibilityIdentifier(review.source.accessibilityID("assignPreset"))
                 if toggle.wrappedValue {
                     if !recorded.isEmpty {

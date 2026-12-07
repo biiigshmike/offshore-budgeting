@@ -40,7 +40,7 @@ struct WorkspaceImportHistoryView: View {
             }
         }
         .listStyle(.insetGrouped)
-        .navigationTitle("Import History")
+        .navigationTitle("Past Imports")
         .toolbar {
             SheetCloseToolbarItem { dismiss() }
         }

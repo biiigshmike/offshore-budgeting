@@ -163,6 +163,13 @@ struct CopilotHistoryImportTests {
         plan.selectedMonths.insert(juneMonth.id)
 
         let (items, request) = try prepare(review, assignPreset: false)
+        #expect(request.creates == 1 && request.updates == 1)
+        plan.includesMonthlyBudgets = false
+        let withoutBudgets = plan.request(review: review, items: items, suggestions: [])
+        #expect(withoutBudgets.months.isEmpty && !withoutBudgets.hasChanges)
+        plan.includesMonthlyBudgets = true
+        let restored = plan.request(review: review, items: items, suggestions: [])
+        #expect(restored.months.map(\.range) == request.months.map(\.range))
         let result = try HistoryImportService.commit(
             workspaceID: workspaceID, container: container,
             entries: items.compactMap(\.entry), planning: request

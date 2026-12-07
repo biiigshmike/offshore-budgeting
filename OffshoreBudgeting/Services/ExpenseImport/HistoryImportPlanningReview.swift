@@ -68,8 +68,9 @@ final class HistoryImportPlanningReview {
 
         var creates: Int { months.count(where: { $0.budgetID == nil }) }
         var limitCount: Int { months.reduce(0) { $0 + $1.limits.count } }
-        var hasChanges: Bool {
-            if creates > 0 || limitCount > 0 || !presets.isEmpty { return true }
+        var hasChanges: Bool { creates > 0 || limitCount > 0 || !presets.isEmpty || updates > 0 }
+
+        var updates: Int {
             let hasNewCard = cardTargets.contains { target in
                 if case .create = target { return true }
                 return false
@@ -78,9 +79,9 @@ final class HistoryImportPlanningReview {
                 guard case .existing(let id) = target else { return nil }
                 return id
             })
-            return months.contains { month in
+            return months.count { month in
                 guard let budget = expectedBudgets.first(where: { $0.id == month.budgetID }) else { return false }
-                return hasNewCard || !existingCardIDs.isSubset(of: budget.cardIDs)
+                return !month.limits.isEmpty || hasNewCard || !existingCardIDs.isSubset(of: budget.cardIDs)
             }
         }
     }
@@ -91,6 +92,7 @@ final class HistoryImportPlanningReview {
     let calendar: Calendar
     let previewDate: Date
     let requiresApprovedTransactionsForNewMonths: Bool
+    var includesMonthlyBudgets = true
     var selectedMonths: Set<Date>
     var selectedBudgetIDs: [Date: UUID]
     var limitSelections: [Int: Bool] = [:]
@@ -213,7 +215,8 @@ final class HistoryImportPlanningReview {
             }
         )
         let approvedMonthIDs = approvedMonthIDs(from: items)
-        let approved = months.compactMap { month -> MonthChange? in
+        let includedMonths = includesMonthlyBudgets ? months : []
+        let approved = includedMonths.compactMap { month -> MonthChange? in
             guard selectedMonths.contains(month.id),
                   !needsApprovedTransactions(for: month, approvedMonthIDs: approvedMonthIDs) else { return nil }
             let budget = destination(for: month)

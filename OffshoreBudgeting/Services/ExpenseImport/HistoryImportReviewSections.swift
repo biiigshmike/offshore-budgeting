@@ -13,22 +13,20 @@ struct HistoryImportReviewSections: View {
         let ready = items.filter { $0.status == .ready }
         let skipped = items.filter { $0.status != .ready && !$0.status.needsAttention }
 
-        if !attention.isEmpty {
-            Section("Needs Attention (\(attention.count))") {
-                groupedRows(attention)
-            }
-            .accessibilityIdentifier(review.source.accessibilityID("needsAttention"))
-        }
-
         if !review.accounts.isEmpty {
-            Section("Match Accounts to Cards") {
+            Section {
                 ForEach(review.accounts, id: \.self) { account in
                     HistoryImportMappingPicker(review: review, field: .account(account))
                 }
+            } header: {
+                Text("Match Accounts to Cards")
+            } footer: {
+                Text("Choose an Offshore card for each imported account. Your choice applies to all its transactions.")
             }
         }
 
         if !review.categories.isEmpty {
+            let needsCategoryMapping = attention.contains { $0.status == .needsCategory }
             Section {
                 TrailingDisclosureRow(
                     title: String(localized: "Match Categories (\(review.categories.count))"),
@@ -41,6 +39,22 @@ struct HistoryImportReviewSections: View {
                     }
                 }
             }
+            .onChange(of: needsCategoryMapping, initial: true) { _, needsMapping in
+                if needsMapping {
+                    categoriesExpanded = true
+                }
+            }
+        }
+
+        if !attention.isEmpty {
+            Section {
+                groupedRows(attention)
+            } header: {
+                Text("Needs Attention (\(attention.count))")
+            } footer: {
+                Text("Rows that still need review will be left out.")
+            }
+            .accessibilityIdentifier(review.source.accessibilityID("needsAttention"))
         }
 
         if !ready.isEmpty {

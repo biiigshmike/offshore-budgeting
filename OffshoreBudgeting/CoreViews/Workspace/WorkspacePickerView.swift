@@ -106,6 +106,7 @@ struct WorkspacePickerView: View {
             }
 
             Section {
+                importFromAnotherAppMenu
                 importHistoryRow
             }
         }
@@ -160,7 +161,7 @@ struct WorkspacePickerView: View {
 
             if #available(iOS 26.0, macCatalyst 26.0, *) {
                 ToolbarItemGroup(placement: .primaryAction) {
-                    importToolbarMenu
+                    importWorkspaceButton
                     exportToolbarButton
                 }
 
@@ -171,7 +172,7 @@ struct WorkspacePickerView: View {
                 }
             } else {
                 ToolbarItemGroup(placement: .primaryAction) {
-                    importToolbarMenu
+                    importWorkspaceButton
                     exportToolbarButton
                     addWorkspaceToolbarButton
                 }
@@ -275,30 +276,29 @@ struct WorkspacePickerView: View {
         .labelStyle(.iconOnly)
     }
 
-    private var importToolbarMenu: some View {
-        Menu("Import From", systemImage: "square.and.arrow.down") {
-            Section("Offshore") {
-                Button("Workspace") { showingFileImporter = true }
-            }
+    private var importWorkspaceButton: some View {
+        Button("Import Workspace File", systemImage: "square.and.arrow.down") {
+            showingFileImporter = true
+        }
+        .labelStyle(.iconOnly)
+    }
 
-            Section("Other") {
-                ForEach(HistoryImportSource.allCases, id: \.rawValue) { source in
-                    Button(source == .copilot ? String(localized: "Copilot") : source.displayName) {
-                        openHistoryImport(source: source)
-                    }
-                    .disabled(selectedWorkspace == nil)
-                    .accessibilityIdentifier("workspace.importHistory.\(source.rawValue)")
+    private var importFromAnotherAppMenu: some View {
+        Menu("Import from Another App", systemImage: "tray.and.arrow.down") {
+            ForEach(HistoryImportSource.allCases, id: \.rawValue) { source in
+                Button(source.displayName) {
+                    openHistoryImport(source: source)
                 }
+                .accessibilityIdentifier("workspace.importHistory.\(source.rawValue)")
             }
         }
-        .menuIndicator(.hidden)
         .menuOrder(.fixed)
-        .labelStyle(.iconOnly)
+        .disabled(selectedWorkspace == nil)
         .accessibilityIdentifier("workspace.importFrom")
     }
 
     private var importHistoryRow: some View {
-        Button("Import History", systemImage: "clock.arrow.circlepath") {
+        Button("Past Imports", systemImage: "clock.arrow.circlepath") {
             guard let selectedWorkspace else { return }
             sheetRoute = .importReceipts(selectedWorkspace)
         }

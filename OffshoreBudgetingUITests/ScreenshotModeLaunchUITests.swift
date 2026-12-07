@@ -106,10 +106,10 @@ final class ScreenshotModeLaunchUITests: XCTestCase {
         app.buttons["Manage Workspaces"].firstMatch.tap()
 
         let importFrom = app.buttons["workspace.importFrom"].firstMatch
-        XCTAssertTrue(importFrom.waitForExistence(timeout: 5))
+        reveal(importFrom, in: app)
         importFrom.tap()
         let copilot = app.buttons.matching(NSPredicate(
-            format: "identifier == %@ OR label == %@", "workspace.importHistory.copilot", "Copilot"
+            format: "identifier == %@ OR label == %@", "workspace.importHistory.copilot", "Copilot Money"
         )).firstMatch
         XCTAssertTrue(copilot.waitForExistence(timeout: 5))
         XCTAssertTrue(app.buttons.matching(NSPredicate(
@@ -118,15 +118,15 @@ final class ScreenshotModeLaunchUITests: XCTestCase {
         XCTAssertFalse(app.buttons["Monarch Money"].exists)
         copilot.tap()
 
-        let header = app.navigationBars["Import from Copilot Money"].firstMatch
+        let header = app.navigationBars["Copilot Money"].firstMatch
         XCTAssertTrue(header.waitForExistence(timeout: 8))
         let importButton = header.buttons["copilotImport.commit"].firstMatch
         let cancel = header.buttons["copilotImport.cancel"].firstMatch
         XCTAssertTrue(importButton.wait(for: \.isEnabled, toEqual: true, timeout: 5))
         XCTAssertTrue(cancel.exists)
         let sampleName = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "Copilot Money Sample.csv")).firstMatch
-        XCTAssertTrue(sampleName.waitForExistence(timeout: 5))
-        XCTAssertTrue(app.staticTexts["Needs Attention (1)"].firstMatch.exists)
+        reveal(sampleName, in: app)
+        reveal(app.staticTexts["Needs Attention (1)"].firstMatch, in: app)
 
         for (identifier, title) in [("ready", "Ready to Import (6)"), ("skipped", "Skipped (4)")] {
             let row = element("copilotImport.\(identifier)", in: app)
