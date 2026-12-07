@@ -10,9 +10,12 @@ enum BudgetDeletionService {
 
     static func deleteBudgetAndGeneratedPlannedExpenses(_ budget: Budget, modelContext: ModelContext) throws {
         let budgetID: UUID? = budget.id
+        let workspaceID = budget.workspace?.id
         let descriptor = FetchDescriptor<PlannedExpense>(
             predicate: #Predicate { expense in
-                expense.sourceBudgetID == budgetID
+                expense.workspace?.id == workspaceID &&
+                expense.sourceBudgetID == budgetID &&
+                expense.recordedImportPayee == nil
             }
         )
 

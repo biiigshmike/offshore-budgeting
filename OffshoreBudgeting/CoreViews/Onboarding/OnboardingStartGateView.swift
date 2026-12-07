@@ -7,6 +7,7 @@ struct OnboardingStartGateView: View {
     let onChooseDataSource: (Bool) -> Void
 
     @AppStorage("onboarding_didPressGetStarted") private var didPressGetStarted: Bool = false
+    @AppStorage(OnboardingResetService.historyChoiceKey) private var historyChoice = OnboardingHistoryChoice.unselected
 
     @State private var path: [Route] = []
     @State private var showingICloudUnavailable: Bool = false
@@ -28,6 +29,8 @@ struct OnboardingStartGateView: View {
                 welcomeScreen(layout: layout)
                     .navigationDestination(for: Route.self) { route in
                         switch route {
+                        case .historyChoice:
+                            historyChoiceScreen
                         case .dataSource:
                             dataSourceScreen
                         }
@@ -36,7 +39,7 @@ struct OnboardingStartGateView: View {
         }
         .onAppear {
             if didPressGetStarted, path.isEmpty {
-                path = [.dataSource]
+                path = historyChoice == .unselected ? [.historyChoice] : [.historyChoice, .dataSource]
             }
         }
         .alert("iCloud Unavailable", isPresented: $showingICloudUnavailable) {
@@ -97,6 +100,63 @@ struct OnboardingStartGateView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .navigationBarBackButtonHidden(true)
+    }
+
+    private var historyChoiceScreen: some View {
+        List {
+            Section {
+                VStack(spacing: 12) {
+                    Text("How would you like to start?")
+                        .font(.title2.bold())
+                        .accessibilityAddTraits(.isHeader)
+
+                    Text("Start fresh or bring your transaction history from another budgeting app.")
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                }
+                .multilineTextAlignment(.center)
+                .padding(.vertical, 24)
+                .frame(maxWidth: .infinity)
+                .listRowBackground(Color.clear)
+            }
+
+            Section {
+                historyChoiceButton("Start fresh", systemImage: "doc", choice: .startFresh)
+                    .accessibilityIdentifier("onboarding.history.startFresh")
+            }
+
+            Section("Bring Your History") {
+                historyChoiceButton("YNAB", systemImage: "tray.and.arrow.down", choice: .ynab)
+                    .accessibilityIdentifier("onboarding.history.ynab")
+                historyChoiceButton("Copilot Money", systemImage: "tray.and.arrow.down", choice: .copilot)
+                    .accessibilityIdentifier("onboarding.history.copilot")
+                historyChoiceButton("Rocket Money", systemImage: "tray.and.arrow.down", choice: .rocketMoney)
+                    .accessibilityIdentifier("onboarding.history.rocketMoney")
+            }
+        }
+        .listStyle(.insetGrouped)
+        .navigationTitle("Get Started")
+        .navigationBarTitleDisplayMode(.inline)
+        .navigationBarBackButtonHidden(true)
+    }
+
+    private func historyChoiceButton(
+        _ title: LocalizedStringKey,
+        systemImage: String,
+        choice: OnboardingHistoryChoice
+    ) -> some View {
+        Button {
+            historyChoice = choice
+            path.append(.dataSource)
+        } label: {
+            HStack {
+                Label(title, systemImage: systemImage)
+                Spacer()
+                Image(systemName: "chevron.right")
+                    .foregroundStyle(.secondary)
+                    .accessibilityHidden(true)
+            }
+        }
     }
 
     private var dataSourceScreen: some View {
@@ -160,7 +220,6 @@ struct OnboardingStartGateView: View {
         .listStyle(.insetGrouped)
         .navigationTitle("Get Started")
         .navigationBarTitleDisplayMode(.inline)
-        .navigationBarBackButtonHidden(true)
     }
 
     // MARK: - Actions
@@ -183,6 +242,7 @@ struct OnboardingStartGateView: View {
     }
 
     private func beginWelcomeExitThenNavigate() {
+        historyChoice = .unselected
         didPressGetStarted = true
 
         withAnimation(.easeInOut(duration: 0.55)) {
@@ -191,11 +251,12 @@ struct OnboardingStartGateView: View {
 
         // Give the background a moment to “wake up” before navigation pushes.
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.28) {
-            path = [.dataSource]
+            path = [.historyChoice]
         }
     }
 }
 
 private enum Route: Hashable {
+    case historyChoice
     case dataSource
 }

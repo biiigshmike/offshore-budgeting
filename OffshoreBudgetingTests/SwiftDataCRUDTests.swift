@@ -322,6 +322,13 @@ struct SwiftDataCRUDTests {
         let selectedID = insert("Selected", presetID: selected.id, date: date, card: card, budgetID: budget.id, owner: workspace)
         let archivedID = insert("Archived selected", presetID: archived.id, date: date, card: card, budgetID: budget.id, owner: workspace)
         _ = insert("Deselected", presetID: deselected.id, date: date, card: card, budgetID: budget.id, owner: workspace)
+        let importedActual = PlannedExpense(
+            title: "Recorded from YNAB", plannedAmount: 100, actualAmount: 95,
+            expenseDate: tomorrow, workspace: workspace, card: removedCard,
+            sourcePresetID: deselected.id, sourceBudgetID: budget.id, recordedImportPayee: "City Utilities"
+        )
+        let importedActualID = importedActual.id
+        context.insert(importedActual)
         _ = insert("Outside dates", presetID: missingPresetID, date: tomorrow, card: card, budgetID: budget.id, owner: workspace)
         _ = insert("Removed card", presetID: missingPresetID, date: date, card: removedCard, budgetID: budget.id, owner: workspace)
         _ = insert("No source preset", presetID: nil, date: date, card: card, budgetID: budget.id, owner: workspace)
@@ -336,7 +343,49 @@ struct SwiftDataCRUDTests {
         try context.save()
         let verificationContext = ModelContext(context.container)
         let remaining = try fetchAll(PlannedExpense.self, in: verificationContext)
-        #expect(Set(remaining.map(\.id)) == [selectedID, archivedID, otherBudgetID, otherWorkspaceID])
+        #expect(Set(remaining.map(\.id)) == [selectedID, archivedID, importedActualID, otherBudgetID, otherWorkspaceID])
+        #expect(remaining.first { $0.id == importedActualID }?.actualAmount == 95)
+    }
+
+    @Test func presetUnlinkCleanup_preservesImportedActualsAndScopesGeneratedDeletion() throws {
+        let context = try makeContext()
+        let workspace = Workspace(name: "Personal", hexColor: "#3B82F6")
+        let otherWorkspace = Workspace(name: "Work", hexColor: "#111111")
+        let date = Calendar.current.startOfDay(for: Date())
+        let budget = Budget(name: "Today", startDate: date, endDate: date, workspace: workspace)
+        let preset = Preset(title: "Utilities", plannedAmount: 100, workspace: workspace)
+        context.insert(workspace)
+        context.insert(otherWorkspace)
+        context.insert(budget)
+        context.insert(preset)
+
+        let recorded = PlannedExpense(
+            title: "Utilities", plannedAmount: 100, actualAmount: 95,
+            expenseDate: date, workspace: workspace,
+            sourcePresetID: preset.id, sourceBudgetID: budget.id, recordedImportPayee: "City Utilities"
+        )
+        // Preserve the existing preset-unlink behavior for unmarked rows in this budget.
+        let ordinary = PlannedExpense(
+            title: "Utilities", plannedAmount: 100, actualAmount: 100,
+            expenseDate: date, workspace: workspace, sourcePresetID: preset.id, sourceBudgetID: budget.id
+        )
+        let foreign = PlannedExpense(
+            title: "Other workspace", plannedAmount: 100, expenseDate: date,
+            workspace: otherWorkspace, sourcePresetID: preset.id, sourceBudgetID: budget.id
+        )
+        context.insert(recorded)
+        context.insert(ordinary)
+        context.insert(foreign)
+        try context.save()
+
+        try BudgetPlannedExpenseCleanupService.deleteGeneratedExpenses(
+            forUnlinkedPresetID: preset.id, budgetID: budget.id, workspaceID: workspace.id, modelContext: context
+        )
+        try context.save()
+
+        let remaining = try fetchAll(PlannedExpense.self, in: context)
+        #expect(Set(remaining.map(\.id)) == [recorded.id, foreign.id])
+        #expect(recorded.actualAmount == 95)
     }
 
     // MARK: - Budget + join links

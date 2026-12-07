@@ -30,6 +30,7 @@ final class OffshoreBudgetingUITests: XCTestCase {
         app.launch()
 
         app.buttons["Get Started"].tap()
+        chooseStartFresh(in: app)
         app.buttons["iCloud"].tap()
 
         let existingWorkspace = app.buttons["Existing iCloud Workspace"].firstMatch
@@ -48,6 +49,7 @@ final class OffshoreBudgetingUITests: XCTestCase {
         app.launch()
 
         app.buttons["Get Started"].tap()
+        chooseStartFresh(in: app)
         app.buttons["iCloud"].tap()
         XCTAssertTrue(app.buttons["Existing iCloud Workspace"].firstMatch.waitForExistence(timeout: 5))
 
@@ -89,6 +91,7 @@ final class OffshoreBudgetingUITests: XCTestCase {
         app.launch()
 
         app.buttons["Get Started"].tap()
+        chooseStartFresh(in: app)
         app.buttons["iCloud"].tap()
 
         let slowLoadingTitle = app.staticTexts["Still Checking iCloud"].firstMatch
@@ -120,6 +123,7 @@ final class OffshoreBudgetingUITests: XCTestCase {
         app.launch()
 
         app.buttons["Get Started"].tap()
+        chooseStartFresh(in: app)
         app.buttons["iCloud"].tap()
 
         let loadingTitle = app.staticTexts["Setting Up iCloud Sync"].firstMatch
@@ -144,6 +148,7 @@ final class OffshoreBudgetingUITests: XCTestCase {
         app.launch()
 
         app.buttons["Get Started"].tap()
+        chooseStartFresh(in: app)
         let onDeviceButton = app.buttons["On Device"].firstMatch
         XCTAssertTrue(onDeviceButton.waitForExistence(timeout: 5))
         onDeviceButton.tap()
@@ -165,7 +170,7 @@ final class OffshoreBudgetingUITests: XCTestCase {
         XCTAssertTrue(app.alerts["Card Required"].waitForExistence(timeout: 5))
         app.alerts["Card Required"].buttons["OK"].tap()
 
-        app.buttons["Add Card"].tap()
+        app.buttons["onboarding.emptyStateAdd"].tap()
 
         let cardNameField = app.textFields["Credit Card, Checking, or Cash"].firstMatch
         XCTAssertTrue(cardNameField.waitForExistence(timeout: 5))
@@ -207,7 +212,332 @@ final class OffshoreBudgetingUITests: XCTestCase {
         XCTAssertFalse(app.staticTexts["March 2026"].firstMatch.exists)
     }
 
-    // MARK: - Helpers
+    @MainActor
+    func testOnboarding_copilotCanBeSkippedWithoutChoosingFile() {
+        let app = makeAppForUITesting(scenario: "-uiTestScenarioWorkspaceProgress")
+        app.launchArguments.append("-uiTestFreshBudgetingOnboarding")
+        openHistoryOnboarding(source: "copilot", in: app)
+
+        let skip = app.navigationBars.buttons["copilotImport.skip"].firstMatch
+        XCTAssertTrue(skip.waitForExistence(timeout: 5))
+        skip.tap()
+
+        XCTAssertTrue(privacyStepTitle(in: app, usesICloud: false).waitForExistence(timeout: 5))
+        app.buttons["Back"].tap()
+        XCTAssertTrue(onboardingStepTitle("Workspaces", in: app).waitForExistence(timeout: 5))
+        app.buttons["Next"].tap()
+        XCTAssertTrue(privacyStepTitle(in: app, usesICloud: false).waitForExistence(timeout: 5))
+    }
+
+    @MainActor
+    func testOnboarding_ynabRegisterReviewsIncomeAndFlagsPossibleDuplicatesOnReopen() {
+        let app = makeAppForUITesting(scenario: "-uiTestScenarioWorkspaceProgress")
+        app.launchArguments += [
+            "-uiTestFreshBudgetingOnboarding", "-uiTestUseYNABImportFixture",
+            "-AppleLanguages", "(en)", "-AppleLocale", "en_US"
+        ]
+        openHistoryOnboarding(source: "ynab", in: app)
+
+        let chooseFile = app.buttons["ynabImport.chooseFile"].firstMatch
+        XCTAssertTrue(chooseFile.waitForExistence(timeout: 5))
+        chooseFile.tap()
+
+        let commit = app.navigationBars.buttons["ynabImport.commit"].firstMatch
+        XCTAssertTrue(commit.wait(for: \.isEnabled, toEqual: true, timeout: 5))
+        XCTAssertTrue(app.staticTexts["Needs Attention (1)"].firstMatch.exists)
+
+        classifyYNABDepositAsIncome(in: app)
+        commit.tap()
+        let confirmation = app.alerts["Import selected transactions?"]
+        let importConfirmation = confirmation.buttons["Import"]
+        XCTAssertTrue(importConfirmation.waitForExistence(timeout: 5))
+        XCTAssertTrue(confirmation.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "Import 5 transactions")).firstMatch.exists)
+        importConfirmation.tap()
+
+        let transactions = app.descendants(matching: .any).matching(identifier: "ynabImport.receipt.importedCount").firstMatch
+        XCTAssertTrue(transactions.waitForExistence(timeout: 5))
+        XCTAssertTrue(transactions.label.contains("5") || transactions.value as? String == "5" || transactions.staticTexts["5"].exists)
+        app.navigationBars.buttons["ynabImport.continue"].firstMatch.tap()
+
+        XCTAssertTrue(privacyStepTitle(in: app, usesICloud: false).waitForExistence(timeout: 5))
+        app.buttons["Next"].tap()
+        XCTAssertTrue(onboardingStepTitle("Categories", in: app).waitForExistence(timeout: 5))
+        let importedCategories = app.descendants(matching: .any).matching(identifier: "onboarding.history.importedCategories").firstMatch
+        XCTAssertTrue(importedCategories.waitForExistence(timeout: 5))
+        XCTAssertTrue(importedCategories.label.contains("YNAB") || importedCategories.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "YNAB")).firstMatch.exists)
+
+        app.buttons["Next"].tap()
+        XCTAssertTrue(onboardingStepTitle("Cards", in: app).waitForExistence(timeout: 5))
+        app.buttons["Next"].tap()
+        XCTAssertTrue(onboardingStepTitle("Presets", in: app).waitForExistence(timeout: 5))
+        app.buttons["Done"].tap()
+
+        let skipProgress = app.buttons["workspaceProgressSkip"]
+        if skipProgress.waitForExistence(timeout: 5) {
+            skipProgress.tap()
+        }
+        openManageWorkspaces(in: app)
+        chooseHistorySource("ynab", in: app)
+
+        XCTAssertTrue(chooseFile.waitForExistence(timeout: 5))
+        chooseFile.tap()
+        classifyYNABDepositAsIncome(in: app)
+        XCTAssertTrue(commit.exists)
+        XCTAssertFalse(commit.isEnabled)
+    }
+
+    @MainActor
+    func testOnboarding_ynabFullExportCreatesMonthlyBudgetsAndRecordedBills() {
+        let app = makeAppForUITesting(scenario: "-uiTestScenarioWorkspaceProgress")
+        app.launchArguments += [
+            "-uiTestFreshBudgetingOnboarding", "-uiTestUseYNABFullExportFixture",
+            "-AppleLanguages", "(en)", "-AppleLocale", "en_US"
+        ]
+        openHistoryOnboarding(source: "ynab", in: app)
+
+        let chooseFile = app.buttons["ynabImport.chooseFile"].firstMatch
+        XCTAssertTrue(chooseFile.waitForExistence(timeout: 5))
+        chooseFile.tap()
+        classifyYNABDepositAsIncome(in: app)
+
+        let assign = app.switches["ynabImport.assignPreset"].firstMatch
+        for _ in 0..<8 where !assign.isHittable { app.swipeUp() }
+        XCTAssertTrue(assign.isHittable)
+        XCTAssertEqual(assign.value as? String, "0")
+        assign.coordinate(withNormalizedOffset: CGVector(dx: 0.92, dy: 0.5)).tap()
+        XCTAssertEqual(assign.value as? String, "1")
+
+        let commit = app.navigationBars.buttons["ynabImport.commit"].firstMatch
+        XCTAssertTrue(commit.isEnabled)
+        commit.tap()
+        let confirmation = app.alerts["Import selected history and budgets?"]
+        let importConfirmation = confirmation.buttons["Import"]
+        XCTAssertTrue(importConfirmation.waitForExistence(timeout: 5))
+        XCTAssertTrue(confirmation.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "Import 8 transactions")).firstMatch.exists)
+        XCTAssertTrue(confirmation.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "Assign 1 preset")).firstMatch.exists)
+        importConfirmation.tap()
+
+        for (identifier, count) in [
+            ("importedCount", "8"), ("budgets", "4"), ("limits", "3"), ("presets", "1"), ("recordedPayments", "3")
+        ] {
+            let item = app.descendants(matching: .any).matching(identifier: "ynabImport.receipt.\(identifier)").firstMatch
+            for _ in 0..<5 where !item.exists { app.swipeUp() }
+            XCTAssertTrue(item.exists)
+            XCTAssertTrue(
+                item.label.contains(count) || item.value as? String == count || item.staticTexts[count].exists,
+                "Expected \(identifier) to contain \(count). Found \(item.label), value \(String(describing: item.value))."
+            )
+        }
+        XCTAssertTrue(app.navigationBars.buttons["ynabImport.continue"].firstMatch.exists)
+    }
+
+    @MainActor
+    func testOnboarding_copilotImportsBudgetsAndRecordedPresetPayments() {
+        let app = makeAppForUITesting(scenario: "-uiTestScenarioWorkspaceProgress")
+        app.launchArguments += [
+            "-uiTestFreshBudgetingOnboarding", "-uiTestUseCopilotImportFixture",
+            "-AppleLanguages", "(en)", "-AppleLocale", "en_US"
+        ]
+        openHistoryOnboarding(source: "copilot", in: app)
+
+        let header = app.navigationBars["Import from Copilot Money"].firstMatch
+        XCTAssertTrue(header.waitForExistence(timeout: 5))
+        XCTAssertTrue(header.buttons["copilotImport.skip"].firstMatch.exists)
+        let commit = header.buttons["copilotImport.commit"].firstMatch
+        XCTAssertTrue(commit.exists)
+        XCTAssertFalse(commit.isEnabled)
+
+        let chooseFile = app.buttons["copilotImport.chooseFile"].firstMatch
+        XCTAssertTrue(chooseFile.waitForExistence(timeout: 5))
+        chooseFile.tap()
+        XCTAssertTrue(commit.wait(for: \.isEnabled, toEqual: true, timeout: 5))
+        XCTAssertTrue(app.staticTexts["Needs Attention (1)"].firstMatch.exists)
+
+        let assign = app.switches["copilotImport.assignPreset"].firstMatch
+        for _ in 0..<8 where !assign.isHittable { app.swipeUp() }
+        XCTAssertTrue(assign.isHittable)
+        XCTAssertEqual(assign.value as? String, "0")
+        assign.coordinate(withNormalizedOffset: CGVector(dx: 0.92, dy: 0.5)).tap()
+        XCTAssertEqual(assign.value as? String, "1")
+
+        commit.tap()
+        let confirmation = app.alerts["Import selected history and budgets?"]
+        let importConfirmation = confirmation.buttons["Import"]
+        XCTAssertTrue(importConfirmation.waitForExistence(timeout: 5))
+        XCTAssertTrue(confirmation.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "Import 6 transactions")).firstMatch.exists)
+        XCTAssertTrue(confirmation.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "Assign 1 preset")).firstMatch.exists)
+        importConfirmation.tap()
+
+        let continueSetup = app.navigationBars.buttons["copilotImport.continue"].firstMatch
+        XCTAssertTrue(continueSetup.waitForExistence(timeout: 5))
+        XCTAssertEqual(continueSetup.label, "Continue")
+        let transactions = app.descendants(matching: .any)["copilotImport.receipt.importedCount"].firstMatch
+        XCTAssertTrue(transactions.waitForExistence(timeout: 5), "The receipt should open at its transaction summary.")
+
+        for (identifier, count) in [
+            ("importedCount", "6"), ("budgets", "3"), ("limits", "0"), ("presets", "1"), ("recordedPayments", "3")
+        ] {
+            let item = app.descendants(matching: .any).matching(identifier: "copilotImport.receipt.\(identifier)").firstMatch
+            for _ in 0..<5 where !item.exists { app.swipeUp() }
+            XCTAssertTrue(item.exists)
+            XCTAssertTrue(
+                item.label.contains(count) || item.value as? String == count || item.staticTexts[count].exists,
+                "Expected \(identifier) to contain \(count). Found \(item.label), value \(String(describing: item.value))."
+            )
+        }
+
+        continueSetup.tap()
+        XCTAssertTrue(privacyStepTitle(in: app, usesICloud: false).waitForExistence(timeout: 5))
+    }
+
+    @MainActor
+    func testOnboarding_rocketMoneyImportsThePrefilledSetupWithOneConfirmation() {
+        let app = makeAppForUITesting(scenario: "-uiTestScenarioWorkspaceProgress")
+        app.launchArguments += [
+            "-uiTestFreshBudgetingOnboarding", "-uiTestUseRocketMoneyImportFixture",
+            "-AppleLanguages", "(en)", "-AppleLocale", "en_US"
+        ]
+        openHistoryOnboarding(source: "rocketMoney", in: app)
+        assertRocketMoneySampleReceipt(in: app, finishLabel: "Continue")
+        XCTAssertTrue(privacyStepTitle(in: app, usesICloud: false).waitForExistence(timeout: 5))
+    }
+
+    @MainActor
+    func testManageWorkspaces_toolbarActionsAreDirectlyAvailable() {
+        let app = makeAppForUITesting(scenario: "-uiTestScenarioWorkspaceProgress")
+        app.launchArguments += ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+        app.launch()
+        let skipProgress = app.buttons["workspaceProgressSkip"]
+        if skipProgress.waitForExistence(timeout: 5) { skipProgress.tap() }
+        openManageWorkspaces(in: app)
+
+        let toolbar = app.navigationBars["Workspaces"]
+        let importFrom = toolbar.buttons["workspace.importFrom"]
+        let importHistory = app.buttons["workspace.importHistory"]
+        let exportWorkspace = toolbar.buttons["Export Workspace"]
+        let addWorkspace = toolbar.buttons["Add Workspace"]
+        for button in [importFrom, exportWorkspace, addWorkspace] {
+            XCTAssertTrue(button.waitForExistence(timeout: 5))
+            XCTAssertTrue(button.isHittable)
+        }
+
+        addWorkspace.tap()
+        let addSheet = app.navigationBars["Add Workspace"]
+        XCTAssertTrue(addSheet.waitForExistence(timeout: 5))
+        addSheet.buttons["Cancel"].tap()
+
+        exportWorkspace.tap()
+        let exportSheet = app.navigationBars["Export Workspace"]
+        XCTAssertTrue(exportSheet.waitForExistence(timeout: 5))
+        exportSheet.buttons["Cancel"].tap()
+
+        importFrom.tap()
+        let workspaceFile = app.buttons["Workspace"].firstMatch
+        XCTAssertTrue(workspaceFile.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["YNAB"].firstMatch.exists)
+        XCTAssertTrue(app.buttons["Copilot"].firstMatch.exists)
+        XCTAssertTrue(app.buttons["Rocket Money"].firstMatch.exists)
+        workspaceFile.tap()
+        let filePickerCancel = app.buttons["Cancel"].firstMatch
+        XCTAssertTrue(filePickerCancel.waitForExistence(timeout: 5))
+        filePickerCancel.tap()
+        XCTAssertTrue(toolbar.waitForExistence(timeout: 5))
+
+        app.swipeUp()
+        XCTAssertTrue(importHistory.waitForExistence(timeout: 5))
+        XCTAssertEqual(importHistory.label, "Import History")
+        importHistory.tap()
+        XCTAssertTrue(app.staticTexts["No imports yet"].firstMatch.waitForExistence(timeout: 5))
+    }
+
+    @MainActor
+    func testImportHistory_rocketMoneyCanCancelThenImportAndReviewDuplicates() {
+        let app = makeAppForUITesting(scenario: "-uiTestScenarioWorkspaceProgress")
+        app.launchArguments += ["-uiTestUseRocketMoneyImportFixture", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+        app.launch()
+        let skipProgress = app.buttons["workspaceProgressSkip"]
+        if skipProgress.waitForExistence(timeout: 5) { skipProgress.tap() }
+        openManageWorkspaces(in: app)
+        chooseHistorySource("rocketMoney", in: app)
+
+        let chooseFile = app.buttons["rocketMoneyImport.chooseFile"].firstMatch
+        XCTAssertTrue(chooseFile.waitForExistence(timeout: 5))
+        chooseFile.tap()
+        let commit = app.navigationBars.buttons["rocketMoneyImport.commit"].firstMatch
+        XCTAssertTrue(commit.wait(for: \.isEnabled, toEqual: true, timeout: 5))
+        app.navigationBars.buttons["rocketMoneyImport.cancel"].firstMatch.tap()
+
+        chooseHistorySource("rocketMoney", in: app)
+        assertRocketMoneySampleReceipt(in: app, finishLabel: "Done")
+
+        app.buttons["workspace.importHistory"].tap()
+        let savedReceipt = app.buttons["workspace.importReceipt"].firstMatch
+        XCTAssertTrue(savedReceipt.waitForExistence(timeout: 5))
+        XCTAssertEqual(app.buttons.matching(identifier: "workspace.importReceipt").count, 1)
+        savedReceipt.tap()
+        let receiptDetail = app.navigationBars["Rocket Money"]
+        XCTAssertTrue(receiptDetail.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Transactions"].firstMatch.exists)
+        receiptDetail.buttons.firstMatch.tap()
+        app.navigationBars["Import History"].buttons["Close"].tap()
+
+        chooseHistorySource("rocketMoney", in: app)
+        XCTAssertTrue(chooseFile.waitForExistence(timeout: 5))
+        chooseFile.tap()
+        XCTAssertTrue(app.staticTexts["Needs Attention (7)"].firstMatch.waitForExistence(timeout: 5))
+        XCTAssertFalse(commit.isEnabled)
+    }
+
+    @MainActor
+    private func assertRocketMoneySampleReceipt(in app: XCUIApplication, finishLabel: String) {
+        let chooseFile = app.buttons["rocketMoneyImport.chooseFile"].firstMatch
+        XCTAssertTrue(chooseFile.waitForExistence(timeout: 5))
+        chooseFile.tap()
+        XCTAssertTrue(app.staticTexts["Needs Attention (1)"].firstMatch.waitForExistence(timeout: 5))
+        let commit = app.navigationBars.buttons["rocketMoneyImport.commit"].firstMatch
+        XCTAssertTrue(commit.wait(for: \.isEnabled, toEqual: true, timeout: 5))
+        commit.tap()
+        let finish = app.navigationBars.buttons["rocketMoneyImport.continue"].firstMatch
+        XCTAssertTrue(finish.waitForExistence(timeout: 5))
+        XCTAssertEqual(finish.label, finishLabel)
+        for (identifier, count) in [("importedCount", "6"), ("budgets", "3"), ("limits", "0"), ("presets", "0")] {
+            let item = app.descendants(matching: .any).matching(identifier: "rocketMoneyImport.receipt.\(identifier)").firstMatch
+            for _ in 0..<5 where !item.exists { app.swipeUp() }
+            XCTAssertTrue(item.exists)
+            XCTAssertTrue(item.label.contains(count) || item.value as? String == count || item.staticTexts[count].exists)
+        }
+        finish.tap()
+    }
+
+    #if OFFSHORE_SCREENSHOTS
+    @MainActor
+    func testScreenshots_preloadsTheSelectedHistoryProviderSample() {
+        let app = XCUIApplication()
+        app.launchEnvironment["OFFSHORE_UNIT_TEST_HOST"] = "0"
+        app.launch()
+        openManageWorkspaces(in: app)
+
+        for (source, title, fileName) in [
+            ("ynab", "Import from YNAB", "YNAB Sample Full Export.zip"),
+            ("copilot", "Import from Copilot Money", "Copilot Money Sample.csv"),
+            ("rocketMoney", "Import from Rocket Money", "Rocket Money Sample.csv")
+        ] {
+            chooseHistorySource(source, in: app)
+            let header = app.navigationBars[title].firstMatch
+            XCTAssertTrue(header.waitForExistence(timeout: 8))
+            let importButton = header.buttons["\(source)Import.commit"].firstMatch
+            XCTAssertTrue(importButton.exists)
+            let sampleFile = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", fileName)).firstMatch
+            XCTAssertTrue(sampleFile.waitForExistence(timeout: 5))
+            let assign = app.switches["\(source)Import.assignPreset"].firstMatch
+            for _ in 0..<8 where !assign.isHittable { app.swipeUp() }
+            XCTAssertTrue(assign.isHittable)
+            XCTAssertEqual(assign.value as? String, "0")
+            header.buttons["\(source)Import.cancel"].firstMatch.tap()
+            XCTAssertTrue(app.buttons["workspace.importFrom"].firstMatch.waitForExistence(timeout: 5))
+        }
+    }
+    #endif
 
     @MainActor
     func testOnboarding_storageHeadingAndRealDefaultWorkspaces() throws {
@@ -215,6 +545,7 @@ final class OffshoreBudgetingUITests: XCTestCase {
         app.launchArguments += ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
         app.launch()
         app.buttons["Get Started"].tap()
+        chooseStartFresh(in: app)
         let heading = app.staticTexts["onboarding.storageHeading"]
         XCTAssertTrue(heading.waitForExistence(timeout: 5))
         XCTAssertEqual(heading.label, "Where should Offshore save your data?")
@@ -243,6 +574,82 @@ final class OffshoreBudgetingUITests: XCTestCase {
             return app.navigationBars[title].firstMatch
         }
         return app.staticTexts[title].firstMatch
+    }
+
+    private func chooseStartFresh(in app: XCUIApplication) {
+        let startFresh = app.buttons["onboarding.history.startFresh"]
+        XCTAssertTrue(startFresh.waitForExistence(timeout: 5))
+        startFresh.tap()
+    }
+
+    private func openHistoryOnboarding(source: String, in app: XCUIApplication) {
+        app.launch()
+        let getStarted = app.buttons["Get Started"].firstMatch
+        XCTAssertTrue(getStarted.waitForExistence(timeout: 5))
+        getStarted.tap()
+
+        let sourceButton = app.buttons["onboarding.history.\(source)"]
+        XCTAssertTrue(sourceButton.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["onboarding.history.ynab"].exists)
+        XCTAssertTrue(app.buttons["onboarding.history.copilot"].exists)
+        XCTAssertFalse(app.buttons["onboarding.history.monarch"].exists)
+        sourceButton.tap()
+
+        let onDevice = app.buttons["On Device"].firstMatch
+        XCTAssertTrue(onDevice.waitForExistence(timeout: 5))
+        onDevice.tap()
+
+        XCTAssertTrue(onboardingStepTitle("Workspaces", in: app).waitForExistence(timeout: 5))
+        let personal = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Personal")).firstMatch
+        XCTAssertTrue(personal.waitForExistence(timeout: 5))
+        personal.tap()
+        app.buttons["Next"].tap()
+    }
+
+    private func openManageWorkspaces(in app: XCUIApplication) {
+        let settings = app.tabBars.buttons["Settings"].firstMatch
+        if settings.waitForExistence(timeout: 5) {
+            if settings.isHittable {
+                settings.tap()
+            } else {
+                settings.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+            }
+        } else {
+            app.buttons["Settings"].firstMatch.tap()
+        }
+
+        let workspaceMenu = app.navigationBars["Settings"].buttons["Workspaces"]
+        XCTAssertTrue(workspaceMenu.waitForExistence(timeout: 5))
+        workspaceMenu.tap()
+        app.buttons["Manage Workspaces"].firstMatch.tap()
+    }
+
+    private func chooseHistorySource(_ source: String, in app: XCUIApplication) {
+        let importFrom = app.buttons["workspace.importFrom"].firstMatch
+        XCTAssertTrue(importFrom.waitForExistence(timeout: 5))
+        importFrom.tap()
+        let title = switch source {
+        case "ynab": "YNAB"
+        case "copilot": "Copilot"
+        default: "Rocket Money"
+        }
+        let sourceButton = app.buttons.matching(NSPredicate(
+            format: "identifier == %@ OR label == %@", "workspace.importHistory.\(source)", title
+        )).firstMatch
+        XCTAssertTrue(sourceButton.waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["Monarch Money"].exists)
+        sourceButton.tap()
+    }
+
+    private func classifyYNABDepositAsIncome(in app: XCUIApplication) {
+        let deposit = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Studio Deposit")).firstMatch
+        XCTAssertTrue(deposit.waitForExistence(timeout: 5))
+        deposit.tap()
+        let transactionType = app.buttons["ynabImport.transactionType"].firstMatch
+        XCTAssertTrue(transactionType.waitForExistence(timeout: 5))
+        transactionType.tap()
+        app.buttons["Income"].firstMatch.tap()
+        app.navigationBars["Studio Deposit"].buttons.firstMatch.tap()
     }
 
     private func privacyStepTitle(in app: XCUIApplication, usesICloud: Bool) -> XCUIElement {

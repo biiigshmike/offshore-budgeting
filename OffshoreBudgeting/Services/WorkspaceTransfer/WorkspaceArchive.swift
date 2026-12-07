@@ -227,6 +227,7 @@ struct PlannedExpensePayload: Codable, Equatable {
     var categoryID: UUID?
     var sourcePresetID: UUID?
     var sourceBudgetID: UUID?
+    var recordedImportPayee: String? = nil
 }
 
 struct VariableExpensePayload: Codable, Equatable {
@@ -237,6 +238,7 @@ struct VariableExpensePayload: Codable, Equatable {
     var transactionDate: Date
     var cardID: UUID?
     var categoryID: UUID?
+    var importSourceKey: String? = nil
 }
 
 struct AllocationAccountPayload: Codable, Equatable {
@@ -368,9 +370,10 @@ struct IncomePayload: Codable, Equatable {
     var seriesID: UUID?
     var cardID: UUID?
     var sourcePlannedIncomeID: UUID? = nil
+    var importSourceKey: String? = nil
 }
 
-struct WorkspaceArchivePayloadCounts: Equatable {
+struct WorkspaceArchivePayloadCounts: Codable, Equatable {
     var budgets: Int
     var budgetCardLinks: Int
     var budgetPresetLinks: Int

@@ -1351,11 +1351,14 @@ struct BudgetDetailView: View {
 
     private func deleteUnspentGeneratedPlannedExpensesForBudget() -> Int {
         let budgetID: UUID? = budget.id
+        let workspaceID = workspace.id
 
         let descriptor = FetchDescriptor<PlannedExpense>(
             predicate: #Predicate<PlannedExpense> { expense in
+                expense.workspace?.id == workspaceID &&
                 expense.sourceBudgetID == budgetID &&
-                expense.actualAmount == 0
+                expense.actualAmount == 0 &&
+                expense.recordedImportPayee == nil
             }
         )
 

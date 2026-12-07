@@ -15,7 +15,9 @@ enum BudgetPlannedExpenseCleanupService {
         let budgetID = budget.id
         let expenses = try modelContext.fetch(FetchDescriptor<PlannedExpense>(
             predicate: #Predicate { expense in
-                expense.workspace?.id == workspaceID && expense.sourceBudgetID == budgetID
+                expense.workspace?.id == workspaceID &&
+                expense.sourceBudgetID == budgetID &&
+                expense.recordedImportPayee == nil
             }
         ))
         let presets = try modelContext.fetch(FetchDescriptor<Preset>(
@@ -38,6 +40,25 @@ enum BudgetPlannedExpenseCleanupService {
             if presetDeselected || !inWindow || !cardStillLinked {
                 PlannedExpenseDeletionService.delete(expense, modelContext: modelContext)
             }
+        }
+    }
+
+    static func deleteGeneratedExpenses(
+        forUnlinkedPresetID presetID: UUID,
+        budgetID: UUID,
+        workspaceID: UUID,
+        modelContext: ModelContext
+    ) throws {
+        let expenses = try modelContext.fetch(FetchDescriptor<PlannedExpense>(
+            predicate: #Predicate { expense in
+                expense.workspace?.id == workspaceID &&
+                expense.sourceBudgetID == budgetID &&
+                expense.sourcePresetID == presetID &&
+                expense.recordedImportPayee == nil
+            }
+        ))
+        for expense in expenses {
+            PlannedExpenseDeletionService.delete(expense, modelContext: modelContext)
         }
     }
 }

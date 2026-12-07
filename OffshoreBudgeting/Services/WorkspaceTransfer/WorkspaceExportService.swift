@@ -132,7 +132,8 @@ struct WorkspaceExportService {
                     cardID: $0.card?.id,
                     categoryID: $0.category?.id,
                     sourcePresetID: $0.sourcePresetID,
-                    sourceBudgetID: $0.sourceBudgetID
+                    sourceBudgetID: $0.sourceBudgetID,
+                    recordedImportPayee: $0.recordedImportPayee
                 )
             },
             variableExpenses: variableExpenses.map {
@@ -143,7 +144,8 @@ struct WorkspaceExportService {
                     kindRaw: $0.kindRaw,
                     transactionDate: $0.transactionDate,
                     cardID: $0.card?.id,
-                    categoryID: $0.category?.id
+                    categoryID: $0.category?.id,
+                    importSourceKey: $0.importSourceKey
                 )
             },
             allocationAccounts: allocationAccounts.map {
@@ -253,7 +255,8 @@ struct WorkspaceExportService {
                     isException: $0.isException,
                     seriesID: $0.series?.id,
                     cardID: $0.card?.id,
-                    sourcePlannedIncomeID: $0.sourcePlannedIncomeID
+                    sourcePlannedIncomeID: $0.sourcePlannedIncomeID,
+                    importSourceKey: $0.importSourceKey
                 )
             }
         )

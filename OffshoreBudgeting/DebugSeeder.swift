@@ -55,6 +55,9 @@ enum DebugSeeder {
             let workspaceID = try ScreenshotStartupCoordinator.validate(container: container)
             StartupDiagnostics.log("seed save and validation succeeded workspaceID=\(workspaceID)")
             _ = ensureDebugImportSampleCSV(modelContext: context)
+            _ = ensureDebugYNABImportSampleArchive()
+            _ = ensureDebugCopilotImportSampleCSV()
+            _ = ensureDebugRocketMoneyImportSampleCSV()
             return workspaceID
         } catch {
             context.rollback()
@@ -77,14 +80,42 @@ enum DebugSeeder {
     static func ensureDebugImportSampleCSV(modelContext: ModelContext) -> URL? {
         guard isScreenshotModeEnabledForDebugTools else { return nil }
 
+        return writeDebugImportCSV(makeMixedDebugImportCSV(modelContext: modelContext), fileName: debugImportCSVFileName)
+    }
+
+    static func ensureDebugCopilotImportSampleCSV() -> URL? {
+        guard isScreenshotModeEnabledForDebugTools else { return nil }
+
+        return writeDebugImportCSV(CopilotImportTestFixture.contents, fileName: CopilotImportTestFixture.fileName)
+    }
+
+    static func ensureDebugRocketMoneyImportSampleCSV() -> URL? {
+        guard isScreenshotModeEnabledForDebugTools else { return nil }
+
+        return writeDebugImportCSV(RocketMoneyImportTestFixture.contents, fileName: RocketMoneyImportTestFixture.fileName)
+    }
+
+    static func ensureDebugYNABImportSampleArchive() -> URL? {
+        guard isScreenshotModeEnabledForDebugTools else { return nil }
+
+        do {
+            let url = try applicationSupportDirectory().appendingPathComponent(YNABImportTestFixture.fullExportFileName)
+            try YNABImportTestFixture.fullExportArchive().write(to: url, options: .atomic)
+            return url
+        } catch {
+            StartupDiagnostics.log("DebugSeeder failed to write the YNAB sample: \(error)")
+            return nil
+        }
+    }
+
+    private static func writeDebugImportCSV(_ csv: String, fileName: String) -> URL? {
         do {
             let appSupport = try applicationSupportDirectory()
-            let fileURL = appSupport.appendingPathComponent(debugImportCSVFileName)
-            let csv = makeMixedDebugImportCSV(modelContext: modelContext)
+            let fileURL = appSupport.appendingPathComponent(fileName)
             try csv.write(to: fileURL, atomically: true, encoding: .utf8)
             return fileURL
         } catch {
-            StartupDiagnostics.log("DebugSeeder failed to write debug import CSV: \(error)")
+            StartupDiagnostics.log("DebugSeeder failed to write \(fileName): \(error)")
             return nil
         }
     }

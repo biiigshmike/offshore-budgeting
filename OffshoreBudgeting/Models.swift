@@ -371,6 +371,9 @@ final class Workspace {
     @Relationship(deleteRule: .cascade)
     var importMerchantRules: [ImportMerchantRule]? = nil
 
+    @Relationship(deleteRule: .cascade)
+    var importRecords: [WorkspaceImportRecord]? = nil
+
     // Retired assistant storage: preserve relationship names and cascades for existing stores.
     @Relationship(deleteRule: .cascade)
     var assistantAliasRules: [AssistantAliasRule]? = nil
@@ -708,6 +711,8 @@ final class PlannedExpense {
 
     var sourcePresetID: UUID? = nil
     var sourceBudgetID: UUID? = nil
+    /// Original payee when an imported transaction recorded this occurrence.
+    var recordedImportPayee: String? = nil
 
     init(
         id: UUID = UUID(),
@@ -719,7 +724,8 @@ final class PlannedExpense {
         card: Card? = nil,
         category: Category? = nil,
         sourcePresetID: UUID? = nil,
-        sourceBudgetID: UUID? = nil
+        sourceBudgetID: UUID? = nil,
+        recordedImportPayee: String? = nil
     ) {
         self.id = id
         self.title = title
@@ -731,6 +737,7 @@ final class PlannedExpense {
         self.category = category
         self.sourcePresetID = sourcePresetID
         self.sourceBudgetID = sourceBudgetID
+        self.recordedImportPayee = recordedImportPayee
     }
 }
 
@@ -744,6 +751,7 @@ final class VariableExpense {
     var amount: Double = 0
     var kindRaw: String = VariableExpenseKind.debit.rawValue
     var transactionDate: Date = Date.now
+    var importSourceKey: String? = nil
 
     @Relationship(inverse: \Workspace.variableExpenses)
     var workspace: Workspace? = nil
@@ -1360,6 +1368,7 @@ final class Income {
     var isPlanned: Bool = false
     var isException: Bool = false
     var sourcePlannedIncomeID: UUID? = nil
+    var importSourceKey: String? = nil
 
     @Relationship(inverse: \Workspace.incomes)
     var workspace: Workspace? = nil

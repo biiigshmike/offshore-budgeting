@@ -75,6 +75,15 @@ struct WorkspaceImportService {
         modelContext.insert(importedWorkspace)
 
         do {
+            var importedCounts = WorkspaceArchivePayloadCounts(archive: archive)
+            // These rows can be skipped when their required archived references cannot be resolved.
+            importedCounts.budgetCardLinks = 0
+            importedCounts.budgetPresetLinks = 0
+            importedCounts.budgetCategoryLimits = 0
+            importedCounts.expenseAllocations = 0
+            importedCounts.allocationSettlements = 0
+            importedCounts.savingsLedgerEntries = 0
+
             var cardsByOldID: [UUID: Card] = [:]
             for payload in archive.cards {
                 guard let newID = cardIDMap[payload.id] else { continue }
@@ -218,7 +227,8 @@ struct WorkspaceImportService {
                     card: object(payload.cardID, in: cardsByOldID),
                     category: object(payload.categoryID, in: categoriesByOldID),
                     sourcePresetID: payload.sourcePresetID.flatMap { presetIDMap[$0] },
-                    sourceBudgetID: payload.sourceBudgetID.flatMap { budgetIDMap[$0] }
+                    sourceBudgetID: payload.sourceBudgetID.flatMap { budgetIDMap[$0] },
+                    recordedImportPayee: payload.recordedImportPayee
                 )
                 modelContext.insert(plannedExpense)
                 plannedExpensesByOldID[payload.id] = plannedExpense
@@ -237,6 +247,7 @@ struct WorkspaceImportService {
                     card: object(payload.cardID, in: cardsByOldID),
                     category: object(payload.categoryID, in: categoriesByOldID)
                 )
+                expense.importSourceKey = payload.importSourceKey
                 modelContext.insert(expense)
                 variableExpensesByOldID[payload.id] = expense
             }
@@ -255,6 +266,7 @@ struct WorkspaceImportService {
                     card: object(payload.cardID, in: cardsByOldID),
                     sourcePlannedIncomeID: payload.sourcePlannedIncomeID.flatMap { incomeIDMap[$0] }
                 )
+                income.importSourceKey = payload.importSourceKey
                 modelContext.insert(income)
             }
 
@@ -264,6 +276,7 @@ struct WorkspaceImportService {
                 else { continue }
 
                 modelContext.insert(BudgetCardLink(id: UUID(), budget: budget, card: card))
+                importedCounts.budgetCardLinks += 1
             }
 
             for payload in archive.budgetPresetLinks {
@@ -272,6 +285,7 @@ struct WorkspaceImportService {
                 else { continue }
 
                 modelContext.insert(BudgetPresetLink(id: UUID(), budget: budget, preset: preset))
+                importedCounts.budgetPresetLinks += 1
             }
 
             for payload in archive.budgetCategoryLimits {
@@ -288,6 +302,7 @@ struct WorkspaceImportService {
                         category: category
                     )
                 )
+                importedCounts.budgetCategoryLimits += 1
             }
 
             for payload in archive.expenseAllocations {
@@ -308,6 +323,7 @@ struct WorkspaceImportService {
                     plannedExpense: plannedExpense
                 )
                 modelContext.insert(allocation)
+                importedCounts.expenseAllocations += 1
                 expense?.allocation = allocation
                 plannedExpense?.allocation = allocation
             }
@@ -330,6 +346,7 @@ struct WorkspaceImportService {
                     plannedExpense: plannedExpense
                 )
                 modelContext.insert(settlement)
+                importedCounts.allocationSettlements += 1
                 expense?.offsetSettlement = settlement
                 plannedExpense?.offsetSettlement = settlement
             }
@@ -362,6 +379,7 @@ struct WorkspaceImportService {
                     plannedExpense: plannedExpense
                 )
                 modelContext.insert(entry)
+                importedCounts.savingsLedgerEntries += 1
                 variableExpense?.savingsLedgerEntry = entry
                 plannedExpense?.savingsLedgerEntry = entry
             }
@@ -387,6 +405,10 @@ struct WorkspaceImportService {
             let historicalSteps = Set((archive.workspace.completedSetupSteps ?? []).filter {
                 archive.selectedSections.contains($0.archiveSection)
             })
+            modelContext.insert(try WorkspaceImportRecord(
+                details: .workspaceFile(importedCounts),
+                workspace: importedWorkspace
+            ))
             try WorkspaceProgressService.saveCompleting(importedSteps.union(historicalSteps), in: importedWorkspace) {
                 try modelContext.save()
             }
