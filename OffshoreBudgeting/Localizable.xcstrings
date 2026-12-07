@@ -23143,6 +23143,46 @@
         }
       }
     },
+    "Choose CSV Download, set any filters, and tap Export." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اختر CSV Download، وحدد عوامل التصفية التي تريدها، ثم اضغط على Export."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wähle CSV Download, setze bei Bedarf Filter und tippe auf Export."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige CSV Download, aplica los filtros que quieras y toca Export."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisissez CSV Download, appliquez les filtres souhaités, puis touchez Export."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Selecione CSV Download, aplique os filtros desejados e toque em Export."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选择 CSV Download，按需设置筛选条件，然后轻点 Export。"
+          }
+        }
+      }
+    },
     "Choose Debit for a purchase on any card, including a credit card. A $40 purchase adds $40 to card history and to Total Spent. Splitting the purchase or using Pay From Savings can reduce how much of it counts in your budget." : {
       "localizations" : {
         "ar" : {
@@ -23421,6 +23461,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "在“家”中选择“编辑”，打开仪表板编辑器。"
+          }
+        }
+      }
+    },
+    "Choose Export Plan." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اختر Export Plan."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wähle Export Plan."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige Export Plan."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisissez Export Plan."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Selecione Export Plan."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选择 Export Plan。"
           }
         }
       }
@@ -34540,6 +34620,46 @@
         }
       }
     },
+    "Download your CSV" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تنزيل ملف CSV"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CSV herunterladen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Descargar el CSV"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Télécharger le CSV"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Baixar o CSV"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下载 CSV"
+          }
+        }
+      }
+    },
     "Drag items in Pinned on Dashboard. On iPhone and iPad, choose Edit in the editor first." : {
       "localizations" : {
         "ar" : {
@@ -39300,6 +39420,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "导出"
+          }
+        }
+      }
+    },
+    "Export Help" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مساعدة التصدير"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exporthilfe"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ayuda para exportar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aide à l’exportation"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajuda para exportar"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "导出帮助"
           }
         }
       }
@@ -51506,6 +51666,46 @@
         }
       }
     },
+    "In Copilot Money, open Settings and scroll to Account." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "في Copilot Money، افتح الإعدادات ومرّر إلى قسم الحساب."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öffne in Copilot Money die Einstellungen und scrolle zum Kontobereich."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En Copilot Money, abre Ajustes y baja hasta Cuenta."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dans Copilot Money, ouvrez les réglages et faites défiler jusqu’au compte."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No Copilot Money, abra os ajustes e role até a seção da conta."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 Copilot Money 中打开设置，然后滚动到账户部分。"
+          }
+        }
+      }
+    },
     "In Income, choose + › Add Income and set Type to Planned. Enter the source, amount, and expected date, then save. See Add Planned or Actual Income in Help › Income › Planned vs Actual for the full workflow and recurring options." : {
       "extractionState" : "stale",
       "localizations" : {
@@ -51708,7 +51908,48 @@
         }
       }
     },
+    "In Offshore" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "في Offshore"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zurück in Offshore"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En Offshore"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dans Offshore"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No Offshore"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 Offshore 中"
+          }
+        }
+      }
+    },
     "In Rocket Money, open Transactions and choose Export on the web or CSV Download in the mobile app. If you get a download link by email, save the CSV somewhere this device can access, then return here." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -52318,7 +52559,48 @@
         }
       }
     },
+    "In the Rocket Money app" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "في تطبيق Rocket Money"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In der Rocket Money-App"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En la app de Rocket Money"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dans l’app Rocket Money"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No app Rocket Money"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 Rocket Money App 中"
+          }
+        }
+      }
+    },
     "In YNAB on the web, open your plan menu and choose Export Plan." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -58611,6 +58893,7 @@
       }
     },
     "Need an export?" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -64528,6 +64811,46 @@
         }
       }
     },
+    "Official export guide" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "دليل التصدير الرسمي"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Offizielle Exportanleitung"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guía oficial de exportación"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guide officiel d’exportation"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guia oficial de exportação"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "官方导出指南"
+          }
+        }
+      }
+    },
     "Offset" : {
       "comment" : "Shared-balance action label for offsetting a linked reconciliation entry.\nShared-balance action label for offsetting a planned expense.\nShared-balance action label for offsetting an expense.",
       "localizations" : {
@@ -65818,6 +66141,46 @@
         }
       }
     },
+    "On a computer, open the email from Rocket Money and select Download File." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "افتح رسالة Rocket Money على الكمبيوتر واختر Download File."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öffne die E-Mail von Rocket Money auf einem Computer und wähle Download File."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre el correo de Rocket Money en un ordenador y elige Download File."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sur un ordinateur, ouvrez l’e-mail de Rocket Money et choisissez Download File."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No computador, abra o e-mail do Rocket Money e selecione Download File."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在电脑上打开 Rocket Money 发来的电子邮件，然后选择 Download File。"
+          }
+        }
+      }
+    },
     "On a supported device, open Settings › Excursion Mode. Choose Duration, then Start Excursion Mode. To end a session early, return here and choose Stop Excursion Mode. On supported devices, use the Offshore control or Shortcut to get to Excursion Mode." : {
       "localizations" : {
         "ar" : {
@@ -66184,6 +66547,86 @@
         }
       }
     },
+    "On iPad, Mac, or the web" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "على iPad أو Mac أو الويب"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auf dem iPad, Mac oder im Web"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En iPad, Mac o la web"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sur iPad, Mac ou le Web"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No iPad, Mac ou na web"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 iPad、Mac 或网页版"
+          }
+        }
+      }
+    },
+    "On iPhone" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "على iPhone"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auf dem iPhone"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En iPhone"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sur iPhone"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No iPhone"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 iPhone 上"
+          }
+        }
+      }
+    },
     "On iPhone or iPad, choose Edit on Home to open the editor, then choose Edit again. Pick items under Available Panels or Available Cards to pin them. Drag items under Pinned on Dashboard to reorder them. Choose Done to finish editing, then close the editor.\n\nOn Mac, Edit opens the editor beside Home. You can pin and reorder items right away. Choose Done to close the panel. On iPhone, tile sizes apply in landscape when there’s room. In portrait, tiles stack in one column." : {
       "localizations" : {
         "ar" : {
@@ -66266,6 +66709,7 @@
     },
     "On iPhone, open Settings in Copilot Money, scroll to Account, and tap Export your transactions. Share the CSV to Files, then choose it here. On iPad, Mac, or the web, you can also export from the Transactions tab." : {
       "comment" : "Accessibility instructions for importing transactions from a specific source.",
+      "extractionState" : "stale",
       "isCommentAutoGenerated" : true,
       "localizations" : {
         "ar" : {
@@ -66465,6 +66909,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "在下一个屏幕上的“开始使用”下，点按“创建新快捷指令”。"
+          }
+        }
+      }
+    },
+    "On the web" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "على الويب"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Im Web"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En la web"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sur le Web"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Na web"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在网页版"
           }
         }
       }
@@ -69601,6 +70085,126 @@
         }
       }
     },
+    "Open Transactions and select Export." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "افتح المعاملات واختر Export."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öffne die Transaktionen und wähle Export."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre Transacciones y elige Export."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvrez les transactions et choisissez Export."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abra as transações e selecione Export."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开交易页面，然后选择 Export。"
+          }
+        }
+      }
+    },
+    "Open Transactions and tap the menu in the top-right corner." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "افتح المعاملات واضغط على القائمة في الزاوية العلوية اليمنى."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öffne die Transaktionen und tippe auf das Menü oben rechts."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre Transacciones y toca el menú de la esquina superior derecha."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvrez les transactions et touchez le menu en haut à droite."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abra as transações e toque no menu no canto superior direito."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开交易页面，然后轻点右上角的菜单。"
+          }
+        }
+      }
+    },
+    "Open Transactions, apply any filters you want, and export the CSV." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "افتح المعاملات، وطبّق عوامل التصفية التي تريدها، ثم صدّر ملف CSV."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öffne die Transaktionen, wende bei Bedarf Filter an und exportiere die CSV-Datei."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre Transacciones, aplica los filtros que quieras y exporta el CSV."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvrez les transactions, appliquez les filtres souhaités, puis exportez le CSV."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abra as transações, aplique os filtros desejados e exporte o CSV."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开交易页面，按需设置筛选条件，然后导出 CSV。"
+          }
+        }
+      }
+    },
     "Open What If? on Home. Use the scenario menu to create, duplicate, or rename a scenario. Choose Pin to Home to show it on your dashboard, or Unpin from Home to remove it from the dashboard. Use Export to share the scenario as CSV, PDF, or text. Simulated adjustments stay in the scenario." : {
       "localizations" : {
         "ar" : {
@@ -69718,6 +70322,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "在“设置”中打开“工作区进度”。选择还未完成的步骤，添加第一张卡片、首个类别、预设、收入记录或预算。创建预设前，先添加卡片。即使之后移除了相关项目，已经完成的步骤仍保留勾选。\n\n完成全部五个步骤后，前往“设置”›“通用”›“维护”，打开“隐藏工作区进度”。关闭该选项可重新显示清单。此设置会为该工作区保存。"
+          }
+        }
+      }
+    },
+    "Open YNAB in a browser and select your plan name at the top of the sidebar." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "افتح YNAB في متصفح واختر اسم خطتك أعلى الشريط الجانبي."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öffne YNAB im Browser und wähle oben in der Seitenleiste den Namen deines Plans."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre YNAB en un navegador y selecciona el nombre del plan en la parte superior de la barra lateral."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvrez YNAB dans un navigateur et sélectionnez le nom de votre plan en haut de la barre latérale."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abra o YNAB em um navegador e selecione o nome do plano no topo da barra lateral."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在浏览器中打开 YNAB，然后选择边栏顶部的计划名称。"
           }
         }
       }
@@ -83579,6 +84223,46 @@
         }
       }
     },
+    "Save the CSV where this device can access it, then choose it in Offshore." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "احفظ ملف CSV في مكان يمكن لهذا الجهاز الوصول إليه، ثم اختره في Offshore."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Speichere die CSV-Datei an einem Ort, auf den dieses Gerät zugreifen kann, und wähle sie dann in Offshore aus."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guarda el CSV en un lugar accesible desde este dispositivo y luego selecciónalo en Offshore."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enregistrez le CSV dans un emplacement accessible depuis cet appareil, puis sélectionnez-le dans Offshore."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salve o CSV em um local acessível neste dispositivo e selecione-o no Offshore."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "将 CSV 保存到此设备可访问的位置，然后在 Offshore 中选择该文件。"
+          }
+        }
+      }
+    },
     "Save, Pin, or Export a What If Scenario" : {
       "localizations" : {
         "ar" : {
@@ -86355,6 +87039,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "系列"
+          }
+        }
+      }
+    },
+    "Set any filters and select Export again." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حدد عوامل التصفية التي تريدها، ثم اختر Export مرة أخرى."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Setze bei Bedarf Filter und wähle erneut Export."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aplica los filtros que quieras y vuelve a elegir Export."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appliquez les filtres souhaités, puis choisissez de nouveau Export."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aplique os filtros desejados e selecione Export novamente."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按需设置筛选条件，然后再次选择 Export。"
           }
         }
       }
@@ -93993,6 +94717,46 @@
         }
       }
     },
+    "Tap Export your transactions." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اضغط على Export your transactions."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tippe auf Export your transactions."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toca Export your transactions."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touchez Export your transactions."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toque em Export your transactions."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "轻点 Export your transactions。"
+          }
+        }
+      }
+    },
     "Tap Merchant › Select Variable › Shortcut Input. Tap Shortcut Input in the field, change Type from Transaction to Merchant, then tap Return." : {
       "localizations" : {
         "ar" : {
@@ -94070,6 +94834,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "点按“金额”字段，选择“选择变量”，然后选择“快捷指令输入”。当“快捷指令输入”出现在字段中后，点按它以便将数据传入“金额”字段。然后将“类型”从“交易”改为“金额”，再点按回车。"
+          }
+        }
+      }
+    },
+    "Tap the share button and save the CSV to Files." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اضغط على زر المشاركة واحفظ ملف CSV في تطبيق الملفات."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tippe auf die Teilen-Taste und speichere die CSV-Datei in „Dateien“."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toca el botón de compartir y guarda el CSV en Archivos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touchez le bouton de partage et enregistrez le CSV dans Fichiers."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toque no botão de compartilhar e salve o CSV no app Arquivos."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "轻点共享按钮，然后将 CSV 保存到“文件”。"
           }
         }
       }

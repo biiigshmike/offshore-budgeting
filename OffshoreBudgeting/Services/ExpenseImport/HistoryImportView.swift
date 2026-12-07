@@ -20,6 +20,7 @@ struct HistoryImportView: View {
     @State private var receipt: HistoryImportReceipt?
     @State private var fileName: String?
     @State private var isChoosingFile = false
+    @State private var isShowingExportHelp = false
     @State private var isLoading = false
     @State private var isConfirming = false
     @State private var errorMessage: String?
@@ -101,6 +102,9 @@ struct HistoryImportView: View {
                 errorMessage = error.localizedDescription
             }
         }
+        .appSheet(isPresented: $isShowingExportHelp) {
+            HistoryImportExportHelpView(source: source)
+        }
         #if OFFSHORE_SCREENSHOTS
         .onAppear(perform: preloadScreenshotSample)
         #endif
@@ -179,10 +183,18 @@ struct HistoryImportView: View {
                     }
                 }
             }
-            DisclosureGroup("Need an export?") {
-                Text(source.exportInstructions)
-                Link(source.exportHelpTitle, destination: source.exportHelpURL)
+        } footer: {
+            Button {
+                isShowingExportHelp = true
+            } label: {
+                Label(source.exportHelpTitle, systemImage: "info.circle")
+                    .frame(minHeight: 44, alignment: .leading)
+                    .contentShape(Rectangle())
             }
+            .buttonStyle(.plain)
+            .foregroundStyle(.tint)
+            .font(.subheadline)
+            .accessibilityIdentifier(source.accessibilityID("exportHelp"))
         }
     }
 

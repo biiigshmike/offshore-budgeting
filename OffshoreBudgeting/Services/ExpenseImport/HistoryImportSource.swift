@@ -60,17 +60,6 @@ nonisolated enum HistoryImportSource: String, CaseIterable, Codable, Sendable {
         }
     }
 
-    var exportInstructions: String {
-        switch self {
-        case .ynab:
-            String(localized: "In YNAB on the web, open your plan menu and choose Export Plan.")
-        case .copilot:
-            String(localized: "On iPhone, open Settings in Copilot Money, scroll to Account, and tap Export your transactions. Share the CSV to Files, then choose it here. On iPad, Mac, or the web, you can also export from the Transactions tab.")
-        case .rocketMoney:
-            String(localized: "In Rocket Money, open Transactions and choose Export on the web or CSV Download in the mobile app. If you get a download link by email, save the CSV somewhere this device can access, then return here.")
-        }
-    }
-
     func accessibilityID(_ element: String) -> String {
         "\(rawValue)Import.\(element)"
     }

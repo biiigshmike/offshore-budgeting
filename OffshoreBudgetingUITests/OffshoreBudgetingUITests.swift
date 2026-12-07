@@ -347,6 +347,16 @@ final class OffshoreBudgetingUITests: XCTestCase {
         XCTAssertTrue(commit.exists)
         XCTAssertFalse(commit.isEnabled)
 
+        let exportHelp = app.buttons["copilotImport.exportHelp"].firstMatch
+        XCTAssertTrue(exportHelp.waitForExistence(timeout: 5))
+        XCTAssertEqual(exportHelp.label, "How to export from Copilot Money")
+        exportHelp.tap()
+        let helpHeader = app.navigationBars["Export Help"]
+        XCTAssertTrue(helpHeader.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Tap Export your transactions."].exists)
+        helpHeader.buttons["Close"].tap()
+        XCTAssertTrue(header.waitForExistence(timeout: 5))
+
         let chooseFile = app.buttons["copilotImport.chooseFile"].firstMatch
         XCTAssertTrue(chooseFile.waitForExistence(timeout: 5))
         chooseFile.tap()
