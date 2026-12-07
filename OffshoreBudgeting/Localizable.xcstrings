@@ -21324,6 +21324,7 @@
       }
     },
     "Choose a Card" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {

@@ -4,22 +4,16 @@ import SwiftUI
 /// on its closed picker, while the full card name remains available to VoiceOver.
 struct CardMenuLabel: View {
     let card: Card?
-    let emptyTitle: LocalizedStringKey
 
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.displayScale) private var displayScale
-
-    init(card: Card?, emptyTitle: LocalizedStringKey = "Choose a Card") {
-        self.card = card
-        self.emptyTitle = emptyTitle
-    }
 
     var body: some View {
         Label {
             if let card {
                 Text(card.name)
             } else {
-                Text(emptyTitle)
+                Text("None selected")
             }
         } icon: {
             if let card,

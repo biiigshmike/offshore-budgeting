@@ -59,7 +59,7 @@ struct PresetFormView: View {
             
             Section("Details") {
                 if cards.isEmpty {
-                    FormCreationRow(title: "Card", actionTitle: "Add Card") {
+                    FormCreationRow(title: "Card", actionTitle: "Add Card", systemImage: "creditcard") {
                         showingAddCard = true
                     }
                     .accessibilityIdentifier("preset.createCard")

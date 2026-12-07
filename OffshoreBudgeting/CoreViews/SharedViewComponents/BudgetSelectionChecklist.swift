@@ -7,6 +7,7 @@ struct BudgetSelectionChecklist<Item: Identifiable, ItemLabel: View>: View {
     let title: LocalizedStringKey
     let items: [Item]
     let selectedCount: Int
+    let emptySelectionSystemImage: String
     let accessibilityID: String
     let selection: (Item) -> Binding<Bool>
     let onToggleAll: () -> Void
@@ -26,7 +27,8 @@ struct BudgetSelectionChecklist<Item: Identifiable, ItemLabel: View>: View {
                 Spacer(minLength: 8)
                 Group {
                     if selectedCount == 0 {
-                        Text("None selected")
+                        Label("None selected", systemImage: emptySelectionSystemImage)
+                            .labelStyle(.titleAndIcon)
                     } else {
                         Text("\(selectedCount) selected")
                     }

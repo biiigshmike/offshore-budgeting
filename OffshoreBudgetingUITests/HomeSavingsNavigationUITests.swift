@@ -176,7 +176,7 @@ final class HomeSavingsNavigationUITests: XCTestCase {
         XCTAssertEqual(totalSpent.value as? String, originalSpending)
         let received = incomeRow(source, in: app)
         reveal(received, in: app)
-        XCTAssertTrue(app.staticTexts["Income Received"].exists)
+        XCTAssertTrue(app.staticTexts["Income • $250.00"].exists)
         XCTAssertTrue(received.label.contains("$250.00"))
         openEditorBySwipingRight(on: received, in: app)
         selectIncomeCard("Test Savings", in: app)
@@ -187,7 +187,7 @@ final class HomeSavingsNavigationUITests: XCTestCase {
         openCard("Test Savings", in: app)
         reveal(received, in: app)
         received.tap()
-        selectIncomeCard("None", in: app)
+        selectIncomeCard("None selected", in: app)
         editor.buttons["Save"].tap()
         XCTAssertTrue(received.waitForNonExistence(timeout: 5))
 
@@ -290,7 +290,7 @@ final class HomeSavingsNavigationUITests: XCTestCase {
         let incomeTab = app.tabBars.buttons["Income"]
         XCTAssertTrue(incomeTab.waitForExistence(timeout: 15))
         incomeTab.tap()
-        addIncome(source: "Unassigned Deposit", amount: "75", isPlanned: false, cardName: "None", in: app)
+        addIncome(source: "Unassigned Deposit", amount: "75", isPlanned: false, cardName: "None selected", in: app)
 
         let income = incomeRow("Unassigned Deposit", in: app)
         reveal(income, in: app)

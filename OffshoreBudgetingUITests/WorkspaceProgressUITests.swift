@@ -50,7 +50,7 @@ final class WorkspaceProgressUITests: XCTestCase {
         XCTAssertTrue(app.navigationBars["Add Expense"].waitForExistence(timeout: 5))
         let cardPicker = app.buttons["expense.cardPicker"]
         XCTAssertTrue(cardPicker.label.hasPrefix("Card"))
-        if cardPicker.label.contains("Choose a Card") {
+        if cardPicker.label.contains("None selected") {
             cardPicker.tap()
             app.buttons["First Card"].tap()
         }

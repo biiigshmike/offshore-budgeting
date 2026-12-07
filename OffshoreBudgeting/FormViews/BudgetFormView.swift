@@ -68,7 +68,7 @@ struct BudgetFormView: View {
                    let card = cards.first(where: { selectedCardIDs.contains($0.id) }) {
                     CardMenuLabel(card: card)
                 } else if selectedCardIDs.isEmpty {
-                    Text("None selected")
+                    CardMenuLabel(card: nil)
                 } else {
                     Text("\(selectedCardIDs.count) selected")
                 }
@@ -99,13 +99,14 @@ struct BudgetFormView: View {
                    let preset = presets.first(where: { selectedPresetIDs.contains($0.id) }) {
                     Text(preset.title)
                 } else if selectedPresetIDs.isEmpty {
-                    Text("None selected")
+                    Label("None selected", systemImage: "list.bullet.rectangle")
                 } else {
                     Text("\(selectedPresetIDs.count) selected")
                 }
             }
         }
         .buttonStyle(.borderless)
+        .tint(.primary)
         .menuIndicator(.hidden)
         .menuActionDismissBehavior(.disabled)
         .accessibilityIdentifier("budget.presets")
@@ -207,7 +208,7 @@ struct BudgetFormView: View {
                 }
 
                 if cards.isEmpty {
-                    FormCreationRow(title: "Cards", actionTitle: "Add Card") {
+                    FormCreationRow(title: "Cards", actionTitle: "Add Card", systemImage: "creditcard") {
                         sheetRoute = .addCard
                     }
                     .accessibilityIdentifier("budget.cards")
@@ -217,6 +218,7 @@ struct BudgetFormView: View {
                         title: "Cards",
                         items: cards,
                         selectedCount: selectedCardIDs.count,
+                        emptySelectionSystemImage: "creditcard",
                         accessibilityID: "budget.cards",
                         selection: bindingForCard,
                         onToggleAll: onToggleAllCards
@@ -229,7 +231,7 @@ struct BudgetFormView: View {
                 }
 
                 if presets.isEmpty {
-                    FormCreationRow(title: "Presets", actionTitle: "Add Preset") {
+                    FormCreationRow(title: "Presets", actionTitle: "Add Preset", systemImage: "list.bullet.rectangle") {
                         sheetRoute = .addPreset
                     }
                     .accessibilityIdentifier("budget.presets")
@@ -239,6 +241,7 @@ struct BudgetFormView: View {
                         title: "Presets",
                         items: presets,
                         selectedCount: selectedPresetIDs.count,
+                        emptySelectionSystemImage: "list.bullet.rectangle",
                         accessibilityID: "budget.presets",
                         selection: bindingForPreset,
                         onToggleAll: onToggleAllPresets
@@ -279,6 +282,7 @@ struct BudgetFormView: View {
                             .accessibilityHidden(true)
                     }
                 }
+                .tint(.primary)
                 .accessibilityIdentifier("budget.categoryGoals")
             } header: {
                 Text("Budget")
