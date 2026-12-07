@@ -35,6 +35,13 @@ After making changes, report:
 - Tests not run and why
 - Risks or follow-up work
 
+## Working Preferences
+
+- **Use an existing Offshore screen as the UI reference.** Prefer native SwiftUI and platform conventions. Reuse established controls, colors, typography, currency formatting, card artwork, and SF Symbols. Check the named reference before changing shared UI. Preserve existing navigation, gestures, and platform-specific behavior unless the request changes them.
+- **Prototype uncertain visual changes on one representative screen.** When asked to brainstorm or compare options, use a screenshot or a small prototype to settle the visual direction before applying it across screens. For App Store screenshots, pair each caption with a screen that demonstrates its claim and check the set for repeated messages.
+- **Write for someone new to budgeting.** Use short, literal labels and instructions. Put detailed math in **How is this calculated?** Use the same terms in related screens, widgets, Shortcuts, and Help. For changed copy, check the affected catalog entries and supported translations, including counts and plurals where applicable. In release notes, call out the main changes and group minor fixes.
+- **Verify the reported path and protect adjacent behavior.** Record the affected platform, build, and mode when relevant. For UI changes, check the interaction the user described, including Mac keyboard and selection behavior when affected. For a production-only issue, say which environment was verified and which still needs confirmation. Keep reversals limited to the requested change and check the diff for unrelated work.
+
 ## Complex Tasks and Multi-Agent Work
 
 For broad, risky, or multi-domain tasks, prefer phased work over one large implementation pass.
