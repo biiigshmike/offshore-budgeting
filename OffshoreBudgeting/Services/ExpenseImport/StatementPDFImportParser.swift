@@ -8,13 +8,13 @@
 import Foundation
 import PDFKit
 
-private func statementPDFNormalizeWhitespace(_ text: String) -> String {
+nonisolated private func statementPDFNormalizeWhitespace(_ text: String) -> String {
     text
         .replacingOccurrences(of: #"\s+"#, with: " ", options: .regularExpression)
         .trimmingCharacters(in: .whitespacesAndNewlines)
 }
 
-enum StatementPDFImportParserError: LocalizedError {
+nonisolated enum StatementPDFImportParserError: LocalizedError {
     case unreadableFile
     case emptyDocument
     case noTransactionsFound
@@ -31,7 +31,7 @@ enum StatementPDFImportParserError: LocalizedError {
     }
 }
 
-struct StatementPDFImportParser {
+nonisolated struct StatementPDFImportParser {
 
     // MARK: - Public
 
@@ -47,40 +47,55 @@ struct StatementPDFImportParser {
             throw StatementPDFImportParserError.unreadableFile
         }
 
-        return try parse(lines: normalizedLines(from: document))
+        return try parse(document: document)
+    }
+
+    static func parse(document: PDFDocument) throws -> ParsedCSV {
+        try parse(lines: normalizedLines(from: document))
     }
 
     static func parse(lines: [String]) throws -> ParsedCSV {
-        let normalized = lines
-            .map(statementPDFNormalizeWhitespace)
-            .filter { !$0.isEmpty }
+        let normalized = try readableLines(lines)
+        let context = StatementDateContext(lines: normalized)
+        let rows = normalized.compactMap { line -> [String]? in
+            guard let row = parseTransactionLine(line),
+                  let date = normalizeDateToken(row.dateToken, context: context) else { return nil }
+            return [date, row.description, row.amount, row.category, row.type]
+        }
+        return try makeCSV(rows: rows)
+    }
 
+    static func parseHistory(document: PDFDocument, dateOrder: YNABRegisterImportParser.DateOrder?) throws -> ParsedCSV {
+        try parseHistory(lines: normalizedLines(from: document), dateOrder: dateOrder)
+    }
+
+    static func parseHistory(lines: [String], dateOrder: YNABRegisterImportParser.DateOrder?) throws -> ParsedCSV {
+        let normalized = try readableLines(lines)
+        let transactions = normalized.compactMap { parseTransactionLine($0, strictAmount: true) }
+        let context = try HistoryDateContext(
+            lines: normalized, transactionDates: transactions.map(\.dateToken), dateOrder: dateOrder
+        )
+        let rows = transactions.map { row in
+            let date = context.resolve(row.dateToken).map(outputDateFormatter.string(from:)) ?? ""
+            return [date, row.description, row.amount, row.category, row.type, row.dateToken]
+        }
+        return try makeCSV(rows: rows, includesOriginalDate: true)
+    }
+
+    private static func readableLines(_ lines: [String]) throws -> [String] {
+        let normalized = lines.map(statementPDFNormalizeWhitespace).filter { !$0.isEmpty }
         guard !normalized.isEmpty else {
             throw StatementPDFImportParserError.emptyDocument
         }
+        return normalized
+    }
 
-        let context = StatementDateContext(lines: normalized)
-
-        var rows: [[String]] = []
-        rows.reserveCapacity(normalized.count / 3)
-
-        for line in normalized {
-            guard let row = parseTransactionLine(line, context: context) else { continue }
-            rows.append([row.date, row.description, row.amount, row.category, row.type])
-        }
-
+    private static func makeCSV(rows: [[String]], includesOriginalDate: Bool = false) throws -> ParsedCSV {
         guard !rows.isEmpty else {
             throw StatementPDFImportParserError.noTransactionsFound
         }
-
         return ParsedCSV(
-            headers: [
-                "Date",
-                "Description",
-                "Amount",
-                "Category",
-                "Type"
-            ],
+            headers: ["Date", "Description", "Amount", "Category", "Type"] + (includesOriginalDate ? ["Original Date"] : []),
             rows: rows
         )
     }
@@ -88,7 +103,7 @@ struct StatementPDFImportParser {
     // MARK: - Parsing
 
     private struct ParsedTransactionRow {
-        let date: String
+        let dateToken: String
         let description: String
         let amount: String
         let category: String
@@ -111,14 +126,12 @@ struct StatementPDFImportParser {
         return lines
     }
 
-    private static func parseTransactionLine(_ line: String, context: StatementDateContext) -> ParsedTransactionRow? {
+    private static func parseTransactionLine(_ line: String, strictAmount: Bool = false) -> ParsedTransactionRow? {
         guard let dateMatch = matchFirst(line, regex: dateAtStartRegex) else { return nil }
 
         let rawDateToken = substring(from: line, nsRange: dateMatch.range(at: 1))
             .replacingOccurrences(of: "*", with: "")
             .trimmingCharacters(in: .whitespacesAndNewlines)
-        guard let normalizedDate = normalizeDateToken(rawDateToken, context: context) else { return nil }
-
         let fullMatchRange = dateMatch.range(at: 0)
         let remainderStart = fullMatchRange.location + fullMatchRange.length
         guard let remainderRange = Range(NSRange(location: remainderStart, length: max(0, (line as NSString).length - remainderStart)), in: line) else {
@@ -128,7 +141,7 @@ struct StatementPDFImportParser {
         let remainder = statementPDFNormalizeWhitespace(String(line[remainderRange]))
         guard !remainder.isEmpty else { return nil }
 
-        let amountMatches = matches(remainder, regex: amountRegex)
+        let amountMatches = matches(remainder, regex: strictAmount ? historyAmountRegex : amountRegex)
         guard !amountMatches.isEmpty else { return nil }
         guard let selectedAmountMatch = selectAmountMatch(in: remainder, matches: amountMatches) else { return nil }
 
@@ -136,7 +149,10 @@ struct StatementPDFImportParser {
         guard let normalizedAmount = normalizeAmountToken(amountToken) else { return nil }
 
         let nsRemainder = remainder as NSString
-        let descriptionRaw = nsRemainder.replacingCharacters(in: selectedAmountMatch.range(at: 0), with: " ")
+        let ambiguousAmount = strictAmount && amountMatches.count > 1
+        let descriptionRaw = ambiguousAmount
+            ? remainder
+            : nsRemainder.replacingCharacters(in: selectedAmountMatch.range(at: 0), with: " ")
         let description = statementPDFNormalizeWhitespace(descriptionRaw)
         guard !description.isEmpty else { return nil }
         guard description.rangeOfCharacter(from: .letters) != nil else { return nil }
@@ -146,9 +162,9 @@ struct StatementPDFImportParser {
         let type = inferType(description: description, amount: numericAmount)
 
         return ParsedTransactionRow(
-            date: normalizedDate,
+            dateToken: rawDateToken,
             description: description,
-            amount: normalizedAmount,
+            amount: ambiguousAmount ? "" : normalizedAmount,
             category: "",
             type: type
         )
@@ -254,6 +270,64 @@ struct StatementPDFImportParser {
     }
 
     // MARK: - Date Context
+
+    private struct HistoryDateContext {
+        private let order: YNABRegisterImportParser.DateOrder
+        private let referenceDate: Date?
+        private let statementPeriod: ClosedRange<Date>?
+        private let years: Set<Int>
+        private let calendar = Calendar(identifier: .gregorian)
+
+        init(
+            lines: [String], transactionDates: [String], dateOrder: YNABRegisterImportParser.DateOrder?
+        ) throws {
+            let statementDateGroups = lines.compactMap { line -> [String]? in
+                let lower = line.lowercased()
+                guard ["for the period", "statement period", "opening/closing date", "closing date"].contains(where: lower.contains)
+                else { return nil }
+                return matches(line, regex: fullDateRegex).map { substring(from: line, nsRange: $0.range) }
+            }
+            let evidence = transactionDates + statementDateGroups.flatMap { $0 }
+            let tokensWithYear = evidence.map { token in Self.hasYear(token) ? token : token + "/2000" }
+            let resolvedOrder = try dateOrder ?? YNABRegisterImportParser.inferDateOrder(for: tokensWithYear)
+            let datedTransactions = Self.parseFullDates(transactionDates, order: resolvedOrder)
+            let statementDates = statementDateGroups.map { Self.parseFullDates($0, order: resolvedOrder) }
+            let fullDates = datedTransactions + statementDates.flatMap { $0 }
+
+            order = resolvedOrder
+            let period = statementDates.first { $0.count == 2 }
+            statementPeriod = period.flatMap { dates in dates.min().flatMap { start in dates.max().map { start...$0 } } }
+            referenceDate = statementPeriod?.upperBound ?? statementDates.flatMap { $0 }.max() ?? datedTransactions.max()
+            years = Set(fullDates.map { Calendar(identifier: .gregorian).component(.year, from: $0) })
+        }
+
+        func resolve(_ token: String) -> Date? {
+            if Self.hasYear(token) { return Self.parseFullDates([token], order: order).first }
+            // Without a verified year in the statement, report the row for review.
+            guard !years.isEmpty else { return nil }
+            let candidates = Self.parseFullDates(years.map { "\(token)/\($0)" }, order: order)
+            if let statementPeriod {
+                let datesInPeriod = candidates.filter(statementPeriod.contains)
+                return datesInPeriod.count == 1 ? datesInPeriod.first : nil
+            }
+            // A single closing date can still anchor a nearby row in its verified year.
+            guard let referenceDate,
+                  let first = calendar.date(byAdding: .day, value: -95, to: referenceDate),
+                  let last = calendar.date(byAdding: .day, value: 7, to: referenceDate) else { return nil }
+            let datesNearStatement = candidates.filter { (first...last).contains($0) }
+            return datesNearStatement.count == 1 ? datesNearStatement.first : nil
+        }
+
+        private static func hasYear(_ token: String) -> Bool {
+            token.split(separator: "/").count == 3
+        }
+
+        private static func parseFullDates(_ tokens: [String], order: YNABRegisterImportParser.DateOrder) -> [Date] {
+            // A supplied order bypasses inference, so unresolved dates remain nil.
+            let dates = try? YNABRegisterImportParser.resolveDates(tokens.filter(hasYear), dateOrder: order)
+            return dates?.compactMap { $0 } ?? []
+        }
+    }
 
     private struct StatementDateContext {
         let referenceDate: Date?
@@ -429,6 +503,7 @@ struct StatementPDFImportParser {
 
     private static let dateAtStartRegex = regex(#"^\s*(\d{1,2}/\d{1,2}(?:/\d{2,4})?\*?)"#)
     private static let amountRegex = regex(#"[-+]?\$?\(?\d{1,3}(?:,\d{3})*\.\d{2}\)?"#)
+    private static let historyAmountRegex = regex(#"(?<![\d.,])[-+]?\$?\(?(?:\d{1,3}(?:,\d{3})+|\d+)\.\d{2}\)?(?![\d.,])"#)
     private static let fullDateRegex = regex(#"\b\d{1,2}/\d{1,2}/\d{2,4}\b"#)
     private static let periodEndDateRegex = regex(#"(?i)for\s+the\s+period\s+\d{1,2}/\d{1,2}/\d{2,4}\s+to\s+(\d{1,2}/\d{1,2}/\d{2,4})"#)
     private static let openingClosingEndDateRegex = regex(#"(?i)opening/closing\s+date\s+\d{1,2}/\d{1,2}/\d{2,4}\s*[-–]\s*(\d{1,2}/\d{1,2}/\d{2,4})"#)

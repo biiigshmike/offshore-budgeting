@@ -40,6 +40,7 @@ struct ExpenseCSVImportRowEditor: View {
                         set: { _ in vm.toggleRemember(rowID: row.id) }
                     ))
                     .toggleStyle(.switch)
+                    .tint(Color("AccentColor"))
                 }
             } else if let issue = row.reviewIssue {
                 Section {

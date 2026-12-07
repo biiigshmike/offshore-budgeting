@@ -282,7 +282,7 @@ struct WorkspacePickerView: View {
             }
 
             Section("Other") {
-                ForEach(HistoryImportSource.allCases, id: \.rawValue) { source in
+                ForEach(HistoryImportSource.providerSources, id: \.rawValue) { source in
                     Button(source == .copilot ? String(localized: "Copilot") : source.displayName) {
                         openHistoryImport(source: source)
                     }

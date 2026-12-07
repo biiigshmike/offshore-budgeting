@@ -105,7 +105,11 @@ struct HistoryImportReviewSections: View {
                         .monospacedDigit()
                 } label: {
                     if item.row.merchant.isEmpty {
-                        Text("Row \(item.row.id)")
+                        if item.row.statementFileName == nil {
+                            Text("Row \(item.row.id)")
+                        } else {
+                            Text("Unnamed Transaction")
+                        }
                     } else {
                         Text(item.row.merchant)
                     }
@@ -119,6 +123,21 @@ struct HistoryImportReviewSections: View {
                     Text(review.accountTitle(for: review.accountKey(for: item.row)))
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
+                }
+
+                if let fileName = item.row.statementFileName, let rowNumber = item.row.statementRowNumber {
+                    ViewThatFits(in: .horizontal) {
+                        HStack {
+                            Text(fileName).lineLimit(1).fixedSize(horizontal: true, vertical: false)
+                            Text("Row \(rowNumber)").fixedSize(horizontal: true, vertical: false)
+                        }
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(fileName)
+                            Text("Row \(rowNumber)")
+                        }
+                    }
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
                 }
             }
         }

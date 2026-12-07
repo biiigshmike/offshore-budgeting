@@ -21,6 +21,31 @@ enum HistoryImportService {
         var acceptsPossibleDuplicate = false
     }
 
+    struct StatementFingerprint: Hashable {
+        let card: Target
+        let day: Date
+        let cents: Decimal
+        let merchant: String
+        let kind: HistoryImportKind
+
+        init?(_ entry: Entry) {
+            guard let date = entry.row.date, let amount = entry.row.amount, !amount.isNaN else { return nil }
+            switch entry.card {
+            case .existing:
+                card = entry.card
+            case .create(let name):
+                card = .create(HistoryImportService.normalizedName(name))
+            }
+            day = Calendar.current.startOfDay(for: date)
+            var magnitude = abs(amount)
+            var rounded = Decimal.zero
+            NSDecimalRound(&rounded, &magnitude, 2, .plain)
+            cents = rounded
+            merchant = MerchantNormalizer.normalizeKey(entry.row.merchant)
+            kind = entry.kind
+        }
+    }
+
     struct Receipt {
         fileprivate(set) var importedRowIDs: Set<Int> = []
         fileprivate(set) var possibleDuplicateRowIDs: Set<Int> = []
@@ -129,6 +154,9 @@ enum HistoryImportService {
         var completedSteps: Set<WorkspaceProgressStep> = []
         var receipt = Receipt()
         var expenses: [ResolvedExpense] = []
+        var statementFingerprints: Set<StatementFingerprint> = []
+        var statementCardsByMonth: [Date: [UUID: Card]] = [:]
+        var latestImportedDate: Date?
 
         if let planning, planning.expectedBudgets != snapshot.budgets {
             throw ImportError.budgetPreviewChanged
@@ -150,6 +178,11 @@ enum HistoryImportService {
             if let existingCard,
                !entry.acceptsPossibleDuplicate,
                snapshot.isPossibleDuplicate(row, cardID: existingCard.id, kind: entry.kind) {
+                receipt.possibleDuplicateRowIDs.insert(row.id)
+                continue
+            }
+            if row.statementFileID != nil, let fingerprint = StatementFingerprint(entry),
+               !statementFingerprints.insert(fingerprint).inserted, !entry.acceptsPossibleDuplicate {
                 receipt.possibleDuplicateRowIDs.insert(row.id)
                 continue
             }
@@ -194,23 +227,39 @@ enum HistoryImportService {
             }
 
             usedCards.insert(card.id)
+            if let planning, planning.isStatementImport {
+                let month = BudgetingPeriod.monthly.defaultRange(containing: date, calendar: planning.calendar).start
+                statementCardsByMonth[month, default: [:]][card.id] = card
+                latestImportedDate = max(latestImportedDate ?? date, date)
+            }
             completedSteps.insert(.card)
             receipt.importedRowIDs.insert(row.id)
         }
 
         var recordedRowIDs: Set<Int> = []
         if let planning {
-            let budgets = try applyBudgets(planning, data: &data, receipt: &receipt)
-            let resolvedPresets = try planning.presets.compactMap { suggestion -> HistoryImportRecurringPresets.ResolvedSuggestion? in
+            let budgets = try applyBudgets(
+                planning, statementCardsByMonth: statementCardsByMonth, data: &data, receipt: &receipt
+            )
+            let approvedPayments = expenses.filter { !$0.entry.acceptsPossibleDuplicate }.map(\.entry)
+            let suggestions: [HistoryImportRecurringPresets.Suggestion]
+            if planning.isStatementImport {
+                let selectedIDs = Set(planning.presets.map(\.id))
+                suggestions = HistoryImportRecurringPresets.suggestions(from: approvedPayments, calendar: planning.calendar)
+                    .filter { selectedIDs.contains($0.id) }
+            } else {
+                suggestions = planning.presets
+            }
+            let resolvedPresets = try suggestions.compactMap { suggestion -> HistoryImportRecurringPresets.ResolvedSuggestion? in
                 guard let card = try data.cards.existing(for: suggestion.card) else { return nil }
                 let category = try suggestion.category.flatMap { try data.categories.existing(for: $0) }
                 guard suggestion.category == nil || category != nil else { return nil }
                 return .init(suggestion: suggestion, card: card, category: category)
             }
-            let approvedPaymentIDs = Set(expenses.filter { !$0.entry.acceptsPossibleDuplicate }.map { $0.entry.row.id })
+            let approvedPaymentIDs = Set(approvedPayments.map(\.row.id))
             let recurring = try HistoryImportRecurringPresets.stage(
                 resolvedPresets, approvedBudgetIDs: budgets, approvedRowIDs: approvedPaymentIDs,
-                in: data.workspace, latestTransactionDate: planning.latestTransactionDate,
+                in: data.workspace, latestTransactionDate: planning.isStatementImport ? latestImportedDate : planning.latestTransactionDate,
                 today: max(planning.previewDate, .now), calendar: planning.calendar, modelContext: data.context
             )
             recordedRowIDs = recurring.recordedRowIDs
@@ -275,17 +324,25 @@ enum HistoryImportService {
     }
 
     private static func applyBudgets(
-        _ request: HistoryImportPlanningReview.Request, data: inout WorkspaceData, receipt: inout Receipt
+        _ request: HistoryImportPlanningReview.Request, statementCardsByMonth: [Date: [UUID: Card]],
+        data: inout WorkspaceData, receipt: inout Receipt
     ) throws -> Set<UUID> {
         guard Set(request.months.map(\.range)).count == request.months.count else { throw ImportError.budgetPreviewChanged }
-        let cards = try request.cardTargets.compactMap { try data.cards.existing(for: $0) }
-        let cardsByID = Dictionary(cards.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        let cards = request.isStatementImport ? [] : try request.cardTargets.compactMap { try data.cards.existing(for: $0) }
+        let providerCards = Dictionary(cards.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         var usedNames = Set(data.budgets.map { normalizedName($0.name) })
         var processed: Set<UUID> = []
         for month in request.months {
             let defaults = BudgetingPeriod.monthly.defaultRange(containing: month.range.lowerBound, calendar: request.calendar)
             guard month.range.lowerBound == defaults.start, month.range.upperBound == defaults.end else {
                 throw ImportError.budgetPreviewChanged
+            }
+            let cardsByID: [UUID: Card]
+            if request.isStatementImport {
+                guard let importedCards = statementCardsByMonth[month.range.lowerBound], !importedCards.isEmpty else { continue }
+                cardsByID = importedCards
+            } else {
+                cardsByID = providerCards
             }
             let budget: Budget
             if let id = month.budgetID {
@@ -321,7 +378,7 @@ enum HistoryImportService {
             var changed = !missingCardIDs.isEmpty
             var seenCategories: Set<UUID> = []
             let currentGoals = Dictionary(grouping: budget.categoryLimits ?? []) { $0.category?.id }
-            for limit in month.limits {
+            for limit in request.isStatementImport ? [] : month.limits {
                 guard let target = limit.target, limit.reason == nil, limit.amount.isFinite, limit.amount > 0 else {
                     throw ImportError.budgetPreviewChanged
                 }

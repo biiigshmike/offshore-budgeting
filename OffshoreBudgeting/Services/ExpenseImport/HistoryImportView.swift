@@ -23,9 +23,14 @@ struct HistoryImportView: View {
     @State private var registerFileName: String?
     @State private var isAddingCompanion = false
     @State private var isChoosingDateOrder = false
+    @State private var statementFiles: [StatementHistoryImportFile] = []
+    @State private var nextStatementFileID = 1
+    @State private var statementConventions: [Int: StatementHistoryImportFile.PurchaseConvention] = [:]
+    @State private var statementDateOrderFile: StatementHistoryImportFile?
+    @State private var isChoosingStatementDateOrder = false
 
     var body: some View {
-        let items = review.map { review in review.rows.map { review.item(for: $0) } } ?? []
+        let items = review?.itemsForReview() ?? []
         let readyCount = items.count(where: { $0.status == .ready })
         let suggestions = review?.recurringSuggestions(from: items) ?? []
         let planning = review.flatMap { review in
@@ -36,7 +41,14 @@ struct HistoryImportView: View {
             if let receipt {
                 HistoryImportReceiptSection(source: source, receipt: receipt, workspaceName: workspace.name)
             } else {
-                fileSection
+                if source == .statements {
+                    Section {
+                        LabeledContent("Import into", value: workspace.name)
+                    }
+                    statementFilesSection
+                } else {
+                    fileSection
+                }
 
                 if let review {
                     HistoryImportReviewSections(review: review, items: items)
@@ -52,7 +64,7 @@ struct HistoryImportView: View {
         .toolbar {
             if receipt == nil {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { onFinish(nil) }
+                    Button(source == .statements && isOnboarding ? "Skip" : "Cancel") { onFinish(nil) }
                         .accessibilityIdentifier(source.accessibilityID(isOnboarding ? "skip" : "cancel"))
                 }
             }
@@ -83,12 +95,16 @@ struct HistoryImportView: View {
             }
         }
         .fileImporter(isPresented: $isChoosingFile, allowedContentTypes: source.allowedContentTypes,
-                      allowsMultipleSelection: source == .ynab) { result in
+                      allowsMultipleSelection: source == .ynab || source == .statements) { result in
             let add = isAddingCompanion
             isAddingCompanion = false
             switch result {
             case .success(let urls):
-                load(add ? loadedFiles + urls : urls, dateOrder: add ? loadedDateOrder : nil)
+                if source == .statements {
+                    addStatementFiles(urls)
+                } else {
+                    load(add ? loadedFiles + urls : urls, dateOrder: add ? loadedDateOrder : nil)
+                }
             case .failure(let error):
                 errorMessage = error.localizedDescription
             }
@@ -108,12 +124,48 @@ struct HistoryImportView: View {
         } message: {
             Text(errorMessage ?? "")
         }
-        .alert(planning == nil ? String(localized: "Import selected transactions?") : String(localized: "Import selected history and budgets?"), isPresented: $isConfirming) {
+        .alert(
+            (source == .statements ? planning?.hasChanges != true : planning == nil)
+                ? String(localized: "Import selected transactions?") : String(localized: "Import selected history and budgets?"),
+            isPresented: $isConfirming
+        ) {
             Button("Import") { commit(items: items, planning: planning) }
             Button("Cancel", role: .cancel) { }
         } message: {
             Text(confirmationMessage(entries: items.compactMap(\.entry), planning: planning))
         }
+        .alert("Choose the statement date format", isPresented: $isChoosingStatementDateOrder, presenting: statementDateOrderFile) { file in
+            Button("Month / Day / Year") { readStatementAgain(file, dateOrder: .monthDayYear) }
+            Button("Day / Month / Year") { readStatementAgain(file, dateOrder: .dayMonthYear) }
+            Button("Cancel", role: .cancel) { statementDateOrderFile = nil }
+        } message: { file in
+            Text("Confirm the date order used in \(file.name).")
+        }
+    }
+
+    private var statementFilesSection: some View {
+        StatementHistoryFilesSection(
+            files: statementFiles,
+            isLoading: isLoading,
+            isReviewing: review != nil,
+            onChoose: chooseFile,
+            onRemove: { file in
+                statementFiles.removeAll { $0.id == file.id }
+                statementConventions.removeValue(forKey: file.id)
+            },
+            onChooseDateOrder: { file in
+                statementDateOrderFile = file
+                isChoosingStatementDateOrder = true
+            },
+            convention: { id in
+                Binding(
+                    get: { statementConventions[id, default: .reviewEach] },
+                    set: { statementConventions[id] = $0 }
+                )
+            },
+            onReview: reviewStatements,
+            onChangeFiles: { review = nil }
+        )
     }
 
     private var fileSection: some View {
@@ -144,7 +196,9 @@ struct HistoryImportView: View {
                     }
                 }
             }
-            Link(source.exportHelpTitle, destination: source.exportHelpURL)
+            if let title = source.exportHelpTitle, let url = source.exportHelpURL {
+                Link(title, destination: url)
+            }
         } footer: {
             Text(source.exportInstructions)
         }
@@ -163,6 +217,13 @@ struct HistoryImportView: View {
             var changes = [String(localized: "Import into \(workspace.name).")]
             if !entries.isEmpty {
                 changes[0] = String(localized: "Import \(entries.count) transactions into \(workspace.name).")
+                if source == .statements {
+                    let cards = Self.creations(in: entries.map(\.card))
+                    let categories = Self.creations(in: entries.compactMap(\.category))
+                    if cards > 0 || categories > 0 {
+                        changes[0] = String(localized: "Import \(entries.count) transactions into \(workspace.name) and create \(cards) cards and \(categories) categories.")
+                    }
+                }
             }
             if planning.creates > 0 {
                 changes.append(String(localized: "Create \(planning.creates) budgets."))
@@ -211,6 +272,9 @@ struct HistoryImportView: View {
                 case .rocketMoney where arguments.contains("-uiTestUseRocketMoneyImportFixture"):
                     load([try RocketMoneyImportTestFixture.fileURL()])
                     return
+                case .statements where arguments.contains("-uiTestUseStatementsImportFixture"):
+                    addStatementFiles(try StatementHistoryImportTestFixture.fileURLs())
+                    return
                 default:
                     break
                 }
@@ -235,6 +299,9 @@ struct HistoryImportView: View {
             if let url = DebugSeeder.ensureDebugCopilotImportSampleCSV() { load([url]) }
         case .rocketMoney:
             if let url = DebugSeeder.ensureDebugRocketMoneyImportSampleCSV() { load([url]) }
+        case .statements:
+            guard isOnboarding, nextStatementFileID == 1 else { return }
+            addStatementFiles(DebugSeeder.ensureDebugStatementSampleFiles())
         }
     }
     #endif
@@ -246,7 +313,7 @@ struct HistoryImportView: View {
     }
 
     private func load(_ urls: [URL], dateOrder: YNABRegisterImportParser.DateOrder? = nil) {
-        guard let first = urls.first, !isLoading else { return }
+        guard source != .statements, let first = urls.first, !isLoading else { return }
         isLoading = true
         let source = source
         Task {
@@ -266,6 +333,8 @@ struct HistoryImportView: View {
                             transactions: RocketMoneyCSVImportParser.parse(url: first), planRows: [],
                             registerFileName: nil, planFileName: nil
                         )
+                    case .statements:
+                        throw CocoaError(.fileReadUnknown)
                     }
                 }.value
                 let snapshot = try HistoryImportService.load(workspaceID: workspace.id, container: modelContext.container)
@@ -284,6 +353,54 @@ struct HistoryImportView: View {
             } catch {
                 errorMessage = error.localizedDescription
             }
+        }
+    }
+
+    private func addStatementFiles(_ urls: [URL]) {
+        guard !isLoading else { return }
+        var seen = Set(statementFiles.map(\.url))
+        let additions = urls.filter { seen.insert($0).inserted }
+        guard !additions.isEmpty else { return }
+        let startID = nextStatementFileID
+        nextStatementFileID += additions.count
+        isLoading = true
+        Task {
+            let files = await Task.detached {
+                additions.enumerated().map { index, url in
+                    StatementHistoryImportFile.read(url, id: startID + index)
+                }
+            }.value
+            statementFiles.append(contentsOf: files)
+            isLoading = false
+        }
+    }
+
+    private func readStatementAgain(_ file: StatementHistoryImportFile, dateOrder: YNABRegisterImportParser.DateOrder) {
+        guard !isLoading else { return }
+        statementDateOrderFile = nil
+        isLoading = true
+        Task {
+            let parsed = await Task.detached {
+                StatementHistoryImportFile.read(file.url, id: file.id, dateOrder: dateOrder)
+            }.value
+            if let index = statementFiles.firstIndex(where: { $0.id == file.id }) {
+                statementFiles[index] = parsed
+            }
+            isLoading = false
+        }
+    }
+
+    private func reviewStatements() {
+        guard !statementFiles.isEmpty, statementFiles.allSatisfy({ $0.rows != nil }) else { return }
+        do {
+            let snapshot = try HistoryImportService.load(workspaceID: workspace.id, container: modelContext.container)
+            review = HistoryImportReview(
+                source: .statements,
+                rows: statementFiles.flatMap { $0.rows(for: statementConventions[$0.id, default: .reviewEach]) },
+                snapshot: snapshot
+            )
+        } catch {
+            errorMessage = error.localizedDescription
         }
     }
 

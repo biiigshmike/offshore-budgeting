@@ -65,6 +65,7 @@ final class HistoryImportPlanningReview {
         let latestTransactionDate: Date?
         let previewDate: Date
         let calendar: Calendar
+        var isStatementImport = false
 
         var creates: Int { months.count(where: { $0.budgetID == nil }) }
         var limitCount: Int { months.reduce(0) { $0 + $1.limits.count } }
@@ -91,6 +92,7 @@ final class HistoryImportPlanningReview {
     let calendar: Calendar
     let previewDate: Date
     let requiresApprovedTransactionsForNewMonths: Bool
+    let isStatementImport: Bool
     var selectedMonths: Set<Date>
     var selectedBudgetIDs: [Date: UUID]
     var limitSelections: [Int: Bool] = [:]
@@ -101,7 +103,8 @@ final class HistoryImportPlanningReview {
     init(
         planRows: [YNABPlanImportRow], rows: [HistoryImportRow], budgets: [BudgetSnapshot],
         calendar localCalendar: Calendar = .current, now: Date = .now,
-        requiresApprovedTransactionsForNewMonths: Bool = false
+        requiresApprovedTransactionsForNewMonths: Bool = false,
+        isStatementImport: Bool = false
     ) {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = localCalendar.timeZone
@@ -109,6 +112,7 @@ final class HistoryImportPlanningReview {
         self.planRows = planRows
         self.budgets = budgets
         self.requiresApprovedTransactionsForNewMonths = requiresApprovedTransactionsForNewMonths
+        self.isStatementImport = isStatementImport
         self.calendar = calendar
         previewDate = now
         let datedRows = planRows.filter { $0.validationIssue == nil && Self.isCategory($0) }
@@ -131,7 +135,7 @@ final class HistoryImportPlanningReview {
             )
         }
         self.months = months
-        selectedMonths = Set(months.filter { $0.matches.isEmpty && $0.overlaps.isEmpty }.map(\.id))
+        selectedMonths = isStatementImport ? [] : Set(months.filter { $0.matches.isEmpty && $0.overlaps.isEmpty }.map(\.id))
         selectedBudgetIDs = Dictionary(uniqueKeysWithValues: months.compactMap { month in
             guard month.matches.count == 1, let match = month.matches.first else { return nil }
             return (month.id, match.id)
@@ -195,13 +199,26 @@ final class HistoryImportPlanningReview {
     func needsApprovedTransactions(
         for month: Month, approvedMonthIDs: Set<Date>
     ) -> Bool {
-        requiresApprovedTransactionsForNewMonths && month.matches.isEmpty && !approvedMonthIDs.contains(month.id)
+        (isStatementImport || (requiresApprovedTransactionsForNewMonths && month.matches.isEmpty))
+            && !approvedMonthIDs.contains(month.id)
     }
 
     func approvedMonthIDs(from items: [HistoryImportReview.Item]) -> Set<Date> {
-        guard requiresApprovedTransactionsForNewMonths else { return [] }
+        guard requiresApprovedTransactionsForNewMonths || isStatementImport else { return [] }
         return Set(items.compactMap { item in
             item.entry?.row.date.map { Self.monthStart($0, calendar: calendar) }
+        })
+    }
+
+    func visibleMonths(approvedMonthIDs: Set<Date>) -> [Month] {
+        isStatementImport ? months.filter { approvedMonthIDs.contains($0.id) } : months
+    }
+
+    func cardTargets(for month: Month, items: [HistoryImportReview.Item]) -> Set<HistoryImportService.Target> {
+        Set(items.compactMap { item in
+            guard let entry = item.entry, let date = entry.row.date,
+                  month.range.contains(calendar.startOfDay(for: date)) else { return nil }
+            return entry.card
         })
     }
 
@@ -228,9 +245,10 @@ final class HistoryImportPlanningReview {
             expectedBudgets: budgets,
             cardTargets: cards,
             presets: presets,
-            latestTransactionDate: review.latestPostedDate,
+            latestTransactionDate: isStatementImport ? items.compactMap { $0.entry?.row.date }.max() : review.latestPostedDate,
             previewDate: previewDate,
-            calendar: calendar
+            calendar: calendar,
+            isStatementImport: isStatementImport
         )
     }
 

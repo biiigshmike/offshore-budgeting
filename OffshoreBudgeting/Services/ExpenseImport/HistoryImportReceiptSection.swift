@@ -61,7 +61,7 @@ struct HistoryImportReceiptSection: View {
             } header: {
                 Text("Skipped Rows")
             } footer: {
-                if showsReviewInstructions {
+                if showsReviewInstructions && source != .statements {
                     Text("To review rows again, open Manage Workspaces, choose Import From, and select the same source and file.")
                 }
             }

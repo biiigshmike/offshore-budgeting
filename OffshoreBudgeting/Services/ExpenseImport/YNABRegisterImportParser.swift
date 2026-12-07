@@ -40,19 +40,19 @@ nonisolated enum YNABRegisterImportParser {
     static func parse(export: YNABDelimitedExport, dateOrder: DateOrder? = nil) throws -> [HistoryImportRow] {
         let csv = export.csv
         let columns = try Columns(headers: export.headers)
-        let calendar = Calendar(identifier: .gregorian)
-        let dates = csv.rows.enumerated().map { index, fields in
-            guard !csv.malformedRowIndices.contains(index) else { return DateCandidates() }
-            return DateCandidates(columns.value(.date, in: fields), calendar: calendar)
-        }
-        let order = try dateOrder ?? inferredDateOrder(from: dates)
+        let dates = try resolveDates(
+            csv.rows.enumerated().map { index, fields in
+                csv.malformedRowIndices.contains(index) ? "" : columns.value(.date, in: fields)
+            },
+            dateOrder: dateOrder
+        )
 
         let transactions = csv.rows.enumerated().map { index, fields in
             RegisterRow(
                 id: index + 2,
                 fields: fields,
                 columns: columns,
-                date: dates[index].date(for: order),
+                date: dates[index],
                 amounts: export.amounts,
                 isMalformed: csv.malformedRowIndices.contains(index)
             )
@@ -60,6 +60,17 @@ nonisolated enum YNABRegisterImportParser {
         let rows = applyingSplitDispositions(to: transactions)
         guard rows.contains(where: { $0.disposition != .invalid }) else { throw ParseError.noUsableTransactions }
         return rows
+    }
+
+    static func resolveDates(_ values: [String], dateOrder: DateOrder?) throws -> [Date?] {
+        let calendar = Calendar(identifier: .gregorian)
+        let dates = values.map { DateCandidates($0, calendar: calendar) }
+        let order = try dateOrder ?? inferredDateOrder(from: dates)
+        return dates.map { $0.date(for: order) }
+    }
+
+    static func inferDateOrder(for values: [String]) throws -> DateOrder {
+        try inferredDateOrder(from: values.map { DateCandidates($0) })
     }
 
     private static func inferredDateOrder(from dates: [DateCandidates]) throws -> DateOrder {

@@ -10,6 +10,7 @@ struct HistoryImportPlanningSections: View {
     @State private var expandedMonths: Set<Date> = []
 
     var body: some View {
+        let months = plan.visibleMonths(approvedMonthIDs: plan.approvedMonthIDs(from: items))
         Section {
             TrailingDisclosureRow(
                 title: String(localized: "Monthly Budgets (\(request.months.count) selected)"),
@@ -17,7 +18,7 @@ struct HistoryImportPlanningSections: View {
             )
             .accessibilityIdentifier(review.source.accessibilityID("monthlyBudgets"))
             if monthsExpanded {
-                ForEach(plan.months) { month in
+                ForEach(months) { month in
                     TrailingDisclosureRow(title: month.title, isExpanded: Binding(
                         get: { expandedMonths.contains(month.id) },
                         set: { if $0 { expandedMonths.insert(month.id) } else { expandedMonths.remove(month.id) } }
@@ -26,7 +27,7 @@ struct HistoryImportPlanningSections: View {
                         monthDetails(month)
                     }
                 }
-                if plan.months.isEmpty {
+                if months.isEmpty {
                     Text("No budget months found")
                         .foregroundStyle(.secondary)
                 }
@@ -40,7 +41,7 @@ struct HistoryImportPlanningSections: View {
             }
         } footer: {
             if monthsExpanded {
-                if review.source == .rocketMoney {
+                if review.source == .rocketMoney || review.source == .statements {
                     Text("New months come from approved transactions. Open a month to review its cards or approve changes to an existing budget.")
                 } else if review.source == .copilot {
                     Text("Months come from posted transactions. Open a month to review its card links or approve changes to an existing budget.")
@@ -101,6 +102,7 @@ struct HistoryImportPlanningSections: View {
                     Text("Create overlapping budget")
                 }
             }
+            .tint(Color("AccentColor"))
             .disabled(needsTransactions || (!month.matches.isEmpty && destination == nil))
 
             if needsTransactions {
@@ -110,7 +112,7 @@ struct HistoryImportPlanningSections: View {
             }
 
             if selected {
-                let cards = request.cardTargets.map(cardName).sorted { $0.localizedStandardCompare($1) == .orderedAscending }
+                let cards = cardTargets(for: month).map(cardName).sorted { $0.localizedStandardCompare($1) == .orderedAscending }
                 if !cards.isEmpty {
                     LabeledContent("Mapped cards", value: cards.joined(separator: ", "))
                 }
@@ -127,6 +129,7 @@ struct HistoryImportPlanningSections: View {
                         )) {
                             LabeledContent(limit.title, value: CurrencyFormatter.string(from: limit.amount))
                         }
+                        .tint(Color("AccentColor"))
                     }
                 }
             }
@@ -159,6 +162,7 @@ struct HistoryImportPlanningSections: View {
                 Toggle(isOn: toggle) {
                     if case .reuse = match { Text("Use Existing Preset") } else { Text("Assign as Preset") }
                 }
+                .tint(Color("AccentColor"))
                 .accessibilityIdentifier(review.source.accessibilityID("assignPreset"))
                 if toggle.wrappedValue {
                     if !recorded.isEmpty {
@@ -169,7 +173,7 @@ struct HistoryImportPlanningSections: View {
                     }
                     let hasFallback = recorded.count < suggestion.rowIDs.count
                     if hasFallback {
-                        Text(review.source == .rocketMoney
+                        Text(review.source == .rocketMoney || review.source == .statements
                              ? "Payments with notes stay in the ledger. Payments already in Offshore or outside an eligible budget keep their current treatment."
                              : "Payments already in Offshore, outside selected budgets, or in overlapping budgets keep their current treatment.")
                             .font(.subheadline).foregroundStyle(.secondary)
@@ -188,7 +192,9 @@ struct HistoryImportPlanningSections: View {
         }.compactMap(\.row.date)
 
         return request.months.compactMap { change in
-            guard let month = plan.months.first(where: { $0.range == change.range }) else { return nil }
+            guard let month = plan.months.first(where: { $0.range == change.range }),
+                  cardTargets(for: month).contains(suggestion.card)
+            else { return nil }
             let dueDate: Date?
             switch suggestion.billingDay {
             case .day(let day):
@@ -217,6 +223,10 @@ struct HistoryImportPlanningSections: View {
         case .existing(let id): review.snapshot.cards.first { $0.id == id }?.name ?? String(localized: "Mapped card")
         case .create(let name): name
         }
+    }
+
+    private func cardTargets(for month: HistoryImportPlanningReview.Month) -> Set<HistoryImportService.Target> {
+        review.source == .statements ? plan.cardTargets(for: month, items: items) : request.cardTargets
     }
 
     private func existingID(_ target: HistoryImportService.Target) -> UUID? {

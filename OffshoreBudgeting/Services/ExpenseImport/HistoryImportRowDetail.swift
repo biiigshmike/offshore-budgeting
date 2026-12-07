@@ -8,7 +8,10 @@ struct HistoryImportRowDetail: View {
         let status = review.item(for: row).status
         List {
             Section("Transaction") {
-                LabeledContent("Row", value: row.id.formatted())
+                if let fileName = row.statementFileName {
+                    LabeledContent("File", value: fileName)
+                }
+                LabeledContent("Row", value: (row.statementRowNumber ?? row.id).formatted())
                 if !row.dateText.isEmpty { LabeledContent("Date", value: row.dateText) }
                 if !row.amountText.isEmpty { LabeledContent("Amount", value: row.amountText) }
                 if !row.account.isEmpty {
@@ -34,13 +37,19 @@ struct HistoryImportRowDetail: View {
                     if status == .needsCategory {
                         HistoryImportMappingPicker(review: review, field: .category(.init(row: row)))
                     }
+                    if review.source == .statements, review.kind(for: row) != .income,
+                       row.category.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                        || HistoryImportService.normalizedName(row.category) == "uncategorized" {
+                        HistoryImportMappingPicker(review: review, field: .rowCategory(row))
+                    }
                     Picker("Transaction type", selection: classification) {
                         if review.kind(for: row) == nil {
                             Text("Choose a type").tag(nil as HistoryImportKind?)
                         }
-                        if let amount = row.amount, amount < 0 {
+                        if review.source == .statements || (row.amount ?? 0) < 0 {
                             Text("Purchase").tag(Optional(HistoryImportKind.purchase))
-                        } else {
+                        }
+                        if review.source == .statements || (row.amount ?? 0) >= 0 {
                             Text("Refund").tag(Optional(HistoryImportKind.refund))
                             Text("Income").tag(Optional(HistoryImportKind.income))
                         }

@@ -58,6 +58,7 @@ enum DebugSeeder {
             _ = ensureDebugYNABImportSampleArchive()
             _ = ensureDebugCopilotImportSampleCSV()
             _ = ensureDebugRocketMoneyImportSampleCSV()
+            _ = ensureDebugStatementSampleFiles()
             return workspaceID
         } catch {
             context.rollback()
@@ -93,6 +94,17 @@ enum DebugSeeder {
         guard isScreenshotModeEnabledForDebugTools else { return nil }
 
         return writeDebugImportCSV(RocketMoneyImportTestFixture.contents, fileName: RocketMoneyImportTestFixture.fileName)
+    }
+
+    static func ensureDebugStatementSampleFiles() -> [URL] {
+        guard isScreenshotModeEnabledForDebugTools else { return [] }
+
+        do {
+            return try ScreenshotStatementSamples.write(to: applicationSupportDirectory())
+        } catch {
+            StartupDiagnostics.log("DebugSeeder failed to write the statement samples: \(error)")
+            return []
+        }
     }
 
     static func ensureDebugYNABImportSampleArchive() -> URL? {

@@ -8,7 +8,7 @@
 import Foundation
 import PDFKit
 
-enum PaystubPDFImportParserError: LocalizedError {
+nonisolated enum PaystubPDFImportParserError: LocalizedError {
     case unreadableFile
     case noTextFound
     case netPayNotFound
@@ -25,7 +25,7 @@ enum PaystubPDFImportParserError: LocalizedError {
     }
 }
 
-struct PaystubPDFImportParser {
+nonisolated struct PaystubPDFImportParser {
 
     // MARK: - Public
 

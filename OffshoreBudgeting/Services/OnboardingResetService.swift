@@ -6,6 +6,7 @@ enum OnboardingHistoryChoice: String {
     case ynab
     case copilot
     case rocketMoney
+    case statements
 
     var importSource: HistoryImportSource? {
         switch self {
@@ -13,6 +14,7 @@ enum OnboardingHistoryChoice: String {
         case .ynab: .ynab
         case .copilot: .copilot
         case .rocketMoney: .rocketMoney
+        case .statements: .statements
         }
     }
 }

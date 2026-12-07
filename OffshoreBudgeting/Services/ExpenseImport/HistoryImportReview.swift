@@ -89,7 +89,7 @@ final class HistoryImportReview {
     }
 
     private struct DuplicateApproval: Equatable {
-        let cardID: UUID
+        let card: HistoryImportService.Target
         let kind: HistoryImportKind
     }
 
@@ -123,6 +123,9 @@ final class HistoryImportReview {
     private var kinds: [Int: HistoryImportKind] = [:]
     private var excludedRowIDs: Set<Int> = []
     private var duplicateApprovals: [Int: DuplicateApproval] = [:]
+    private var namedCards: [String: String] = [:]
+    private var individualCategoryMappings: [Int: Mapping] = [:]
+    private var namedCategories: [Int: String] = [:]
 
     init(
         source: HistoryImportSource, rows: [HistoryImportRow], snapshot: HistoryImportService.Snapshot,
@@ -140,7 +143,7 @@ final class HistoryImportReview {
             rows.lazy.filter {
                 $0.validationIssue == nil && HistoryImportService.normalizedName($0.sourceStatus) == "posted"
             }.compactMap(\.date).max()
-        case .rocketMoney:
+        case .rocketMoney, .statements:
             rows.lazy.filter { $0.disposition.allowsImport }.compactMap(\.date).max()
         }
 
@@ -173,12 +176,32 @@ final class HistoryImportReview {
         planning = planRows.map {
             HistoryImportPlanningReview(
                 planRows: $0, rows: rows, budgets: snapshot.budgets,
-                requiresApprovedTransactionsForNewMonths: source == .rocketMoney
+                requiresApprovedTransactionsForNewMonths: source == .rocketMoney || source == .statements,
+                isStatementImport: source == .statements
             )
         }
     }
 
     func item(for row: HistoryImportRow) -> Item {
+        if source == .statements {
+            return itemsForReview().first(where: { $0.id == row.id }) ?? mappedStatus(for: row)
+        }
+        return mappedStatus(for: row)
+    }
+
+    func itemsForReview() -> [Item] {
+        let items = rows.map(mappedStatus)
+        guard source == .statements else { return items }
+
+        var seen: Set<HistoryImportService.StatementFingerprint> = []
+        return items.map { item in
+            guard let entry = item.entry, let fingerprint = HistoryImportService.StatementFingerprint(entry),
+                  !seen.insert(fingerprint).inserted, !entry.acceptsPossibleDuplicate else { return item }
+            return Item(row: item.row, status: .possibleDuplicate, entry: nil)
+        }
+    }
+
+    private func mappedStatus(for row: HistoryImportRow) -> Item {
         let status: Status
 
         if row.disposition == .invalid {
@@ -234,13 +257,74 @@ final class HistoryImportReview {
     }
 
     func acceptPossibleDuplicate(_ row: HistoryImportRow) {
-        guard case .existing(let cardID) = accountMappings[accountKey(for: row)],
+        guard let card = cardTarget(for: row),
               let kind = kind(for: row) else { return }
-        duplicateApprovals[row.id] = DuplicateApproval(cardID: cardID, kind: kind)
+        duplicateApprovals[row.id] = DuplicateApproval(card: card, kind: kind)
     }
 
     func setAccountMapping(_ mapping: Mapping?, for account: String) {
         accountMappings[account] = mapping
+    }
+
+    var newCardNames: [String] {
+        Set(namedCards.compactMap { key, name in accountMappings[key] == .create ? name : nil })
+            .sorted { $0.localizedStandardCompare($1) == .orderedAscending }
+    }
+
+    func newCardName(for account: String) -> String? {
+        accountMappings[account] == .create ? namedCards[account] : nil
+    }
+
+    func isValidNewCardName(_ name: String) -> Bool {
+        let normalized = HistoryImportService.normalizedName(name)
+        return !normalized.isEmpty && !snapshot.cards.contains {
+            HistoryImportService.normalizedName($0.name) == normalized
+        }
+    }
+
+    func setNewCardName(_ name: String, for account: String) {
+        guard isValidNewCardName(name), accountDestinations[account] != nil else { return }
+        namedCards[account] = newCardNames.first {
+            HistoryImportService.normalizedName($0) == HistoryImportService.normalizedName(name)
+        } ?? name.trimmingCharacters(in: .whitespacesAndNewlines)
+        accountMappings[account] = .create
+    }
+
+    var newRowCategoryNames: [String] {
+        let named = namedCategories.compactMap { id, name in individualCategoryMappings[id] == .create ? name : nil }
+        let fromSourceLabels = categoryDestinations.compactMap { category, destination in
+            categoryMappings[category] == .create ? destination.name : nil
+        }
+        return Set(named + fromSourceLabels).sorted { $0.localizedStandardCompare($1) == .orderedAscending }
+    }
+
+    func rowCategoryMapping(for row: HistoryImportRow) -> Mapping? {
+        individualCategoryMappings[row.id] ?? categoryMappings[SourceCategory(row: row)]
+    }
+
+    func newRowCategoryName(for row: HistoryImportRow) -> String? {
+        guard rowCategoryMapping(for: row) == .create else { return nil }
+        return namedCategories[row.id] ?? categoryDestinations[SourceCategory(row: row)]?.name
+    }
+
+    func isValidNewRowCategoryName(_ name: String) -> Bool {
+        let normalized = HistoryImportService.normalizedName(name)
+        return !normalized.isEmpty && normalized != "uncategorized"
+            && !snapshot.archivedCategoryNames.contains(normalized)
+            && !snapshot.categories.contains { HistoryImportService.normalizedName($0.name) == normalized }
+    }
+
+    func setRowCategoryMapping(_ mapping: Mapping?, for row: HistoryImportRow) {
+        individualCategoryMappings[row.id] = mapping ?? .skip
+        namedCategories.removeValue(forKey: row.id)
+    }
+
+    func setNewRowCategoryName(_ name: String, for row: HistoryImportRow) {
+        guard isValidNewRowCategoryName(name) else { return }
+        namedCategories[row.id] = newRowCategoryNames.first {
+            HistoryImportService.normalizedName($0) == HistoryImportService.normalizedName(name)
+        } ?? name.trimmingCharacters(in: .whitespacesAndNewlines)
+        individualCategoryMappings[row.id] = .create
     }
 
     func accountKey(for row: HistoryImportRow) -> String {
@@ -272,7 +356,10 @@ final class HistoryImportReview {
     func recurringSuggestions(from items: [Item]) -> [HistoryImportRecurringPresets.Suggestion] {
         guard let planning else { return [] }
         let evidence = items.compactMap { item -> HistoryImportService.Entry? in
-            if let entry = item.entry { return entry }
+            if let entry = item.entry {
+                return source == .statements && entry.acceptsPossibleDuplicate ? nil : entry
+            }
+            guard source != .statements else { return nil }
             guard item.status == .possibleDuplicate,
                   let card = cardTarget(for: item.row) else { return nil }
             return mappedItem(for: item.row, card: card, includingPossibleDuplicate: true).entry
@@ -288,7 +375,9 @@ final class HistoryImportReview {
         }
 
         var category: HistoryImportService.Target?
-        if kind != .income && Self.hasMappableCategory(row) {
+        if source == .statements, kind != .income, let mapping = individualCategoryMappings[row.id] {
+            category = mapping.target(named: newRowCategoryName(for: row) ?? "")
+        } else if kind != .income && Self.hasMappableCategory(row) {
             let sourceCategory = SourceCategory(row: row)
             guard let mapping = categoryMappings[sourceCategory], let destination = categoryDestinations[sourceCategory],
                   mapping != .create || destination.allowsCreation else {
@@ -297,16 +386,28 @@ final class HistoryImportReview {
             category = mapping.target(named: destination.name)
         }
 
-        var acceptsPossibleDuplicate = false
-        if case .existing(let cardID) = card, snapshot.isPossibleDuplicate(row, cardID: cardID, kind: kind) {
-            acceptsPossibleDuplicate = duplicateApprovals[row.id] == DuplicateApproval(cardID: cardID, kind: kind)
+        var importedRow = row
+        if source == .statements, let amount = row.amount {
+            importedRow.amount = kind == .purchase ? -abs(amount) : abs(amount)
+            importedRow.disposition = .ready(kind)
+        }
+
+        let isHistoricalDuplicate: Bool
+        if case .existing(let cardID) = card {
+            isHistoricalDuplicate = snapshot.isPossibleDuplicate(importedRow, cardID: cardID, kind: kind)
+        } else {
+            isHistoricalDuplicate = false
+        }
+        let acceptsPossibleDuplicate = (source == .statements || isHistoricalDuplicate)
+            && duplicateApprovals[row.id] == DuplicateApproval(card: card, kind: kind)
+        if isHistoricalDuplicate {
             if !acceptsPossibleDuplicate && !includingPossibleDuplicate {
                 return Item(row: row, status: .possibleDuplicate, entry: nil)
             }
         }
 
         let entry = HistoryImportService.Entry(
-            row: row,
+            row: importedRow,
             kind: kind,
             card: card,
             category: category,
@@ -319,6 +420,10 @@ final class HistoryImportReview {
         let key = accountKey(for: row)
         guard let destination = accountDestinations[key], let mapping = accountMappings[key],
               mapping != .create || destination.allowsCreation else { return nil }
+        if source == .statements, mapping == .create {
+            guard let name = namedCards[key] else { return nil }
+            return .create(name)
+        }
         return mapping.target(named: destination.name)
     }
 
@@ -332,6 +437,9 @@ final class HistoryImportReview {
     }
 
     private static func accountKey(for row: HistoryImportRow, source: HistoryImportSource) -> String {
+        if source == .statements, let file = row.statementFileID {
+            return "\(file):\(HistoryImportService.normalizedName(row.account))"
+        }
         if source == .rocketMoney, let id = row.sourceAccountID { return String(id) }
         guard source == .copilot, !row.account.isEmpty else { return row.account }
         let name = HistoryImportService.normalizedName(row.account)
@@ -343,6 +451,16 @@ final class HistoryImportReview {
     ) -> [String: AccountDestination] {
         if source == .rocketMoney {
             return rocketMoneyAccountDestinations(for: rows, cards: cards)
+        }
+        if source == .statements {
+            let groups = Dictionary(grouping: rows.filter { $0.statementFileID != nil }) {
+                accountKey(for: $0, source: source)
+            }
+            return groups.compactMapValues { group in
+                guard let row = group.first, let fileName = row.statementFileName else { return nil }
+                let title = row.account.isEmpty ? fileName : "\(row.account) · \(fileName)"
+                return AccountDestination(title: title, name: row.account, suggestedMapping: nil, allowsCreation: true)
+            }
         }
         let existing = Dictionary(grouping: cards) { HistoryImportService.normalizedName($0.name) }
         let accounts = Dictionary(grouping: rows.filter { !$0.account.isEmpty }) {

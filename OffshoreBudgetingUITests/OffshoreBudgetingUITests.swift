@@ -437,6 +437,7 @@ final class OffshoreBudgetingUITests: XCTestCase {
         XCTAssertTrue(app.buttons["YNAB"].firstMatch.exists)
         XCTAssertTrue(app.buttons["Copilot"].firstMatch.exists)
         XCTAssertTrue(app.buttons["Rocket Money"].firstMatch.exists)
+        XCTAssertFalse(app.buttons["CSV or PDF"].firstMatch.exists)
         workspaceFile.tap()
         let filePickerCancel = app.buttons["Cancel"].firstMatch
         XCTAssertTrue(filePickerCancel.waitForExistence(timeout: 5))
@@ -593,6 +594,8 @@ final class OffshoreBudgetingUITests: XCTestCase {
         XCTAssertTrue(app.buttons["onboarding.history.ynab"].exists)
         XCTAssertTrue(app.buttons["onboarding.history.copilot"].exists)
         XCTAssertFalse(app.buttons["onboarding.history.monarch"].exists)
+        XCTAssertTrue(app.buttons["onboarding.history.rocketMoney"].exists)
+        XCTAssertFalse(app.buttons["onboarding.history.statements"].exists)
         sourceButton.tap()
 
         let onDevice = app.buttons["On Device"].firstMatch

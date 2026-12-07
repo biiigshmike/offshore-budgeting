@@ -110,7 +110,7 @@ struct OnboardingStartGateView: View {
                         .font(.title2.bold())
                         .accessibilityAddTraits(.isHeader)
 
-                    Text("Start fresh or bring your transaction history from another budgeting app.")
+                    Text("Start fresh or bring your transaction history.")
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                 }
