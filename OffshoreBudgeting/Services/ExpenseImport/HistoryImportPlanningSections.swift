@@ -6,7 +6,6 @@ struct HistoryImportPlanningSections: View {
     let items: [HistoryImportReview.Item]
     let suggestions: [HistoryImportRecurringPresets.Suggestion]
     let request: HistoryImportPlanningReview.Request
-    @State private var monthsExpanded = false
     @State private var expandedMonths: Set<Date> = []
 
     var body: some View {
@@ -30,21 +29,14 @@ struct HistoryImportPlanningSections: View {
 
     private var monthlyBudgetsSection: some View {
         Section {
-            if plan.includesMonthlyBudgets && !plan.months.isEmpty {
-                TrailingDisclosureRow(
-                    title: String(localized: "Monthly Budgets (\(request.months.count) selected)"),
-                    isExpanded: $monthsExpanded
-                )
-                .accessibilityIdentifier(review.source.accessibilityID("monthlyBudgets"))
-                if monthsExpanded {
-                    ForEach(plan.months) { month in
-                        TrailingDisclosureRow(title: month.title, isExpanded: Binding(
-                            get: { expandedMonths.contains(month.id) },
-                            set: { if $0 { expandedMonths.insert(month.id) } else { expandedMonths.remove(month.id) } }
-                        ))
-                        if expandedMonths.contains(month.id) {
-                            monthDetails(month)
-                        }
+            if plan.includesMonthlyBudgets {
+                ForEach(plan.months) { month in
+                    TrailingDisclosureRow(title: month.title, isExpanded: Binding(
+                        get: { expandedMonths.contains(month.id) },
+                        set: { if $0 { expandedMonths.insert(month.id) } else { expandedMonths.remove(month.id) } }
+                    ))
+                    if expandedMonths.contains(month.id) {
+                        monthDetails(month)
                     }
                 }
             }
@@ -55,8 +47,12 @@ struct HistoryImportPlanningSections: View {
                     }
                 }
             }
+        } header: {
+            if plan.includesMonthlyBudgets && !plan.months.isEmpty {
+                Text("Monthly Budgets")
+            }
         } footer: {
-            if plan.includesMonthlyBudgets && monthsExpanded {
+            if plan.includesMonthlyBudgets && !plan.months.isEmpty {
                 if review.source == .rocketMoney {
                     Text("New months come from approved transactions. Open a month to review its cards or approve changes to an existing budget.")
                 } else if review.source == .copilot {
@@ -93,21 +89,6 @@ struct HistoryImportPlanningSections: View {
             if !month.overlaps.isEmpty, month.matches.isEmpty {
                 LabeledContent("Overlapping budgets", value: month.overlaps.map(\.name).joined(separator: ", "))
             }
-            Toggle(isOn: Binding(
-                get: { selected },
-                set: { if $0 { plan.selectedMonths.insert(month.id) } else { plan.selectedMonths.remove(month.id) } }
-            )) {
-                if let destination {
-                    Text("Update \(destination.name)")
-                } else if month.overlaps.isEmpty || !month.matches.isEmpty {
-                    Text("Include budget")
-                } else {
-                    Text("Create overlapping budget")
-                }
-            }
-            .tint(.accentColor)
-            .disabled(needsTransactions || (!month.matches.isEmpty && destination == nil))
-
             if needsTransactions {
                 Text("Approve a transaction in this month to include the budget.")
                     .font(.subheadline)
@@ -136,6 +117,21 @@ struct HistoryImportPlanningSections: View {
                     }
                 }
             }
+
+            Toggle(isOn: Binding(
+                get: { selected },
+                set: { if $0 { plan.selectedMonths.insert(month.id) } else { plan.selectedMonths.remove(month.id) } }
+            )) {
+                if let destination {
+                    Text("Update \(destination.name)")
+                } else if month.overlaps.isEmpty || !month.matches.isEmpty {
+                    Text("Include budget")
+                } else {
+                    Text("Create overlapping budget")
+                }
+            }
+            .tint(.accentColor)
+            .disabled(needsTransactions || (!month.matches.isEmpty && destination == nil))
         }
     }
 

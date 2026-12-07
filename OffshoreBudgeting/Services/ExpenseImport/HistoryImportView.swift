@@ -61,6 +61,7 @@ struct HistoryImportView: View {
         }
         .id(receipt != nil)
         .listStyle(.insetGrouped)
+        .toggleStyle(.switch)
         .navigationTitle(source.displayName)
         .toolbar {
             if receipt == nil {

@@ -244,7 +244,7 @@ final class OffshoreBudgetingUITests: XCTestCase {
 
         let commit = app.navigationBars.buttons["ynabImport.commit"].firstMatch
         XCTAssertTrue(commit.wait(for: \.isEnabled, toEqual: true, timeout: 5))
-        assertNeedsAttention(1, in: app)
+        assertNeedsAttention(in: app)
 
         classifyYNABDepositAsIncome(in: app)
         commit.tap()
@@ -361,7 +361,7 @@ final class OffshoreBudgetingUITests: XCTestCase {
         XCTAssertTrue(chooseFile.waitForExistence(timeout: 5))
         chooseFile.tap()
         XCTAssertTrue(commit.wait(for: \.isEnabled, toEqual: true, timeout: 5))
-        assertNeedsAttention(1, in: app)
+        assertNeedsAttention(in: app)
 
         let assign = app.switches["copilotImport.assignPreset"].firstMatch
         for _ in 0..<8 where !assign.isHittable { app.swipeUp() }
@@ -496,7 +496,7 @@ final class OffshoreBudgetingUITests: XCTestCase {
         chooseHistorySource("rocketMoney", in: app)
         XCTAssertTrue(chooseFile.waitForExistence(timeout: 5))
         chooseFile.tap()
-        assertNeedsAttention(7, in: app)
+        assertNeedsAttention(in: app)
         XCTAssertFalse(commit.isEnabled)
     }
 
@@ -516,7 +516,7 @@ final class OffshoreBudgetingUITests: XCTestCase {
         XCTAssertFalse(budgetsToCreate.exists)
         budgetSwitch.tap()
         XCTAssertTrue(budgetsToCreate.exists)
-        assertNeedsAttention(1, in: app)
+        assertNeedsAttention(in: app)
         commit.tap()
         let confirmation = app.alerts["Import selected changes?"].buttons["Import"]
         XCTAssertTrue(confirmation.waitForExistence(timeout: 5))
@@ -681,8 +681,8 @@ final class OffshoreBudgetingUITests: XCTestCase {
         app.navigationBars["Studio Deposit"].buttons.firstMatch.tap()
     }
 
-    private func assertNeedsAttention(_ count: Int, in app: XCUIApplication) {
-        let heading = app.staticTexts["Needs Attention (\(count))"].firstMatch
+    private func assertNeedsAttention(in app: XCUIApplication) {
+        let heading = app.staticTexts["Needs Attention"].firstMatch
         for _ in 0..<8 where !heading.isHittable { app.swipeUp() }
         XCTAssertTrue(heading.exists)
     }

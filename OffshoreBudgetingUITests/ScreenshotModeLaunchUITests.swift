@@ -126,13 +126,28 @@ final class ScreenshotModeLaunchUITests: XCTestCase {
         XCTAssertTrue(cancel.exists)
         let sampleName = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "Copilot Money Sample.csv")).firstMatch
         reveal(sampleName, in: app)
-        reveal(app.staticTexts["Needs Attention (1)"].firstMatch, in: app)
+        reveal(app.staticTexts["Needs Attention"].firstMatch, in: app)
+        reveal(app.staticTexts["Ready to Import"].firstMatch, in: app)
+        let card = app.buttons.matching(NSPredicate(
+            format: "label BEGINSWITH %@ AND value == %@", "Travel Visa", "Collapsed"
+        )).firstMatch
+        reveal(card, in: app)
+        let transaction = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Cloud Storage")).firstMatch
+        XCTAssertFalse(transaction.exists)
+        card.tap()
+        reveal(transaction, in: app)
 
-        for (identifier, title) in [("ready", "Ready to Import (6)"), ("skipped", "Skipped (4)")] {
-            let row = element("copilotImport.\(identifier)", in: app)
-            reveal(row, in: app)
-            XCTAssertTrue(row.label.contains(title) || row.staticTexts[title].exists)
-        }
+        reveal(app.staticTexts["Skipped"].firstMatch, in: app)
+        reveal(app.staticTexts["Monthly Budgets"].firstMatch, in: app)
+        let month = app.buttons["June 2022"].firstMatch
+        reveal(month, in: app)
+        XCTAssertEqual(month.value as? String, "Collapsed")
+        month.tap()
+        let mappedCards = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "Mapped cards")).firstMatch
+        reveal(mappedCards, in: app)
+        let includeBudget = app.switches["Include budget"].firstMatch
+        reveal(includeBudget, in: app)
+        XCTAssertLessThan(mappedCards.frame.maxY, includeBudget.frame.minY)
 
         cancel.tap()
         XCTAssertTrue(importFrom.waitForExistence(timeout: 5))

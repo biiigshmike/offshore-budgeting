@@ -4,9 +4,8 @@ struct HistoryImportReviewSections: View {
     let review: HistoryImportReview
     let items: [HistoryImportReview.Item]
 
-    @State private var categoriesExpanded = false
-    @State private var readyExpanded = false
-    @State private var skippedExpanded = false
+    @State private var expandedReadyAccounts: Set<String> = []
+    @State private var expandedSkippedAccounts: Set<String> = []
 
     var body: some View {
         let attention = items.filter { $0.status.needsAttention }
@@ -26,23 +25,12 @@ struct HistoryImportReviewSections: View {
         }
 
         if !review.categories.isEmpty {
-            let needsCategoryMapping = attention.contains { $0.status == .needsCategory }
             Section {
-                TrailingDisclosureRow(
-                    title: String(localized: "Match Categories (\(review.categories.count))"),
-                    isExpanded: $categoriesExpanded
-                )
-
-                if categoriesExpanded {
-                    ForEach(review.categories) { category in
-                        HistoryImportMappingPicker(review: review, field: .category(category))
-                    }
+                ForEach(review.categories) { category in
+                    HistoryImportMappingPicker(review: review, field: .category(category))
                 }
-            }
-            .onChange(of: needsCategoryMapping, initial: true) { _, needsMapping in
-                if needsMapping {
-                    categoriesExpanded = true
-                }
+            } header: {
+                Text("Match Categories")
             }
         }
 
@@ -50,7 +38,7 @@ struct HistoryImportReviewSections: View {
             Section {
                 groupedRows(attention)
             } header: {
-                Text("Needs Attention (\(attention.count))")
+                Text("Needs Attention")
             } footer: {
                 Text("Rows that still need review will be left out.")
             }
@@ -59,52 +47,52 @@ struct HistoryImportReviewSections: View {
 
         if !ready.isEmpty {
             Section {
-                TrailingDisclosureRow(
-                    title: String(localized: "Ready to Import (\(ready.count))"),
-                    isExpanded: $readyExpanded
-                )
-                .accessibilityIdentifier(review.source.accessibilityID("ready"))
-
-                if readyExpanded {
-                    groupedRows(ready)
-                }
+                groupedRows(ready, expandedAccounts: $expandedReadyAccounts)
+            } header: {
+                Text("Ready to Import")
             }
         }
 
         if !skipped.isEmpty {
             Section {
-                TrailingDisclosureRow(
-                    title: String(localized: "Skipped (\(skipped.count))"),
-                    isExpanded: $skippedExpanded
-                )
-                .accessibilityIdentifier(review.source.accessibilityID("skipped"))
-
-                if skippedExpanded {
-                    groupedRows(skipped)
-                }
+                groupedRows(skipped, expandedAccounts: $expandedSkippedAccounts)
+            } header: {
+                Text("Skipped")
             }
         }
     }
 
-    private func groupedRows(_ items: [HistoryImportReview.Item]) -> some View {
+    private func groupedRows(
+        _ items: [HistoryImportReview.Item],
+        expandedAccounts: Binding<Set<String>>? = nil
+    ) -> some View {
         let groups = Dictionary(grouping: items) { review.accountKey(for: $0.row) }
         let accounts = groups.keys.sorted {
             review.accountTitle(for: $0).localizedStandardCompare(review.accountTitle(for: $1)) == .orderedAscending
         }
         return ForEach(accounts, id: \.self) { account in
-            if groups.count > 1 {
-                Group {
-                    if account.isEmpty {
-                        Text("Account Missing")
-                    } else {
-                        Text(review.accountTitle(for: account))
+            let title = account.isEmpty ? String(localized: "Account Missing") : review.accountTitle(for: account)
+            if let expandedAccounts {
+                TrailingDisclosureRow(title: title, isExpanded: Binding(
+                    get: { expandedAccounts.wrappedValue.contains(account) },
+                    set: { expanded in
+                        if expanded {
+                            expandedAccounts.wrappedValue.insert(account)
+                        } else {
+                            expandedAccounts.wrappedValue.remove(account)
+                        }
                     }
-                }
-                .font(.subheadline.weight(.semibold))
-                .accessibilityAddTraits(.isHeader)
+                ))
+            } else if groups.count > 1 {
+                Text(title)
+                    .font(.subheadline.weight(.semibold))
+                    .accessibilityAddTraits(.isHeader)
             }
-            ForEach(groups[account] ?? []) { item in
-                rowLink(item)
+
+            if expandedAccounts?.wrappedValue.contains(account) ?? true {
+                ForEach(groups[account] ?? []) { item in
+                    rowLink(item)
+                }
             }
         }
     }

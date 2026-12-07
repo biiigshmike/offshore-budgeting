@@ -18,12 +18,12 @@ struct WorkspaceImportHistoryView: View {
     }
 
     var body: some View {
-        List {
+        Group {
             if records.isEmpty {
                 ContentUnavailableView("No imports yet", systemImage: "clock.arrow.circlepath")
-                    .listRowBackground(Color.clear)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
-                ForEach(records) { record in
+                List(records) { record in
                     let details = record.details
                     NavigationLink {
                         receiptView(importedAt: record.importedAt, details: details)
@@ -37,9 +37,9 @@ struct WorkspaceImportHistoryView: View {
                     }
                     .accessibilityIdentifier("workspace.importReceipt")
                 }
+                .listStyle(.insetGrouped)
             }
         }
-        .listStyle(.insetGrouped)
         .navigationTitle("Past Imports")
         .toolbar {
             SheetCloseToolbarItem { dismiss() }
