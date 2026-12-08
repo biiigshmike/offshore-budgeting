@@ -63625,7 +63625,6 @@
       }
     },
     "Not checked" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
