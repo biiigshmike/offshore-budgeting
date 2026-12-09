@@ -230,6 +230,45 @@ final class OffshoreBudgetingUITests: XCTestCase {
     }
 
     @MainActor
+    func testOnboarding_statementsImportCreatesWorkspaceSetup() {
+        let app = makeAppForUITesting(scenario: "-uiTestScenarioWorkspaceProgress")
+        app.launchArguments += [
+            "-uiTestFreshBudgetingOnboarding", "-uiTestUseStatementImportFixture",
+            "-AppleLanguages", "(en)", "-AppleLocale", "en_US"
+        ]
+        openHistoryOnboarding(source: "statements", in: app)
+
+        let chooseFiles = app.buttons["statementsImport.chooseFile"].firstMatch
+        XCTAssertTrue(chooseFiles.waitForExistence(timeout: 5))
+        chooseFiles.tap()
+
+        let commit = app.buttons["statementsImport.commit"].firstMatch
+        XCTAssertTrue(commit.wait(for: \.isEnabled, toEqual: true, timeout: 5))
+        commit.tap()
+        let confirm = app.alerts.buttons["Import"].firstMatch
+        XCTAssertTrue(confirm.waitForExistence(timeout: 5))
+        confirm.tap()
+
+        XCTAssertTrue(app.staticTexts["Imported into Personal"].waitForExistence(timeout: 5))
+        let continueSetup = app.buttons["statementsImport.continue"].firstMatch
+        XCTAssertTrue(continueSetup.waitForExistence(timeout: 5))
+        continueSetup.tap()
+        XCTAssertTrue(privacyStepTitle(in: app, usesICloud: false).waitForExistence(timeout: 5))
+    }
+
+    @MainActor
+    func testOnboarding_statementsCanBeSkipped() {
+        let app = makeAppForUITesting(scenario: "-uiTestScenarioWorkspaceProgress")
+        app.launchArguments.append("-uiTestFreshBudgetingOnboarding")
+        openHistoryOnboarding(source: "statements", in: app)
+
+        let cancel = app.buttons["statementsImport.skip"].firstMatch
+        XCTAssertTrue(cancel.waitForExistence(timeout: 5))
+        cancel.tap()
+        XCTAssertTrue(privacyStepTitle(in: app, usesICloud: false).waitForExistence(timeout: 5))
+    }
+
+    @MainActor
     func testOnboarding_ynabRegisterReviewsIncomeAndFlagsPossibleDuplicatesOnReopen() {
         let app = makeAppForUITesting(scenario: "-uiTestScenarioWorkspaceProgress")
         app.launchArguments += [
@@ -298,7 +337,37 @@ final class OffshoreBudgetingUITests: XCTestCase {
         let chooseFile = app.buttons["ynabImport.chooseFile"].firstMatch
         XCTAssertTrue(chooseFile.waitForExistence(timeout: 5))
         chooseFile.tap()
-        classifyYNABDepositAsIncome(in: app)
+
+        let needsReview = app.buttons["ynabImport.summary.needsReview"].firstMatch
+        XCTAssertTrue(needsReview.wait(for: \.isHittable, toEqual: true, timeout: 5))
+        XCTAssertEqual(needsReview.value as? String, "1")
+        needsReview.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        XCTAssertTrue(app.staticTexts["Needs Attention"].firstMatch.wait(for: \.isHittable, toEqual: true, timeout: 5))
+        let deposit = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Studio Deposit")).firstMatch
+        XCTAssertTrue(deposit.wait(for: \.isHittable, toEqual: true, timeout: 5))
+        classifyYNABDepositAsIncome(in: app, allowScrolling: false)
+
+        let ready = app.buttons["ynabImport.summary.transactionsReady"].firstMatch
+        revealYNABSummaryControl(ready, in: app)
+        XCTAssertEqual(ready.value as? String, "8")
+        XCTAssertFalse(needsReview.exists)
+
+        for (row, heading) in [
+            ("transactionsReady", "Ready to Import"),
+            ("newCards", "Match Accounts to Cards"),
+            ("newCategories", "Match Categories"),
+            ("budgetsToCreate", "Monthly Budgets"),
+            ("categoryLimits", "Monthly Budgets")
+        ] {
+            assertYNABSummaryJump(row, heading: heading, in: app)
+        }
+
+        let includeBudgets = app.switches["ynabImport.includeMonthlyBudgets"].firstMatch
+        revealYNABSummaryControl(includeBudgets, in: app)
+        includeBudgets.coordinate(withNormalizedOffset: CGVector(dx: 0.92, dy: 0.5)).tap()
+        XCTAssertFalse(app.buttons["ynabImport.summary.budgetsToCreate"].exists)
+        XCTAssertFalse(app.buttons["ynabImport.summary.categoryLimits"].exists)
+        includeBudgets.coordinate(withNormalizedOffset: CGVector(dx: 0.92, dy: 0.5)).tap()
 
         let assign = app.switches["ynabImport.assignPreset"].firstMatch
         for _ in 0..<8 where !assign.isHittable { app.swipeUp() }
@@ -306,6 +375,7 @@ final class OffshoreBudgetingUITests: XCTestCase {
         XCTAssertEqual(assign.value as? String, "0")
         assign.coordinate(withNormalizedOffset: CGVector(dx: 0.92, dy: 0.5)).tap()
         XCTAssertEqual(assign.value as? String, "1")
+        assertYNABSummaryJump("presetsSelected", heading: "Suggested Presets", in: app)
 
         let commit = app.navigationBars.buttons["ynabImport.commit"].firstMatch
         XCTAssertTrue(commit.isEnabled)
@@ -669,9 +739,11 @@ final class OffshoreBudgetingUITests: XCTestCase {
         sourceButton.tap()
     }
 
-    private func classifyYNABDepositAsIncome(in app: XCUIApplication) {
+    private func classifyYNABDepositAsIncome(in app: XCUIApplication, allowScrolling: Bool = true) {
         let deposit = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Studio Deposit")).firstMatch
-        for _ in 0..<8 where !deposit.isHittable { app.swipeUp() }
+        if allowScrolling {
+            for _ in 0..<8 where !deposit.isHittable { app.swipeUp() }
+        }
         XCTAssertTrue(deposit.isHittable)
         deposit.tap()
         let transactionType = app.buttons["ynabImport.transactionType"].firstMatch
@@ -679,6 +751,23 @@ final class OffshoreBudgetingUITests: XCTestCase {
         transactionType.tap()
         app.buttons["Income"].firstMatch.tap()
         app.navigationBars["Studio Deposit"].buttons.firstMatch.tap()
+    }
+
+    private func revealYNABSummaryControl(_ control: XCUIElement, in app: XCUIApplication) {
+        let summary = app.staticTexts["Import Summary"].firstMatch
+        for _ in 0..<10 where !summary.isHittable { app.swipeDown() }
+        for _ in 0..<4 where !control.isHittable { app.swipeUp(velocity: .slow) }
+        XCTAssertTrue(control.isHittable)
+    }
+
+    private func assertYNABSummaryJump(_ row: String, heading: String, in app: XCUIApplication) {
+        let button = app.buttons["ynabImport.summary.\(row)"].firstMatch
+        revealYNABSummaryControl(button, in: app)
+        button.tap()
+        XCTAssertTrue(
+            app.staticTexts[heading].firstMatch.wait(for: \.isHittable, toEqual: true, timeout: 5),
+            "Expected \(row) to scroll to \(heading)."
+        )
     }
 
     private func assertNeedsAttention(in app: XCUIApplication) {

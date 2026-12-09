@@ -110,7 +110,7 @@ struct OnboardingStartGateView: View {
                         .font(.title2.bold())
                         .accessibilityAddTraits(.isHeader)
 
-                    Text("Start fresh or bring your transaction history from another budgeting app.")
+                    Text("Start fresh or bring your transaction history from another budgeting app, CSV reports, or PDF statements.")
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                 }
@@ -132,6 +132,8 @@ struct OnboardingStartGateView: View {
                     .accessibilityIdentifier("onboarding.history.copilot")
                 historyChoiceButton("Rocket Money", systemImage: "tray.and.arrow.down", choice: .rocketMoney)
                     .accessibilityIdentifier("onboarding.history.rocketMoney")
+                historyChoiceButton("CSV and PDF Statements", systemImage: "doc.on.doc", choice: .statements)
+                    .accessibilityIdentifier("onboarding.history.statements")
             }
         }
         .listStyle(.insetGrouped)

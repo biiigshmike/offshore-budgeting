@@ -21,6 +21,7 @@ struct HistoryImportPlanningSections: View {
             } header: {
                 Text("Suggested Presets")
                     .accessibilityIdentifier(review.source.accessibilityID("suggestedPresets"))
+                    .id(HistoryImportSection.suggestedPresets)
             } footer: {
                 Text("Offshore looks for fixed payments on the same monthly schedule. Select the bills you want to keep as presets.")
             }
@@ -48,12 +49,13 @@ struct HistoryImportPlanningSections: View {
                 }
             }
         } header: {
-            if plan.includesMonthlyBudgets && !plan.months.isEmpty {
+            if plan.showsMonthlyBudgets {
                 Text("Monthly Budgets")
+                    .id(HistoryImportSection.monthlyBudgets)
             }
         } footer: {
-            if plan.includesMonthlyBudgets && !plan.months.isEmpty {
-                if review.source == .rocketMoney {
+            if plan.showsMonthlyBudgets {
+                if plan.requiresApprovedTransactionsForNewMonths {
                     Text("New months come from approved transactions. Open a month to review its cards or approve changes to an existing budget.")
                 } else if review.source == .copilot {
                     Text("Months come from posted transactions. Open a month to review its card links or approve changes to an existing budget.")
@@ -190,7 +192,7 @@ struct HistoryImportPlanningSections: View {
                     }
                     let hasFallback = recorded.count < suggestion.rowIDs.count
                     if hasFallback {
-                        Text(review.source == .rocketMoney
+                        Text(review.source == .rocketMoney || review.source == .statements
                              ? "Payments with notes stay in the ledger. Payments already in Offshore or outside an eligible budget keep their current treatment."
                              : "Payments already in Offshore, outside selected budgets, or in overlapping budgets keep their current treatment.")
                             .font(.subheadline).foregroundStyle(.secondary)

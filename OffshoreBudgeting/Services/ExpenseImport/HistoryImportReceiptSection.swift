@@ -40,8 +40,10 @@ struct HistoryImportReceiptSection: View {
                 if receipt.result.updatedBudgetCount > 0 {
                     LabeledContent("Budgets updated", value: receipt.result.updatedBudgetCount.formatted())
                 }
-                LabeledContent("Limits applied", value: receipt.result.appliedLimitCount.formatted())
-                    .accessibilityIdentifier(source.accessibilityID("receipt.limits"))
+                if source != .statements {
+                    LabeledContent("Limits applied", value: receipt.result.appliedLimitCount.formatted())
+                        .accessibilityIdentifier(source.accessibilityID("receipt.limits"))
+                }
                 LabeledContent("Presets created", value: receipt.result.createdPresetCount.formatted())
                     .accessibilityIdentifier(source.accessibilityID("receipt.presets"))
                 LabeledContent("Recorded payments", value: receipt.result.recordedPaymentCount.formatted())
@@ -61,7 +63,7 @@ struct HistoryImportReceiptSection: View {
             } header: {
                 Text("Skipped Rows")
             } footer: {
-                if showsReviewInstructions {
+                if showsReviewInstructions && source != .statements {
                     Text("To review rows again, open Manage Workspaces, choose Import from Another App, and select the same source and file.")
                 }
             }

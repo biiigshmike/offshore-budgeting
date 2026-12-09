@@ -19,6 +19,7 @@ struct HistoryImportReviewSections: View {
                 }
             } header: {
                 Text("Match Accounts to Cards")
+                    .id(HistoryImportSection.accounts)
             } footer: {
                 Text("Choose an Offshore card for each imported account. Your choice applies to all its transactions.")
             }
@@ -31,6 +32,7 @@ struct HistoryImportReviewSections: View {
                 }
             } header: {
                 Text("Match Categories")
+                    .id(HistoryImportSection.categories)
             }
         }
 
@@ -39,6 +41,7 @@ struct HistoryImportReviewSections: View {
                 groupedRows(attention)
             } header: {
                 Text("Needs Attention")
+                    .id(HistoryImportSection.needsAttention)
             } footer: {
                 Text("Rows that still need review will be left out.")
             }
@@ -50,6 +53,7 @@ struct HistoryImportReviewSections: View {
                 groupedRows(ready, expandedAccounts: $expandedReadyAccounts)
             } header: {
                 Text("Ready to Import")
+                    .id(HistoryImportSection.readyToImport)
             }
         }
 
@@ -107,7 +111,7 @@ struct HistoryImportReviewSections: View {
                         .monospacedDigit()
                 } label: {
                     if item.row.merchant.isEmpty {
-                        Text("Row \(item.row.id)")
+                        Text("Row \(item.row.statement?.sourceLine ?? item.row.id)")
                     } else {
                         Text(item.row.merchant)
                     }

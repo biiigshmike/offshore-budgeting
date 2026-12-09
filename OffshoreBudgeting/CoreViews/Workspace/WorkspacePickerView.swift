@@ -284,8 +284,15 @@ struct WorkspacePickerView: View {
     }
 
     private var importFromAnotherAppMenu: some View {
-        Menu("Import from Another App", systemImage: "tray.and.arrow.down") {
-            ForEach(HistoryImportSource.allCases, id: \.rawValue) { source in
+        #if OFFSHORE_SCREENSHOTS
+        let title: LocalizedStringKey = "Import Statements"
+        let sources = HistoryImportSource.budgetingApps + [.statements]
+        #else
+        let title: LocalizedStringKey = "Import from Another App"
+        let sources = HistoryImportSource.budgetingApps
+        #endif
+        return Menu(title, systemImage: "tray.and.arrow.down") {
+            ForEach(sources, id: \.rawValue) { source in
                 Button(source.displayName) {
                     openHistoryImport(source: source)
                 }
@@ -377,6 +384,13 @@ struct WorkspacePickerView: View {
                 transferAlert = WorkspaceTransferAlert(
                     title: "Import Failed",
                     message: "No file was selected."
+                )
+                return
+            }
+            guard url.pathExtension.lowercased() == "json" else {
+                transferAlert = WorkspaceTransferAlert(
+                    title: String(localized: "Import Failed"),
+                    message: String(localized: "Choose an Offshore workspace export ending in .json.")
                 )
                 return
             }

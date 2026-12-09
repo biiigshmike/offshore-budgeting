@@ -8,16 +8,17 @@
 import Foundation
 import PDFKit
 
-private func statementPDFNormalizeWhitespace(_ text: String) -> String {
+nonisolated private func statementPDFNormalizeWhitespace(_ text: String) -> String {
     text
         .replacingOccurrences(of: #"\s+"#, with: " ", options: .regularExpression)
         .trimmingCharacters(in: .whitespacesAndNewlines)
 }
 
-enum StatementPDFImportParserError: LocalizedError {
+nonisolated enum StatementPDFImportParserError: LocalizedError {
     case unreadableFile
     case emptyDocument
     case noTransactionsFound
+    case paystub
 
     var errorDescription: String? {
         switch self {
@@ -27,15 +28,17 @@ enum StatementPDFImportParserError: LocalizedError {
             return String(localized: "The selected PDF did not contain readable text.")
         case .noTransactionsFound:
             return String(localized: "No entry rows were found in this PDF.")
+        case .paystub:
+            return String(localized: "Choose a bank or card statement PDF instead of a paystub.")
         }
     }
 }
 
-struct StatementPDFImportParser {
+nonisolated struct StatementPDFImportParser {
 
     // MARK: - Public
 
-    static func parse(url: URL) throws -> ParsedCSV {
+    static func parse(url: URL, forHistoryReview: Bool = false) throws -> ParsedCSV {
         let didStartAccessing = url.startAccessingSecurityScopedResource()
         defer {
             if didStartAccessing {
@@ -47,16 +50,19 @@ struct StatementPDFImportParser {
             throw StatementPDFImportParserError.unreadableFile
         }
 
-        return try parse(lines: normalizedLines(from: document))
+        return try parse(lines: normalizedLines(from: document), forHistoryReview: forHistoryReview)
     }
 
-    static func parse(lines: [String]) throws -> ParsedCSV {
+    static func parse(lines: [String], forHistoryReview: Bool = false) throws -> ParsedCSV {
         let normalized = lines
             .map(statementPDFNormalizeWhitespace)
             .filter { !$0.isEmpty }
 
         guard !normalized.isEmpty else {
             throw StatementPDFImportParserError.emptyDocument
+        }
+        if forHistoryReview, normalized.contains(where: { Self.isPaystubLine($0) }) {
+            throw StatementPDFImportParserError.paystub
         }
 
         let context = StatementDateContext(lines: normalized)
@@ -65,7 +71,7 @@ struct StatementPDFImportParser {
         rows.reserveCapacity(normalized.count / 3)
 
         for line in normalized {
-            guard let row = parseTransactionLine(line, context: context) else { continue }
+            guard let row = parseTransactionLine(line, context: context, keepsOpeningBalances: forHistoryReview) else { continue }
             rows.append([row.date, row.description, row.amount, row.category, row.type])
         }
 
@@ -111,7 +117,9 @@ struct StatementPDFImportParser {
         return lines
     }
 
-    private static func parseTransactionLine(_ line: String, context: StatementDateContext) -> ParsedTransactionRow? {
+    private static func parseTransactionLine(
+        _ line: String, context: StatementDateContext, keepsOpeningBalances: Bool
+    ) -> ParsedTransactionRow? {
         guard let dateMatch = matchFirst(line, regex: dateAtStartRegex) else { return nil }
 
         let rawDateToken = substring(from: line, nsRange: dateMatch.range(at: 1))
@@ -140,7 +148,7 @@ struct StatementPDFImportParser {
         let description = statementPDFNormalizeWhitespace(descriptionRaw)
         guard !description.isEmpty else { return nil }
         guard description.rangeOfCharacter(from: .letters) != nil else { return nil }
-        guard !looksLikeSummary(description) else { return nil }
+        guard !looksLikeSummary(description) || (keepsOpeningBalances && isOpeningBalance(description)) else { return nil }
 
         let numericAmount = Double(normalizedAmount) ?? 0
         let type = inferType(description: description, amount: numericAmount)
@@ -251,6 +259,14 @@ struct StatementPDFImportParser {
         ]
 
         return summaryKeywords.contains(where: { lower.contains($0) })
+    }
+
+    private static func isOpeningBalance(_ description: String) -> Bool {
+        ["opening balance", "beginning balance", "previous balance"].contains(description.lowercased())
+    }
+
+    private static func isPaystubLine(_ line: String) -> Bool {
+        matchFirst(line, regex: paystubLineRegex) != nil
     }
 
     // MARK: - Date Context
@@ -428,7 +444,8 @@ struct StatementPDFImportParser {
     // MARK: - Regex
 
     private static let dateAtStartRegex = regex(#"^\s*(\d{1,2}/\d{1,2}(?:/\d{2,4})?\*?)"#)
-    private static let amountRegex = regex(#"[-+]?\$?\(?\d{1,3}(?:,\d{3})*\.\d{2}\)?"#)
+    private static let amountRegex = regex(#"[-+]?\$?\(?(?:\d{1,3}(?:,\d{3})+|\d+)\.\d{2}\)?"#)
+    private static let paystubLineRegex = regex(#"(?i)^(?:pay\s*stub\b|(?:employee )?earnings statement\b|net pay\s*[:$0-9])"#)
     private static let fullDateRegex = regex(#"\b\d{1,2}/\d{1,2}/\d{2,4}\b"#)
     private static let periodEndDateRegex = regex(#"(?i)for\s+the\s+period\s+\d{1,2}/\d{1,2}/\d{2,4}\s+to\s+(\d{1,2}/\d{1,2}/\d{2,4})"#)
     private static let openingClosingEndDateRegex = regex(#"(?i)opening/closing\s+date\s+\d{1,2}/\d{1,2}/\d{2,4}\s*[-–]\s*(\d{1,2}/\d{1,2}/\d{2,4})"#)

@@ -360,19 +360,29 @@ enum HistoryImportService {
         return trimmed
     }
 
-    fileprivate struct HistoricalFingerprint: Hashable {
-        let cardID: UUID
+    struct TransactionFingerprint: Hashable {
         let day: Date
         let cents: Double
         let merchant: String
 
-        init?(cardID: UUID?, date: Date, amount: Double, merchant: String) {
-            guard let cardID, amount.isFinite else { return nil }
-            self.cardID = cardID
+        init?(date: Date, amount: Double, merchant: String) {
+            guard amount.isFinite else { return nil }
             day = Calendar.current.startOfDay(for: date)
             // Normalize floating-point residue in stored currency amounts.
             cents = (abs(amount) * 100).rounded()
             self.merchant = MerchantNormalizer.normalizeKey(merchant)
+        }
+    }
+
+    fileprivate struct HistoricalFingerprint: Hashable {
+        let cardID: UUID
+        let transaction: TransactionFingerprint
+
+        init?(cardID: UUID?, date: Date, amount: Double, merchant: String) {
+            guard let cardID, let transaction = TransactionFingerprint(date: date, amount: amount, merchant: merchant)
+            else { return nil }
+            self.cardID = cardID
+            self.transaction = transaction
         }
     }
 

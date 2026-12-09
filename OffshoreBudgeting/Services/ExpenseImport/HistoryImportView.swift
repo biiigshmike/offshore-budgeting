@@ -2,12 +2,60 @@ import SwiftData
 import SwiftUI
 import UniformTypeIdentifiers
 
+enum HistoryImportSection: Hashable {
+    case accounts
+    case categories
+    case needsAttention
+    case readyToImport
+    case monthlyBudgets
+    case suggestedPresets
+}
+
 struct HistoryImportView: View {
+    private enum SummaryKind: String {
+        case destinationWorkspace
+        case transactionsReady
+        case needsReview
+        case newCards
+        case newCategories
+        case budgetsToCreate
+        case budgetsToUpdate
+        case categoryLimits
+        case presetsSelected
+
+        var label: String {
+            switch self {
+            case .destinationWorkspace: String(localized: "Destination workspace")
+            case .transactionsReady: String(localized: "Transactions ready")
+            case .needsReview: String(localized: "Needs review")
+            case .newCards: String(localized: "New cards")
+            case .newCategories: String(localized: "New categories")
+            case .budgetsToCreate: String(localized: "Monthly budgets to create")
+            case .budgetsToUpdate: String(localized: "Monthly budgets to update")
+            case .categoryLimits: String(localized: "Category limits")
+            case .presetsSelected: String(localized: "Presets selected")
+            }
+        }
+
+        var destination: HistoryImportSection? {
+            switch self {
+            case .destinationWorkspace: nil
+            case .transactionsReady: .readyToImport
+            case .needsReview: .needsAttention
+            case .newCards: .accounts
+            case .newCategories: .categories
+            case .budgetsToCreate, .budgetsToUpdate, .categoryLimits: .monthlyBudgets
+            case .presetsSelected: .suggestedPresets
+            }
+        }
+    }
+
     private struct SummaryRow: Identifiable {
-        let label: String
+        let kind: SummaryKind
         let value: String
 
-        var id: String { label }
+        var id: SummaryKind { kind }
+        var label: String { kind.label }
     }
 
     let source: HistoryImportSource
@@ -16,6 +64,7 @@ struct HistoryImportView: View {
     let onFinish: (HistoryImportReceipt?) -> Void
 
     @Environment(\.modelContext) private var modelContext
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var review: HistoryImportReview?
     @State private var receipt: HistoryImportReceipt?
     @State private var fileName: String?
@@ -31,9 +80,10 @@ struct HistoryImportView: View {
     @State private var registerFileName: String?
     @State private var isAddingCompanion = false
     @State private var isChoosingDateOrder = false
+    @State private var statementFiles: [StatementHistoryImportFile] = []
 
     var body: some View {
-        let items = review.map { review in review.rows.map { review.item(for: $0) } } ?? []
+        let items = review?.items ?? []
         let entries = items.compactMap(\.entry)
         let attentionCount = items.count(where: { $0.status.needsAttention })
         let suggestions = review?.recurringSuggestions(from: items) ?? []
@@ -41,27 +91,35 @@ struct HistoryImportView: View {
             review.planning?.request(review: review, items: items, suggestions: suggestions)
         }
         let summary = importSummary(entries: entries, attentionCount: attentionCount, planning: planning)
+        let destinations = summaryDestinations(items: items, attentionCount: attentionCount, hasSuggestions: !suggestions.isEmpty)
 
-        List {
-            if let receipt {
-                HistoryImportReceiptSection(source: source, receipt: receipt, workspaceName: workspace.name)
-            } else {
-                if let review {
-                    summarySection(summary, plan: review.planning)
-                }
-                fileSection
+        ScrollViewReader { proxy in
+            List {
+                if let receipt {
+                    HistoryImportReceiptSection(source: source, receipt: receipt, workspaceName: workspace.name)
+                } else {
+                    if let review {
+                        summarySection(summary, plan: review.planning, destinations: destinations) { section in
+                            withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.2)) {
+                                // Leave room above the heading for the inline navigation bar.
+                                proxy.scrollTo(section, anchor: UnitPoint(x: 0.5, y: 0.12))
+                            }
+                        }
+                    }
+                    fileSection
 
-                if let review {
-                    HistoryImportReviewSections(review: review, items: items)
-                    if let plan = review.planning, let planning {
-                        HistoryImportPlanningSections(plan: plan, review: review, items: items, suggestions: suggestions, request: planning)
+                    if let review {
+                        HistoryImportReviewSections(review: review, items: items)
+                        if let plan = review.planning, let planning {
+                            HistoryImportPlanningSections(plan: plan, review: review, items: items, suggestions: suggestions, request: planning)
+                        }
                     }
                 }
             }
+            .id(receipt != nil)
+            .listStyle(.insetGrouped)
+            .toggleStyle(.switch)
         }
-        .id(receipt != nil)
-        .listStyle(.insetGrouped)
-        .toggleStyle(.switch)
         .navigationTitle(source.displayName)
         .toolbar {
             if receipt == nil {
@@ -93,12 +151,16 @@ struct HistoryImportView: View {
             }
         }
         .fileImporter(isPresented: $isChoosingFile, allowedContentTypes: source.allowedContentTypes,
-                      allowsMultipleSelection: source == .ynab) { result in
+                      allowsMultipleSelection: source == .ynab || source == .statements) { result in
             let add = isAddingCompanion
             isAddingCompanion = false
             switch result {
             case .success(let urls):
-                load(add ? loadedFiles + urls : urls, dateOrder: add ? loadedDateOrder : nil)
+                if source == .statements {
+                    loadStatementFiles(urls)
+                } else {
+                    load(add ? loadedFiles + urls : urls, dateOrder: add ? loadedDateOrder : nil)
+                }
             case .failure(let error):
                 errorMessage = error.localizedDescription
             }
@@ -131,10 +193,33 @@ struct HistoryImportView: View {
         }
     }
 
-    private func summarySection(_ summary: [SummaryRow], plan: HistoryImportPlanningReview?) -> some View {
+    private func summarySection(
+        _ summary: [SummaryRow],
+        plan: HistoryImportPlanningReview?,
+        destinations: Set<HistoryImportSection>,
+        onJump: @escaping (HistoryImportSection) -> Void
+    ) -> some View {
         Section {
-            VStack(spacing: 8) {
-                ForEach(summary) { row in
+            ForEach(summary) { row in
+                if let destination = row.kind.destination, destinations.contains(destination) {
+                    Button {
+                        onJump(destination)
+                    } label: {
+                        HStack {
+                            LabeledContent(row.label, value: row.value)
+                            Image(systemName: "chevron.right")
+                                .font(.footnote.weight(.semibold))
+                                .foregroundStyle(.tertiary)
+                                .accessibilityHidden(true)
+                        }
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(row.label)
+                    .accessibilityValue(row.value)
+                    .accessibilityIdentifier(source.accessibilityID("summary.\(row.kind.rawValue)"))
+                } else {
                     LabeledContent(row.label, value: row.value)
                 }
             }
@@ -147,7 +232,7 @@ struct HistoryImportView: View {
         } header: {
             Text("Import Summary")
         } footer: {
-            if let plan, plan.includesMonthlyBudgets, !plan.months.isEmpty, source.isTransactionOnly {
+            if plan?.showsMonthlyBudgets == true, source.isTransactionOnly {
                 Text("Based on transaction dates.")
             }
         }
@@ -162,6 +247,12 @@ struct HistoryImportView: View {
             if let fileName {
                 LabeledContent("File", value: fileName)
             }
+            ForEach(statementFiles) { file in
+                StatementHistoryFileReview(file: file, review: review) { order in
+                    resolveStatementDateOrder(order, file: file)
+                }
+                .disabled(isLoading)
+            }
             if source == .ynab {
                 if let planFileName, planFileName != fileName { LabeledContent("Plan", value: planFileName) }
                 if let registerFileName, registerFileName != fileName { LabeledContent("Register", value: registerFileName) }
@@ -172,9 +263,16 @@ struct HistoryImportView: View {
                 }
             }
             if isLoading {
-                ProgressView(source == .ynab ? "Reading YNAB export…" : "Reading CSV…")
+                if source == .statements {
+                    ProgressView("Reading statements…")
+                } else {
+                    ProgressView(source == .ynab ? "Reading YNAB export…" : "Reading CSV…")
+                }
             } else {
-                Button(source.fileButtonTitle(isReplacing: !loadedFiles.isEmpty), systemImage: "doc", action: chooseFile)
+                Button(
+                    source.fileButtonTitle(isReplacing: !loadedFiles.isEmpty || !statementFiles.isEmpty),
+                    systemImage: "doc", action: chooseFile
+                )
                     .accessibilityIdentifier(source.accessibilityID("chooseFile"))
                 if source == .ynab, loadedFiles.count == 1, loadedFiles.first?.pathExtension.lowercased() != "zip",
                    (planFileName == nil) != (registerFileName == nil) {
@@ -185,17 +283,19 @@ struct HistoryImportView: View {
                 }
             }
         } footer: {
-            Button {
-                isShowingExportHelp = true
-            } label: {
-                Label(source.exportHelpTitle, systemImage: "info.circle")
-                    .frame(minHeight: 44, alignment: .leading)
-                    .contentShape(Rectangle())
+            if let exportHelpTitle = source.exportHelpTitle {
+                Button {
+                    isShowingExportHelp = true
+                } label: {
+                    Label(exportHelpTitle, systemImage: "info.circle")
+                        .frame(minHeight: 44, alignment: .leading)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .foregroundStyle(.tint)
+                .font(.subheadline)
+                .accessibilityIdentifier(source.accessibilityID("exportHelp"))
             }
-            .buttonStyle(.plain)
-            .foregroundStyle(.tint)
-            .font(.subheadline)
-            .accessibilityIdentifier(source.accessibilityID("exportHelp"))
         }
     }
 
@@ -206,38 +306,54 @@ struct HistoryImportView: View {
         )
     }
 
+    private func summaryDestinations(
+        items: [HistoryImportReview.Item], attentionCount: Int, hasSuggestions: Bool
+    ) -> Set<HistoryImportSection> {
+        guard let review else { return [] }
+        var sections: Set<HistoryImportSection> = []
+        if !review.accounts.isEmpty { sections.insert(.accounts) }
+        if !review.categories.isEmpty { sections.insert(.categories) }
+        if attentionCount > 0 { sections.insert(.needsAttention) }
+        if items.contains(where: { $0.status == .ready }) { sections.insert(.readyToImport) }
+        if let plan = review.planning {
+            if plan.showsMonthlyBudgets { sections.insert(.monthlyBudgets) }
+            if hasSuggestions { sections.insert(.suggestedPresets) }
+        }
+        return sections
+    }
+
     private func importSummary(
         entries: [HistoryImportService.Entry], attentionCount: Int, planning: HistoryImportPlanningReview.Request?
     ) -> [SummaryRow] {
         var rows = [
-            SummaryRow(label: String(localized: "Destination workspace"), value: workspace.name),
-            SummaryRow(label: String(localized: "Transactions ready"), value: entries.count.formatted())
+            SummaryRow(kind: .destinationWorkspace, value: workspace.name),
+            SummaryRow(kind: .transactionsReady, value: entries.count.formatted())
         ]
         if attentionCount > 0 {
-            rows.append(SummaryRow(label: String(localized: "Needs review"), value: attentionCount.formatted()))
+            rows.append(SummaryRow(kind: .needsReview, value: attentionCount.formatted()))
         }
         let cards = Self.creations(in: entries.map(\.card))
         let limitCategories = planning?.months.flatMap { $0.limits.compactMap(\.target) } ?? []
         let categories = Self.creations(in: entries.compactMap(\.category) + limitCategories)
         if cards > 0 {
-            rows.append(SummaryRow(label: String(localized: "New cards"), value: cards.formatted()))
+            rows.append(SummaryRow(kind: .newCards, value: cards.formatted()))
         }
         if categories > 0 {
-            rows.append(SummaryRow(label: String(localized: "New categories"), value: categories.formatted()))
+            rows.append(SummaryRow(kind: .newCategories, value: categories.formatted()))
         }
         if let planning {
             if planning.creates > 0 {
-                rows.append(SummaryRow(label: String(localized: "Monthly budgets to create"), value: planning.creates.formatted()))
+                rows.append(SummaryRow(kind: .budgetsToCreate, value: planning.creates.formatted()))
             }
             let updates = planning.updates
             if updates > 0 {
-                rows.append(SummaryRow(label: String(localized: "Monthly budgets to update"), value: updates.formatted()))
+                rows.append(SummaryRow(kind: .budgetsToUpdate, value: updates.formatted()))
             }
             if planning.limitCount > 0 {
-                rows.append(SummaryRow(label: String(localized: "Category limits"), value: planning.limitCount.formatted()))
+                rows.append(SummaryRow(kind: .categoryLimits, value: planning.limitCount.formatted()))
             }
             if !planning.presets.isEmpty {
-                rows.append(SummaryRow(label: String(localized: "Presets selected"), value: planning.presets.count.formatted()))
+                rows.append(SummaryRow(kind: .presetsSelected, value: planning.presets.count.formatted()))
             }
         }
         return rows
@@ -257,6 +373,15 @@ struct HistoryImportView: View {
         if UITestSupport.isEnabled {
             do {
                 switch source {
+                case .statements where arguments.contains("-uiTestUseStatementImportFixture"):
+                    let file = FileManager.default.temporaryDirectory.appendingPathComponent("Statement Sample.csv")
+                    let csv = """
+                    Date,Description,Amount,Type,Account,Category
+                    2026-11-20,Sample Store,25.00,Purchase,Sample Checking,Groceries
+                    """
+                    try csv.write(to: file, atomically: true, encoding: .utf8)
+                    loadStatementFiles([file])
+                    return
                 case .ynab where arguments.contains("-uiTestUseYNABFullExportFixture"):
                     load([try YNABImportTestFixture.fullExportFileURL()])
                     return
@@ -293,6 +418,10 @@ struct HistoryImportView: View {
             if let url = DebugSeeder.ensureDebugCopilotImportSampleCSV() { load([url]) }
         case .rocketMoney:
             if let url = DebugSeeder.ensureDebugRocketMoneyImportSampleCSV() { load([url]) }
+        case .statements:
+            if statementFiles.isEmpty, let urls = DebugSeeder.ensureDebugStatementImportSamples() {
+                loadStatementFiles(urls)
+            }
         }
     }
     #endif
@@ -324,6 +453,8 @@ struct HistoryImportView: View {
                             transactions: RocketMoneyCSVImportParser.parse(url: first), planRows: [],
                             registerFileName: nil, planFileName: nil
                         )
+                    case .statements:
+                        preconditionFailure("Statement imports use the batch file reader.")
                     }
                 }.value
                 let snapshot = try HistoryImportService.load(workspaceID: workspace.id, container: modelContext.container)
@@ -342,6 +473,39 @@ struct HistoryImportView: View {
             } catch {
                 errorMessage = error.localizedDescription
             }
+        }
+    }
+
+    private func loadStatementFiles(_ urls: [URL]) {
+        guard !urls.isEmpty, !isLoading else { return }
+        isLoading = true
+        Task {
+            defer { isLoading = false }
+            let files = await Task.detached {
+                urls.enumerated().map { StatementHistoryImportFile.read($0.element, id: $0.offset) }
+            }.value
+            do {
+                let snapshot = try HistoryImportService.load(workspaceID: workspace.id, container: modelContext.container)
+                statementFiles = files
+                review = HistoryImportReview(statementFiles: files, snapshot: snapshot)
+            } catch {
+                errorMessage = error.localizedDescription
+            }
+        }
+    }
+
+    private func resolveStatementDateOrder(_ order: YNABRegisterImportParser.DateOrder, file: StatementHistoryImportFile) {
+        guard !isLoading, let review, let index = statementFiles.firstIndex(where: { $0.id == file.id }) else { return }
+        isLoading = true
+        Task {
+            defer { isLoading = false }
+            let resolved = await Task.detached {
+                StatementHistoryImportFile.read(file.url, id: file.id, dateOrder: order)
+            }.value
+            statementFiles[index] = resolved
+            let updatedReview = HistoryImportReview(statementFiles: statementFiles, snapshot: review.snapshot)
+            updatedReview.retainStatementSelections(from: review)
+            self.review = updatedReview
         }
     }
 

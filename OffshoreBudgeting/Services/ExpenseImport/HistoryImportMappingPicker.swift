@@ -10,6 +10,14 @@ struct HistoryImportMappingPicker: View {
     let field: Field
 
     var body: some View {
+        if review.source == .statements, case .account(let account) = field {
+            StatementHistoryCardPicker(review: review, account: account)
+        } else {
+            mappingPicker
+        }
+    }
+
+    private var mappingPicker: some View {
         Picker(title, selection: selection) {
             Text(isAccount ? "Choose a card" : "Choose a category")
                 .tag(nil as HistoryImportReview.Mapping?)

@@ -286,7 +286,7 @@ struct ExpenseCSVImportMapper {
 
     // MARK: - Header mapping
 
-    private enum Field {
+    nonisolated enum Field {
         case date
         case postedDate
         case description
@@ -296,21 +296,33 @@ struct ExpenseCSVImportMapper {
         case credit
         case category
         case type
+        case account
+        case notes
     }
 
-    private struct HeaderMap {
+    nonisolated struct HeaderMap {
         let headers: [String]
         private let lower: [String]
+        private let matchesExactHeaders: Bool
         let isAppleCardCSV: Bool
 
-        init(headers: [String]) {
+        init(headers: [String], matchesExactHeaders: Bool = false) {
             self.headers = headers
             self.lower = headers.map { $0.lowercased() }
-            self.isAppleCardCSV = HeaderMap.detectAppleCardCSV(lowerHeaders: self.lower)
+            self.matchesExactHeaders = matchesExactHeaders
+            self.isAppleCardCSV = HeaderMap.detectAppleCardCSV(
+                lowerHeaders: self.lower, matchesExactHeaders: matchesExactHeaders
+            )
+        }
+
+        var supportsTransactionFields: Bool {
+            (index(for: .date) != nil || index(for: .postedDate) != nil) &&
+                (index(for: .description) != nil || index(for: .merchant) != nil) &&
+                (index(for: .amount) != nil || index(for: .debit) != nil || index(for: .credit) != nil)
         }
 
         func value(in fields: [String], for field: Field, isAppleRow: Bool) -> String? {
-            if isAppleRow {
+            if isAppleRow && !matchesExactHeaders {
                 if let v = appleValue(in: fields, for: field) {
                     let trimmed = v.trimmingCharacters(in: .whitespacesAndNewlines)
                     return trimmed.isEmpty ? nil : trimmed
@@ -322,7 +334,13 @@ struct ExpenseCSVImportMapper {
             return val.isEmpty ? nil : val
         }
 
-        private static func detectAppleCardCSV(lowerHeaders: [String]) -> Bool {
+        private static func detectAppleCardCSV(lowerHeaders: [String], matchesExactHeaders: Bool) -> Bool {
+            if matchesExactHeaders {
+                let required: Set<String> = ["transaction date", "description", "merchant", "category", "type", "amount (usd)"]
+                let headers = Set(lowerHeaders)
+                return required.isSubset(of: headers) && (headers.contains("clearing date") || headers.contains("posted date"))
+            }
+
             func has(_ needle: String) -> Bool {
                 lowerHeaders.contains(where: { $0.contains(needle) })
             }
@@ -350,13 +368,15 @@ struct ExpenseCSVImportMapper {
             case .category: return fields[4]
             case .type: return fields[5]
             case .amount: return fields[6]
-            case .debit: return nil
-            case .credit: return nil
+            case .debit, .credit, .account, .notes: return nil
             }
         }
 
         private func index(for field: Field) -> Int? {
-            func firstIndex(whereAny keys: [String]) -> Int? {
+            func firstIndex(whereAny keys: [String], exactAliases: [String] = []) -> Int? {
+                if matchesExactHeaders {
+                    return (keys + exactAliases).lazy.compactMap { lower.firstIndex(of: $0) }.first
+                }
                 for k in keys {
                     if let i = lower.firstIndex(where: { $0.contains(k) }) { return i }
                 }
@@ -365,23 +385,27 @@ struct ExpenseCSVImportMapper {
 
             switch field {
             case .date:
-                return firstIndex(whereAny: ["transaction date", "date", "posted"])
+                return firstIndex(whereAny: ["transaction date", "date", "posted"], exactAliases: ["trans date"])
             case .postedDate:
-                return firstIndex(whereAny: ["posted date"])
+                return firstIndex(whereAny: ["posted date"], exactAliases: ["posting date", "clearing date", "date posted"])
             case .description:
-                return firstIndex(whereAny: ["description", "details", "memo", "name", "payee"])
+                return firstIndex(whereAny: ["description", "details", "memo", "name", "payee"], exactAliases: ["transaction description"])
             case .merchant:
-                return firstIndex(whereAny: ["merchant"])
+                return firstIndex(whereAny: ["merchant"], exactAliases: ["merchant name", "payee"])
             case .amount:
-                return firstIndex(whereAny: ["amount", "amount (usd)", "amt", "value", "total"])
+                return firstIndex(whereAny: ["amount", "amount (usd)", "amt", "value", "total"], exactAliases: ["transaction amount"])
             case .debit:
-                return firstIndex(whereAny: ["debit", "withdrawal", "outflow", "charge"])
+                return firstIndex(whereAny: ["debit", "withdrawal", "outflow", "charge"], exactAliases: ["debit amount", "withdrawals"])
             case .credit:
-                return firstIndex(whereAny: ["credit", "deposit", "inflow"])
+                return firstIndex(whereAny: ["credit", "deposit", "inflow"], exactAliases: ["credit amount", "deposits"])
             case .category:
                 return firstIndex(whereAny: ["category", "classification"])
             case .type:
                 return firstIndex(whereAny: ["transaction type", "type"])
+            case .account:
+                return firstIndex(whereAny: ["account", "account name", "card", "card name"])
+            case .notes:
+                return firstIndex(whereAny: ["notes", "note", "memo"])
             }
         }
     }

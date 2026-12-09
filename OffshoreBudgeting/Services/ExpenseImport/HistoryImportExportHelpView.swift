@@ -18,8 +18,10 @@ struct HistoryImportExportHelpView: View {
                     }
                 }
 
-                Section {
-                    Link("Official export guide", destination: source.exportHelpURL)
+                if let url = source.exportHelpURL {
+                    Section {
+                        Link("Official export guide", destination: url)
+                    }
                 }
             }
             .navigationTitle("Export Help")
@@ -62,6 +64,8 @@ struct HistoryImportExportHelpView: View {
             Section("Download your CSV") {
                 Text("On a computer, open the email from Rocket Money and select Download File.")
             }
+        case .statements:
+            EmptyView()
         }
     }
 }

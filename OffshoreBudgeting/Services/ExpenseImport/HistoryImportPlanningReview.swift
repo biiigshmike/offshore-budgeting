@@ -143,6 +143,8 @@ final class HistoryImportPlanningReview {
 
     var invalidPlanCount: Int { planRows.count(where: { $0.validationIssue != nil }) }
 
+    var showsMonthlyBudgets: Bool { includesMonthlyBudgets && !months.isEmpty }
+
     static func isCategory(_ row: YNABPlanImportRow) -> Bool {
         let category = HistoryImportService.normalizedName(row.category)
         let group = HistoryImportService.normalizedName(row.categoryGroup)
@@ -208,12 +210,14 @@ final class HistoryImportPlanningReview {
     }
 
     func request(review: HistoryImportReview, items: [HistoryImportReview.Item], suggestions: [HistoryImportRecurringPresets.Suggestion]) -> Request {
-        let cards = Set(items.compactMap(\.entry).map(\.card)).union(
-            review.accountMappings.values.compactMap { mapping in
+        let entries = items.compactMap(\.entry)
+        var cards = Set(entries.map(\.card))
+        if review.source != .statements {
+            cards.formUnion(review.accountMappings.values.compactMap { mapping in
                 guard case .existing(let id) = mapping else { return nil }
                 return .existing(id)
-            }
-        )
+            })
+        }
         let approvedMonthIDs = approvedMonthIDs(from: items)
         let includedMonths = includesMonthlyBudgets ? months : []
         let approved = includedMonths.compactMap { month -> MonthChange? in
@@ -231,7 +235,8 @@ final class HistoryImportPlanningReview {
             expectedBudgets: budgets,
             cardTargets: cards,
             presets: presets,
-            latestTransactionDate: review.latestPostedDate,
+            latestTransactionDate: review.source == .statements
+                ? entries.compactMap(\.row.date).max() : review.latestPostedDate,
             previewDate: previewDate,
             calendar: calendar
         )

@@ -8,7 +8,12 @@ struct HistoryImportRowDetail: View {
         let status = review.item(for: row).status
         List {
             Section("Transaction") {
-                LabeledContent("Row", value: row.id.formatted())
+                if let statement = row.statement {
+                    LabeledContent("File", value: statement.fileName)
+                    LabeledContent("Row", value: statement.sourceLine.formatted())
+                } else {
+                    LabeledContent("Row", value: row.id.formatted())
+                }
                 if !row.dateText.isEmpty { LabeledContent("Date", value: row.dateText) }
                 if !row.amountText.isEmpty { LabeledContent("Amount", value: row.amountText) }
                 if !row.account.isEmpty {
@@ -38,9 +43,10 @@ struct HistoryImportRowDetail: View {
                         if review.kind(for: row) == nil {
                             Text("Choose a type").tag(nil as HistoryImportKind?)
                         }
-                        if let amount = row.amount, amount < 0 {
+                        if row.statement != nil || row.amount.map({ $0 < 0 }) == true {
                             Text("Purchase").tag(Optional(HistoryImportKind.purchase))
-                        } else {
+                        }
+                        if row.statement != nil || row.amount.map({ $0 >= 0 }) == true {
                             Text("Refund").tag(Optional(HistoryImportKind.refund))
                             Text("Income").tag(Optional(HistoryImportKind.income))
                         }
@@ -52,7 +58,7 @@ struct HistoryImportRowDetail: View {
                     Button("Skip This Row") { review.setExcluded(true, for: row) }
                 case .excluded:
                     Button("Review This Row Again") { review.setExcluded(false, for: row) }
-                case .invalid, .transfer, .skippedAccount, .openingBalance, .splitParent, .unsupportedSplit,
+                case .invalid, .transfer, .skippedAccount, .openingBalance, .adjustment, .splitParent, .unsupportedSplit,
                      .pending, .excludedAtSource:
                     EmptyView()
                 }

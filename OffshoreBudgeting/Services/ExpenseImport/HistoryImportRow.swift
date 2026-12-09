@@ -48,10 +48,18 @@ nonisolated enum HistoryImportValidationIssue: Equatable, Sendable {
 }
 
 nonisolated struct HistoryImportRow: Identifiable, Equatable, Sendable {
+    struct Statement: Equatable, Sendable {
+        let fileID: Int
+        let fileName: String
+        let sourceLine: Int
+        let canApplyPurchaseSign: Bool
+        let isAdjustment: Bool
+    }
+
     let id: Int
     let account: String
     let date: Date?
-    let amount: Decimal?
+    var amount: Decimal?
     let merchant: String
     let category: String
     let notes: String
@@ -70,6 +78,7 @@ nonisolated struct HistoryImportRow: Identifiable, Equatable, Sendable {
     var recurringAssociation: String = ""
     var sourceStatus: String = ""
     var preservesSourceNote = false
+    var statement: Statement? = nil
 
     var accountTitle: String {
         guard !account.isEmpty else { return "" }

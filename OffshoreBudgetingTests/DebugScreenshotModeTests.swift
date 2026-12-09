@@ -59,5 +59,29 @@ final class DebugScreenshotModeTests: XCTestCase {
         let configuration = ModelConfiguration(DebugScreenshotMode.storeName, isStoredInMemoryOnly: true, cloudKitDatabase: .none)
         XCTAssertFalse(DebugScreenshotMode.owns(configuration))
     }
+
+    #if OFFSHORE_SCREENSHOTS
+    func testStatementSamplesIncludeReadableCSVAndPDFTransactions() throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+
+        let files = try ScreenshotStatementSamples.write(to: directory)
+        XCTAssertEqual(files.map(\.pathExtension), ["csv", "pdf"])
+        let dispositions = try files.enumerated().map { index, url in
+            let file = StatementHistoryImportFile.read(url, id: index)
+            guard case .ready(let rows) = file.result else {
+                throw CocoaError(.fileReadCorruptFile)
+            }
+            return rows.map(\.disposition)
+        }
+        XCTAssertEqual(dispositions[0].filter { $0.allowsImport }.count, 8)
+        XCTAssertTrue(dispositions[0].contains(.ready(.income)))
+        XCTAssertTrue(dispositions[0].contains(.needsClassification))
+        XCTAssertEqual(dispositions[1].filter { $0.allowsImport }.count, 4)
+        XCTAssertTrue(dispositions[1].contains(.transfer))
+        XCTAssertTrue(dispositions[1].contains(.openingBalance))
+    }
+    #endif
 }
 #endif
