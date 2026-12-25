@@ -12,7 +12,6 @@ struct ManageCategoriesView: View {
 
     let workspace: Workspace
 
-    @Environment(\.colorScheme) private var colorScheme
     @Environment(\.modelContext) private var modelContext
     @Environment(\.appCommandHub) private var commandHub
 
@@ -145,19 +144,10 @@ struct ManageCategoriesView: View {
         .accessibilityIdentifier("categories.autoConfigureGoals")
     }
 
-    private var galleryGoalsRowShape: some Shape {
-        #if targetEnvironment(macCatalyst)
-        RoundedRectangle(cornerRadius: 12)
-        #else
-        Capsule()
-        #endif
-    }
-
     private var galleryContent: some View {
-        List {
+        CollectionGallery {
             Section {
                 autoConfigureGoalsRow
-                    .listRowBackground(colorScheme == .light ? galleryGoalsRowShape.fill(.regularMaterial) : nil)
             }
             if categories.isEmpty {
                 ContentUnavailableView(
@@ -173,9 +163,6 @@ struct ManageCategoriesView: View {
                                 categoryTile(category)
                             }
                         }
-                        .listRowInsets(EdgeInsets())
-                        .listRowBackground(Color.clear)
-                        .listRowSeparator(.hidden)
                     }
                 }
                 if !archivedCategories.isEmpty {
@@ -185,14 +172,10 @@ struct ManageCategoriesView: View {
                                 categoryTile(category)
                             }
                         }
-                        .listRowInsets(EdgeInsets())
-                        .listRowBackground(Color.clear)
-                        .listRowSeparator(.hidden)
                     }
                 }
             }
         }
-        .scrollContentBackground(colorScheme == .light ? .hidden : .automatic)
     }
 
     private func categoryTile(_ category: Category) -> some View {

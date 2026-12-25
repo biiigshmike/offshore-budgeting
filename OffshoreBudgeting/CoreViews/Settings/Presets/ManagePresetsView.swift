@@ -219,21 +219,27 @@ struct ManagePresetsView: View {
                 )
             } else {
                 if let pinned = highlightedPreset {
-                    CollectionGallerySection(title: String(localized: "Next Planned Expense", defaultValue: "Next Planned Expense", comment: "Section title for the next planned expense preset spotlight.")) {
-                        presetTile(pinned)
+                    Section(String(localized: "Next Planned Expense", defaultValue: "Next Planned Expense", comment: "Section title for the next planned expense preset spotlight.")) {
+                        CollectionGallerySection {
+                            presetTile(pinned)
+                        }
                     }
                 }
                 if !activePresetsWithoutHighlighted.isEmpty {
-                    CollectionGallerySection(title: String(localized: "Active")) {
-                        ForEach(activePresetsWithoutHighlighted) { preset in
-                            presetTile(preset)
+                    Section("Active") {
+                        CollectionGallerySection {
+                            ForEach(activePresetsWithoutHighlighted) { preset in
+                                presetTile(preset)
+                            }
                         }
                     }
                 }
                 if !archivedPresets.isEmpty {
-                    CollectionGallerySection(title: String(localized: "Archived")) {
-                        ForEach(archivedPresets) { preset in
-                            presetTile(preset)
+                    Section("Archived") {
+                        CollectionGallerySection {
+                            ForEach(archivedPresets) { preset in
+                                presetTile(preset)
+                            }
                         }
                     }
                 }

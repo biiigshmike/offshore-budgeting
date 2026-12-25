@@ -373,22 +373,17 @@ struct BudgetsView: View {
                     description: Text(String(localized: "common.tryDifferentSearch", defaultValue: "Try a different search.", comment: "Prompt to try a different search query."))
                 )
             } else {
-                budgetGalleryBucket(activeBudgets, title: activeBudgetTitle, isExpanded: $activeExpanded)
-                budgetGalleryBucket(upcomingBudgets, title: upcomingBudgetTitle, isExpanded: $upcomingExpanded)
-                budgetGalleryBucket(pastBudgets, title: pastBudgetTitle, isExpanded: $pastExpanded)
+                budgetGalleryBucket(activeBudgets, title: "Active", isExpanded: $activeExpanded)
+                budgetGalleryBucket(upcomingBudgets, title: "Future", isExpanded: $upcomingExpanded)
+                budgetGalleryBucket(pastBudgets, title: "Past", isExpanded: $pastExpanded)
             }
         }
     }
 
     @ViewBuilder
-    private func budgetGalleryBucket(_ budgets: [Budget], title: String, isExpanded: Binding<Bool>) -> some View {
+    private func budgetGalleryBucket(_ budgets: [Budget], title: LocalizedStringKey, isExpanded: Binding<Bool>) -> some View {
         if !budgets.isEmpty {
-            VStack(alignment: .leading) {
-                TrailingDisclosureRow(
-                    title: title,
-                    isExpanded: isExpanded
-                )
-                .padding(.vertical, 8)
+            Section {
                 if isExpanded.wrappedValue {
                     CollectionGallerySection {
                         ForEach(budgets) { budget in
@@ -407,6 +402,24 @@ struct BudgetsView: View {
                         }
                     }
                 }
+            } header: {
+                Button {
+                    withAnimation(.easeInOut(duration: 0.18)) {
+                        isExpanded.wrappedValue.toggle()
+                    }
+                } label: {
+                    HStack {
+                        Text(title)
+                        Spacer()
+                        Image(systemName: isExpanded.wrappedValue ? "chevron.down" : "chevron.forward")
+                            .font(.footnote.weight(.semibold))
+                            .accessibilityHidden(true)
+                    }
+                    .frame(minHeight: 44)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityValue(isExpanded.wrappedValue ? "Expanded" : "Collapsed")
             }
         }
     }
