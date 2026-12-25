@@ -18,6 +18,7 @@ struct BudgetFormView: View {
     // MARK: - Inputs
     
     let modeTitle: LocalizedStringResource
+    var selectsCreatedCard = false
     let workspace: Workspace
     
     let cards: [Card]
@@ -208,7 +209,7 @@ struct BudgetFormView: View {
                 }
 
                 if cards.isEmpty {
-                    FormCreationRow(title: "Cards", actionTitle: "Add Card", systemImage: "creditcard") {
+                    FormCreationRow(title: "Cards", actionTitle: selectsCreatedCard ? "Create Card" : "Add Card", systemImage: "creditcard") {
                         sheetRoute = .addCard
                     }
                     .accessibilityIdentifier("budget.cards")
@@ -324,13 +325,20 @@ struct BudgetFormView: View {
                     allowsPlannedMinimum: plannedGoalContributions != nil,
                     maximumSuggestionProvider: maximumGoalSuggestionProvider,
                     replacesExistingGoals: reconfiguresExistingGoals,
+                    opensCreatedCategory: selectsCreatedCard,
                     autoConfiguration: categoryGoalAutoConfiguration
                 ) { updatedDrafts, autoConfiguration in
                     categoryGoalDrafts = updatedDrafts
                     categoryGoalAutoConfiguration = autoConfiguration
                 }
             case .addCard:
-                NavigationStack { AddCardView(workspace: workspace) }
+                NavigationStack {
+                    AddCardView(workspace: workspace) { cardID in
+                        if selectsCreatedCard {
+                            selectedCardIDs.insert(cardID)
+                        }
+                    }
+                }
             case .addPreset:
                 NavigationStack { AddPresetView(workspace: workspace) }
             }

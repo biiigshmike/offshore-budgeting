@@ -34,6 +34,14 @@ struct AddExpenseView: View {
     @Query private var allocationAccounts: [AllocationAccount]
     @Query private var savingsAccounts: [SavingsAccount]
 
+    private enum CreationSheet: String, Identifiable {
+        case card, category
+
+        var id: Self { self }
+    }
+
+    @State private var creationSheet: CreationSheet?
+
     // MARK: - Form State
 
     @State private var descriptionText: String = ""
@@ -135,9 +143,21 @@ struct AddExpenseView: View {
             applySavingsOffset: $applySavingsOffset,
             savingsOffsetAmountText: $savingsOffsetAmountText,
             availableSavingsBalance: availableSavingsBalance,
+            onCreateCard: allowedCards == nil ? { creationSheet = .card } : nil,
+            onCreateCategory: { creationSheet = .category },
             onSharedBalanceChanged: nil,
             onOptionalActionsValidationChanged: { areOptionalActionsValid = $0 }
         )
+        .appSheet(item: $creationSheet) { route in
+            NavigationStack {
+                switch route {
+                case .card:
+                    AddCardView(workspace: workspace) { selectedCardID = $0 }
+                case .category:
+                    AddCategoryView(workspace: workspace) { selectedCategoryID = $0.id }
+                }
+            }
+        }
         .navigationTitle("Add Expense")
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {

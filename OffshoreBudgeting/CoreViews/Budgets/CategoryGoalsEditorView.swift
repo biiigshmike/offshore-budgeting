@@ -11,6 +11,7 @@ struct CategoryGoalsEditorView: View {
     let maximumSuggestionProvider: (() throws -> [UUID: CategoryGoalSuggestion])?
     let replacesExistingGoals: Bool
     let persistsGoals: Bool
+    let opensCreatedCategory: Bool
     let autoConfigurePlannedContributions: [UUID: Double]?
     let onSave: ([UUID: CategoryGoalDraft], CategoryGoalAutoConfigurationDraft) throws -> Void
 
@@ -22,6 +23,8 @@ struct CategoryGoalsEditorView: View {
     @State private var showingSaveError = false
     @State private var saveErrorMessage = ""
     @State private var showingAddCategory = false
+    @State private var createdCategory: Category?
+    @State private var selectedCategory: Category?
     @State private var drafts: [UUID: CategoryGoalDraft]
 
     init(
@@ -34,6 +37,7 @@ struct CategoryGoalsEditorView: View {
         maximumSuggestionProvider: (() throws -> [UUID: CategoryGoalSuggestion])? = nil,
         replacesExistingGoals: Bool = false,
         persistsGoals: Bool = false,
+        opensCreatedCategory: Bool = false,
         autoConfigurePlannedContributions: [UUID: Double]? = nil,
         autoConfiguration: CategoryGoalAutoConfigurationDraft = CategoryGoalAutoConfigurationDraft(),
         onSave: @escaping ([UUID: CategoryGoalDraft], CategoryGoalAutoConfigurationDraft) throws -> Void
@@ -46,6 +50,7 @@ struct CategoryGoalsEditorView: View {
         self.maximumSuggestionProvider = maximumSuggestionProvider
         self.replacesExistingGoals = replacesExistingGoals
         self.persistsGoals = persistsGoals
+        self.opensCreatedCategory = opensCreatedCategory
         self.autoConfigurePlannedContributions = autoConfigurePlannedContributions
         self.onSave = onSave
         _drafts = State(initialValue: drafts)
@@ -81,7 +86,7 @@ struct CategoryGoalsEditorView: View {
                     } description: {
                         Text("Create a category to set spending goals.")
                     } actions: {
-                        Button("Add Category") { showingAddCategory = true }
+                        Button(opensCreatedCategory ? "Create Category" : "Add Category") { showingAddCategory = true }
                             .glassProminentButtonStyleCompat()
                             .tint(.accentColor)
                     }
@@ -91,14 +96,7 @@ struct CategoryGoalsEditorView: View {
                     Section {
                         ForEach(categories) { category in
                             NavigationLink {
-                                CategoryGoalDraftEditorView(
-                                    category: category,
-                                    draft: draftBinding(for: category.id),
-                                    plannedContribution: plannedContributions[category.id] ?? 0,
-                                    variableContribution: variableContributions[category.id] ?? 0,
-                                    maximumSuggestion: maximumSuggestions?[category.id],
-                                    showsMaximumSuggestion: autoConfigure && maximumSuggestions != nil && maximumSuggestionProvider != nil
-                                )
+                                goalEditor(for: category)
                             } label: {
                                 VStack(alignment: .leading, spacing: 6) {
                                     HStack(spacing: 8) {
@@ -140,8 +138,20 @@ struct CategoryGoalsEditorView: View {
             }
             .navigationTitle("Category Goals")
             .navigationBarTitleDisplayMode(.inline)
-            .appSheet(isPresented: $showingAddCategory) {
-                NavigationStack { AddCategoryView(workspace: workspace) }
+            .navigationDestination(item: $selectedCategory) { category in
+                goalEditor(for: category)
+            }
+            .appSheet(isPresented: $showingAddCategory, onDismiss: {
+                selectedCategory = createdCategory
+                createdCategory = nil
+            }) {
+                NavigationStack {
+                    AddCategoryView(workspace: workspace) { category in
+                        if opensCreatedCategory {
+                            createdCategory = category
+                        }
+                    }
+                }
             }
             .alert("Couldn’t Load Budget History", isPresented: $showingHistoryError) {
                 Button("OK", role: .cancel) { }
@@ -173,6 +183,17 @@ struct CategoryGoalsEditorView: View {
                 }
             }
         }
+    }
+
+    private func goalEditor(for category: Category) -> some View {
+        CategoryGoalDraftEditorView(
+            category: category,
+            draft: draftBinding(for: category.id),
+            plannedContribution: plannedContributions[category.id] ?? 0,
+            variableContribution: variableContributions[category.id] ?? 0,
+            maximumSuggestion: maximumSuggestions?[category.id],
+            showsMaximumSuggestion: autoConfigure && maximumSuggestions != nil && maximumSuggestionProvider != nil
+        )
     }
 
     @ViewBuilder

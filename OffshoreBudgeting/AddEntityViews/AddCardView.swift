@@ -11,6 +11,7 @@ import SwiftData
 struct AddCardView: View {
 
     let workspace: Workspace
+    var onCreated: ((UUID) -> Void)?
 
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
@@ -75,6 +76,7 @@ struct AddCardView: View {
             showingSaveError = true
             return
         }
+        onCreated?(card.id)
         dismiss()
     }
 }

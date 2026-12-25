@@ -117,6 +117,8 @@ struct AddPresetView: View {
         }
     }
 
+    @State private var showingAddCategory = false
+
     private var presetForm: some View {
         PresetFormView(
             workspace: workspace,
@@ -132,8 +134,15 @@ struct AddPresetView: View {
             yearlyMonth: $yearlyMonth,
             yearlyDayOfMonth: $yearlyDayOfMonth,
             selectedCardID: $selectedCardID,
-            selectedCategoryID: $selectedCategoryID
+            selectedCategoryID: $selectedCategoryID,
+            onCreateCategory: { showingAddCategory = true },
+            selectsCreatedCard: true
         )
+        .appSheet(isPresented: $showingAddCategory) {
+            NavigationStack {
+                AddCategoryView(workspace: workspace) { selectedCategoryID = $0.id }
+            }
+        }
         .navigationTitle("Add Preset")
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {

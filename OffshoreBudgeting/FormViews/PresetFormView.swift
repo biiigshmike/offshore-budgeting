@@ -28,6 +28,8 @@ struct PresetFormView: View {
     
     @Binding var selectedCardID: UUID?
     @Binding var selectedCategoryID: UUID?
+    var onCreateCategory: (() -> Void)?
+    var selectsCreatedCard = false
     @State private var showingAddCard = false
     
     // MARK: - Validation (shared by Add + Edit)
@@ -59,7 +61,7 @@ struct PresetFormView: View {
             
             Section("Details") {
                 if cards.isEmpty {
-                    FormCreationRow(title: "Card", actionTitle: "Add Card", systemImage: "creditcard") {
+                    FormCreationRow(title: "Card", actionTitle: selectsCreatedCard ? "Create Card" : "Add Card", systemImage: "creditcard") {
                         showingAddCard = true
                     }
                     .accessibilityIdentifier("preset.createCard")
@@ -74,10 +76,15 @@ struct PresetFormView: View {
                 TextField("Planned Amount", text: $plannedAmountText)
                     .keyboardType(.decimalPad)
 
-                EntityMenuPicker(title: "Category", items: categories, selection: $selectedCategoryID) { category in
-                    CategoryMenuLabel(category: category)
+                if categories.isEmpty, let onCreateCategory {
+                    FormCreationRow(title: "Category", actionTitle: "Create Category", systemImage: "tag", action: onCreateCategory)
+                        .accessibilityIdentifier("preset.createCategory")
+                } else {
+                    EntityMenuPicker(title: "Category", items: categories, selection: $selectedCategoryID) { category in
+                        CategoryMenuLabel(category: category)
+                    }
+                    .accessibilityIdentifier("preset.categoryPicker")
                 }
-                .accessibilityIdentifier("preset.categoryPicker")
             }
 
             Section("Schedule") {
@@ -101,7 +108,13 @@ struct PresetFormView: View {
             }
         }
         .appSheet(isPresented: $showingAddCard) {
-            NavigationStack { AddCardView(workspace: workspace) }
+            NavigationStack {
+                AddCardView(workspace: workspace) { cardID in
+                    if selectsCreatedCard {
+                        selectedCardID = cardID
+                    }
+                }
+            }
         }
     }
     

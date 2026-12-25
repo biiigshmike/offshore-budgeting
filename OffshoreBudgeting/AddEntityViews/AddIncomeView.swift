@@ -23,6 +23,7 @@ struct AddIncomeView: View {
     @State private var date: Date
     @State private var isPlanned: Bool = false
     @State private var selectedCardID: UUID?
+    @State private var showingAddCard = false
 
     // Repeat (series fields)
     @State private var frequencyRaw: String = RecurrenceFrequency.none.rawValue
@@ -61,6 +62,7 @@ struct AddIncomeView: View {
             selectedCardID: $selectedCardID,
             cards: cards,
             allowsCardAssignment: frequency == .none,
+            onCreateCard: { showingAddCard = true },
             frequencyRaw: $frequencyRaw,
             interval: $interval,
             weeklyWeekday: $weeklyWeekday,
@@ -70,6 +72,11 @@ struct AddIncomeView: View {
             yearlyDayOfMonth: $yearlyDayOfMonth,
             endDate: $endDate
         )
+        .appSheet(isPresented: $showingAddCard) {
+            NavigationStack {
+                AddCardView(workspace: workspace) { selectedCardID = $0 }
+            }
+        }
         .navigationTitle("Add Income")
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {

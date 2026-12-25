@@ -11,12 +11,16 @@ import SwiftData
 struct AddCategoryView: View {
 
     let workspace: Workspace
+    var onCreated: ((Category) -> Void)?
 
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
 
     @State private var name: String = ""
     @State private var color: Color = CategoryFormView.color(fromHex: "#3B82F6")
+
+    @State private var saveErrorMessage = ""
+    @State private var showingSaveError = false
 
     private var trimmedName: String {
         CategoryFormView.trimmedName(name)
@@ -47,6 +51,12 @@ struct AddCategoryView: View {
                     name = DebugScreenshotFormDefaults.categoryName
                 }
             }
+            .blocksAutomaticExpenseReview(while: showingSaveError)
+            .alert("Couldn't Save", isPresented: $showingSaveError) {
+                Button("OK", role: .cancel) { }
+            } message: {
+                Text(saveErrorMessage)
+            }
     }
 
     private func save() {
@@ -59,7 +69,17 @@ struct AddCategoryView: View {
         )
 
         modelContext.insert(category)
-        WorkspaceProgressService.markCompleted(.category, in: workspace)
+        do {
+            try WorkspaceProgressService.saveCompleting([.category], in: workspace) {
+                try modelContext.save()
+            }
+        } catch {
+            modelContext.delete(category)
+            saveErrorMessage = error.localizedDescription
+            showingSaveError = true
+            return
+        }
+        onCreated?(category)
         dismiss()
     }
 }

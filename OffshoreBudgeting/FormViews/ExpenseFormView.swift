@@ -50,6 +50,8 @@ struct ExpenseFormView: View {
     @Binding var savingsOffsetAmountText: String
 
     let availableSavingsBalance: Double
+    var onCreateCard: (() -> Void)?
+    var onCreateCategory: (() -> Void)?
 
     let onSharedBalanceChanged: (() -> Void)?
     var onOptionalActionsValidationChanged: ((Bool) -> Void)? = nil
@@ -196,7 +198,10 @@ struct ExpenseFormView: View {
 
     private var expenseDetailsSection: some View {
         Section {
-            if cards.isEmpty {
+            if cards.isEmpty, let onCreateCard {
+                FormCreationRow(title: "Card", actionTitle: "Create Card", systemImage: "creditcard", action: onCreateCard)
+                    .accessibilityIdentifier("expense.createCard")
+            } else if cards.isEmpty {
                 Text("No cards yet. Create a card first to add expenses.")
                     .foregroundStyle(.secondary)
             } else {
@@ -216,10 +221,15 @@ struct ExpenseFormView: View {
                 PillDatePickerField(title: "Date", date: $transactionDate)
             }
 
-            EntityMenuPicker(title: "Category", items: categories, selection: $selectedCategoryID) { category in
-                CategoryMenuLabel(category: category)
+            if categories.isEmpty, let onCreateCategory {
+                FormCreationRow(title: "Category", actionTitle: "Create Category", systemImage: "tag", action: onCreateCategory)
+                    .accessibilityIdentifier("expense.createCategory")
+            } else {
+                EntityMenuPicker(title: "Category", items: categories, selection: $selectedCategoryID) { category in
+                    CategoryMenuLabel(category: category)
+                }
+                .accessibilityIdentifier("expense.categoryPicker")
             }
-            .accessibilityIdentifier("expense.categoryPicker")
         } header: {
             Text("Expense")
         }

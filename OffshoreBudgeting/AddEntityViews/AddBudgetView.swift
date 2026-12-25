@@ -90,6 +90,7 @@ struct AddBudgetView: View {
     var body: some View {
         BudgetFormView(
             modeTitle: "Add Budget",
+            selectsCreatedCard: true,
             workspace: workspace,
             cards: cards,
             presets: presets,

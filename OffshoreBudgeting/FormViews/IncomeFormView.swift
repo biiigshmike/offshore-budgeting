@@ -19,6 +19,7 @@ struct IncomeFormView: View {
 
     let cards: [Card]
     let allowsCardAssignment: Bool
+    var onCreateCard: (() -> Void)?
 
     // Series / recurrence fields
     @Binding var frequencyRaw: String
@@ -63,10 +64,15 @@ struct IncomeFormView: View {
                 }
 
                 if allowsCardAssignment {
-                    EntityMenuPicker(title: "Card", items: cards, selection: $selectedCardID) { card in
-                        CardMenuLabel(card: card)
+                    if cards.isEmpty, let onCreateCard {
+                        FormCreationRow(title: "Card", actionTitle: "Create Card", systemImage: "creditcard", action: onCreateCard)
+                            .accessibilityIdentifier("income.createCard")
+                    } else {
+                        EntityMenuPicker(title: "Card", items: cards, selection: $selectedCardID) { card in
+                            CardMenuLabel(card: card)
+                        }
+                        .accessibilityIdentifier("income.cardPicker")
                     }
-                    .accessibilityIdentifier("income.cardPicker")
                 }
             }
 

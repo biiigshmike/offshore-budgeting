@@ -171,7 +171,7 @@ final class FirstRunBudgetingUITests: XCTestCase {
         tap(presetTitle, in: app)
         presetTitle.typeText("Draft Preset")
         let createCardRow = app.buttons["preset.createCard"]
-        XCTAssertTrue(createCardRow.label.contains("Add Card"))
+        XCTAssertTrue(createCardRow.label.contains("Create Card"))
         tap(createCardRow, in: app)
         tap(app.navigationBars["Add Card"].buttons["Cancel"], in: app)
         XCTAssertTrue(app.navigationBars["Add Preset"].waitForExistence(timeout: 5))
