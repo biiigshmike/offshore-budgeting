@@ -383,26 +383,7 @@ struct BudgetsView: View {
     @ViewBuilder
     private func budgetGalleryBucket(_ budgets: [Budget], title: LocalizedStringKey, isExpanded: Binding<Bool>) -> some View {
         if !budgets.isEmpty {
-            Section {
-                if isExpanded.wrappedValue {
-                    CollectionGallerySection {
-                        ForEach(budgets) { budget in
-                            NavigationLink {
-                                BudgetDetailView(workspace: workspace, budget: budget)
-                            } label: {
-                                CollectionGalleryTile {
-                                    BudgetGalleryContent(budget: budget)
-                                }
-                            }
-                            .buttonStyle(.plain)
-                            .contextMenu {
-                                editBudgetButton(budget)
-                                deleteBudgetButton(budget)
-                            }
-                        }
-                    }
-                }
-            } header: {
+            VStack(alignment: .leading, spacing: 4) {
                 Button {
                     withAnimation(.easeInOut(duration: 0.18)) {
                         isExpanded.wrappedValue.toggle()
@@ -419,7 +400,29 @@ struct BudgetsView: View {
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
+                .font(.body.weight(.semibold))
+                .foregroundStyle(.secondary)
+                .padding(.horizontal, 20)
+                .accessibilityAddTraits(.isHeader)
                 .accessibilityValue(isExpanded.wrappedValue ? "Expanded" : "Collapsed")
+                if isExpanded.wrappedValue {
+                    CollectionGallerySection {
+                        ForEach(budgets) { budget in
+                            NavigationLink {
+                                BudgetDetailView(workspace: workspace, budget: budget)
+                            } label: {
+                                CollectionGalleryTile {
+                                    BudgetGalleryContent(budget: budget)
+                                }
+                                .contextMenu {
+                                    editBudgetButton(budget)
+                                    deleteBudgetButton(budget)
+                                }
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    }
+                }
             }
         }
     }

@@ -17,5 +17,6 @@ struct CollectionGalleryTile<Content: View>: View {
             .frame(maxWidth: .infinity, minHeight: 88, alignment: .leading)
             .background(Color(.secondarySystemGroupedBackground), in: .rect(cornerRadius: 16))
             .contentShape(.rect(cornerRadius: 16))
+            .contentShape(.contextMenuPreview, .rect(cornerRadius: 16))
     }
 }

@@ -219,27 +219,21 @@ struct ManagePresetsView: View {
                 )
             } else {
                 if let pinned = highlightedPreset {
-                    Section(String(localized: "Next Planned Expense", defaultValue: "Next Planned Expense", comment: "Section title for the next planned expense preset spotlight.")) {
-                        CollectionGallerySection {
-                            presetTile(pinned)
-                        }
+                    CollectionGallerySection(title: Text("Next Planned Expense", comment: "Section title for the next planned expense preset spotlight.")) {
+                        presetTile(pinned)
                     }
                 }
                 if !activePresetsWithoutHighlighted.isEmpty {
-                    Section("Active") {
-                        CollectionGallerySection {
-                            ForEach(activePresetsWithoutHighlighted) { preset in
-                                presetTile(preset)
-                            }
+                    CollectionGallerySection(title: Text("Active")) {
+                        ForEach(activePresetsWithoutHighlighted) { preset in
+                            presetTile(preset)
                         }
                     }
                 }
                 if !archivedPresets.isEmpty {
-                    Section("Archived") {
-                        CollectionGallerySection {
-                            ForEach(archivedPresets) { preset in
-                                presetTile(preset)
-                            }
+                    CollectionGallerySection(title: Text("Archived")) {
+                        ForEach(archivedPresets) { preset in
+                            presetTile(preset)
                         }
                     }
                 }
@@ -264,17 +258,17 @@ struct ManagePresetsView: View {
                     }
                 }
             }
+            .contextMenu {
+                editPresetButton(preset)
+                if preset.isArchived {
+                    unarchivePresetButton(preset)
+                } else {
+                    archivePresetButton(preset)
+                }
+                deletePresetButton(preset)
+            }
         }
         .buttonStyle(.plain)
-        .contextMenu {
-            editPresetButton(preset)
-            if preset.isArchived {
-                unarchivePresetButton(preset)
-            } else {
-                archivePresetButton(preset)
-            }
-            deletePresetButton(preset)
-        }
     }
 
     private var listContent: some View {

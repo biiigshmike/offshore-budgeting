@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct CollectionGallerySection<Content: View>: View {
+    var title: Text? = nil
     @ViewBuilder var content: Content
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
@@ -11,12 +12,17 @@ struct CollectionGallerySection<Content: View>: View {
     }
 
     var body: some View {
-        LazyVGrid(columns: columns, alignment: .leading, spacing: 12) {
-            content
+        VStack(alignment: .leading, spacing: 12) {
+            if let title {
+                title
+                    .font(.body.weight(.semibold))
+                    .foregroundStyle(.secondary)
+                    .accessibilityAddTraits(.isHeader)
+                    .padding(.horizontal, 20)
+            }
+            LazyVGrid(columns: columns, alignment: .leading, spacing: 12) {
+                content
+            }
         }
-        .navigationLinkIndicatorVisibility(.hidden)
-        .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 4, trailing: 0))
-        .listRowBackground(Color.clear)
-        .listRowSeparator(.hidden)
     }
 }

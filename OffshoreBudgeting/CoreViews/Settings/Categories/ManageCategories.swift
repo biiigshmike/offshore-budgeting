@@ -135,20 +135,43 @@ struct ManageCategoriesView: View {
         }
     }
 
-    private var autoConfigureGoalsRow: some View {
+    private func autoConfigureGoalsRow(inGallery: Bool = false) -> some View {
         NavigationLink {
             CategoryGoalAutoConfigurationSettingsView(workspace: workspace)
         } label: {
-            Label("Auto-Configure Goals", systemImage: "slider.horizontal.3")
+            if inGallery {
+                HStack {
+                    Label {
+                        Text("Auto-Configure Goals")
+                            .foregroundStyle(.primary)
+                    } icon: {
+                        Image(systemName: "slider.horizontal.3")
+                            .font(.title3)
+                            .foregroundStyle(.tint)
+                            .frame(minWidth: 32, alignment: .leading)
+                    }
+                    .labelStyle(.titleAndIcon)
+                    Spacer()
+                    Image(systemName: "chevron.forward")
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(.tertiary)
+                        .accessibilityHidden(true)
+                }
+                .padding(.horizontal, 20)
+                .frame(minHeight: 52)
+                .background(Color(.secondarySystemGroupedBackground), in: Capsule())
+                .contentShape(Capsule())
+            } else {
+                Label("Auto-Configure Goals", systemImage: "slider.horizontal.3")
+            }
         }
         .accessibilityIdentifier("categories.autoConfigureGoals")
     }
 
     private var galleryContent: some View {
         CollectionGallery {
-            Section {
-                autoConfigureGoalsRow
-            }
+            autoConfigureGoalsRow(inGallery: true)
+                .buttonStyle(.plain)
             if categories.isEmpty {
                 ContentUnavailableView(
                     "No Categories Yet",
@@ -157,20 +180,16 @@ struct ManageCategoriesView: View {
                 )
             } else {
                 if !activeCategories.isEmpty {
-                    Section {
-                        CollectionGallerySection {
-                            ForEach(activeCategories) { category in
-                                categoryTile(category)
-                            }
+                    CollectionGallerySection {
+                        ForEach(activeCategories) { category in
+                            categoryTile(category)
                         }
                     }
                 }
                 if !archivedCategories.isEmpty {
-                    Section("Archived") {
-                        CollectionGallerySection {
-                            ForEach(archivedCategories) { category in
-                                categoryTile(category)
-                            }
+                    CollectionGallerySection(title: Text("Archived")) {
+                        ForEach(archivedCategories) { category in
+                            categoryTile(category)
                         }
                     }
                 }
@@ -185,32 +204,32 @@ struct ManageCategoriesView: View {
             CollectionGalleryTile {
                 CategoryGalleryContent(category: category)
             }
+            .contextMenu {
+                Button("Edit", systemImage: "pencil") {
+                    sheetRoute = .edit(category)
+                }
+                if category.isArchived {
+                    Button("Unarchive", systemImage: "arrow.uturn.backward") {
+                        unarchive(category)
+                    }
+                } else {
+                    Button("Archive", systemImage: "archivebox") {
+                        archive(category)
+                    }
+                }
+                Button("Delete", systemImage: "trash", role: .destructive) {
+                    deleteCategoryWithOptionalConfirm(category)
+                }
+            }
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier("categories.row.\(category.id.uuidString)")
-        .contextMenu {
-            Button("Edit", systemImage: "pencil") {
-                sheetRoute = .edit(category)
-            }
-            if category.isArchived {
-                Button("Unarchive", systemImage: "arrow.uturn.backward") {
-                    unarchive(category)
-                }
-            } else {
-                Button("Archive", systemImage: "archivebox") {
-                    archive(category)
-                }
-            }
-            Button("Delete", systemImage: "trash", role: .destructive) {
-                deleteCategoryWithOptionalConfirm(category)
-            }
-        }
     }
 
     private var listContent: some View {
         List {
             Section {
-                autoConfigureGoalsRow
+                autoConfigureGoalsRow()
             }
             if activeCategories.isEmpty && archivedCategories.isEmpty {
                 ContentUnavailableView(

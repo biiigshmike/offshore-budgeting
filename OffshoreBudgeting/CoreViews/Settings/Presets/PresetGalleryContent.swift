@@ -19,7 +19,7 @@ struct PresetGalleryContent: View {
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
             PresetRowContent.assignedBudgetsText(assignedBudgetsCount)
-                .font(.footnote)
+                .font(.subheadline)
                 .foregroundStyle(.secondary)
         }
         .foregroundStyle(.primary)
