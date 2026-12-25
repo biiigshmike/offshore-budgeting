@@ -11,6 +11,7 @@ struct OnboardingStartGateView: View {
 
     @State private var path: [Route] = []
     @State private var showingICloudUnavailable: Bool = false
+    @Environment(\.allowsBetaHistoryImports) private var allowsBetaHistoryImports
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
@@ -30,7 +31,11 @@ struct OnboardingStartGateView: View {
                     .navigationDestination(for: Route.self) { route in
                         switch route {
                         case .historyChoice:
-                            historyChoiceScreen
+                            if allowsBetaHistoryImports {
+                                historyChoiceScreen
+                            } else {
+                                dataSourceScreen
+                            }
                         case .dataSource:
                             dataSourceScreen
                         }
@@ -39,7 +44,11 @@ struct OnboardingStartGateView: View {
         }
         .onAppear {
             if didPressGetStarted, path.isEmpty {
-                path = historyChoice == .unselected ? [.historyChoice] : [.historyChoice, .dataSource]
+                if allowsBetaHistoryImports {
+                    path = historyChoice == .unselected ? [.historyChoice] : [.historyChoice, .dataSource]
+                } else {
+                    path = [.dataSource]
+                }
             }
         }
         .alert("iCloud Unavailable", isPresented: $showingICloudUnavailable) {
@@ -148,6 +157,7 @@ struct OnboardingStartGateView: View {
         choice: OnboardingHistoryChoice
     ) -> some View {
         Button {
+            guard allowsBetaHistoryImports else { return }
             historyChoice = choice
             path.append(.dataSource)
         } label: {
@@ -253,7 +263,7 @@ struct OnboardingStartGateView: View {
 
         // Give the background a moment to “wake up” before navigation pushes.
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.28) {
-            path = [.historyChoice]
+            path = allowsBetaHistoryImports ? [.historyChoice] : [.dataSource]
         }
     }
 }

@@ -120,6 +120,7 @@ struct OffshoreBudgetingApp: App {
     }()
 
     @Environment(\.scenePhase) private var scenePhase
+    @State private var allowsBetaHistoryImports = BetaHistoryImportAvailability.isEnabledForTesting
 
     var body: some Scene {
         WindowGroup(for: AppWindowContext.self) { windowContext in
@@ -128,6 +129,13 @@ struct OffshoreBudgetingApp: App {
             } else {
                 windowRoot(initialSectionOverride: initialSection(from: windowContext.wrappedValue))
                     .id(rootResetToken)
+                    .environment(\.allowsBetaHistoryImports, allowsBetaHistoryImports)
+                    .task {
+                        guard !allowsBetaHistoryImports else { return }
+                        let isSandbox = await BetaHistoryImportAvailability.hasVerifiedSandboxTransaction()
+                        guard !Task.isCancelled else { return }
+                        allowsBetaHistoryImports = isSandbox
+                    }
                     .onAppear {
                         refreshShoppingModeForForeground(reason: "sceneOnAppear")
                     }

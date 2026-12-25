@@ -43,6 +43,7 @@ struct OnboardingView: View {
     
     @AppStorage("onboarding_didChooseDataSource") private var didChooseDataSource: Bool = false
     @AppStorage("onboarding_didPressGetStarted") private var didPressGetStarted: Bool = false
+    @Environment(\.allowsBetaHistoryImports) private var allowsBetaHistoryImports
     @AppStorage(OnboardingResetService.historyChoiceKey) private var historyChoice = OnboardingHistoryChoice.unselected
     // MARK: - SwiftData
     
@@ -439,7 +440,7 @@ struct OnboardingView: View {
                 selectedWorkspaceID = (workspaces.first?.id.uuidString ?? "")
             }
 
-            if let source = historyChoice.importSource {
+            if allowsBetaHistoryImports, let source = historyChoice.importSource {
                 openHistoryImport(source: source)
                 return
             }

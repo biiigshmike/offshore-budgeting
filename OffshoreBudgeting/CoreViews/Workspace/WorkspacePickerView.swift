@@ -55,6 +55,7 @@ struct WorkspacePickerView: View {
 
     @State private var sheetRoute: SheetRoute? = nil
 
+    @Environment(\.allowsBetaHistoryImports) private var allowsBetaHistoryImports
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var modelContext
     @AppStorage("general_confirmBeforeDeleting") private var confirmBeforeDeleting: Bool = true
@@ -106,7 +107,9 @@ struct WorkspacePickerView: View {
             }
 
             Section {
-                importFromAnotherAppMenu
+                if allowsBetaHistoryImports {
+                    importFromAnotherAppMenu
+                }
                 importHistoryRow
             }
         }
@@ -321,7 +324,7 @@ struct WorkspacePickerView: View {
     }
 
     private func openHistoryImport(source: HistoryImportSource) {
-        guard let selectedWorkspace else { return }
+        guard allowsBetaHistoryImports, let selectedWorkspace else { return }
         do {
             if modelContext.hasChanges {
                 try modelContext.save()
