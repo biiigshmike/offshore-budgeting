@@ -10,11 +10,9 @@ enum BetaHistoryImportAvailability {
         ProcessInfo.processInfo.environment["OFFSHORE_PREVIEW_PRODUCTION_IMPORTS"] == "1"
     }
 
-    static var isEnabledForTesting: Bool {
-        #if OFFSHORE_SCREENSHOTS
+    static var isEnabledForLocalDevelopment: Bool {
+        #if DEBUG || OFFSHORE_SCREENSHOTS
         return true
-        #elseif DEBUG
-        return ProcessInfo.processInfo.arguments.contains("-uiTesting")
         #else
         return false
         #endif

@@ -120,7 +120,7 @@ struct OffshoreBudgetingApp: App {
     }()
 
     @Environment(\.scenePhase) private var scenePhase
-    @State private var allowsBetaHistoryImports = BetaHistoryImportAvailability.isEnabledForTesting
+    @State private var allowsBetaHistoryImports = BetaHistoryImportAvailability.isEnabledForLocalDevelopment
 
     var body: some Scene {
         WindowGroup(for: AppWindowContext.self) { windowContext in
