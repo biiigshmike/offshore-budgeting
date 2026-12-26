@@ -13,6 +13,7 @@ else
   if [[ -f "$REPO_ROOT/OffshoreBudgeting/Shortcuts/OffshoreAppShortcuts.swift" || -f "$REPO_ROOT/OffshoreBudgeting/AppShortcuts.xcstrings" ]]; then
     CATALOG_PATHS+=("$REPO_ROOT/OffshoreBudgeting/AppShortcuts.xcstrings")
   fi
+  CATALOG_PATHS+=("$REPO_ROOT/OffshoreBudgeting/MacCatalyst/AppShortcuts.xcstrings")
 fi
 cd "$REPO_ROOT"
 
@@ -20,6 +21,7 @@ run_audit() {
   local target_locale="$1"
   python3 - "$CATALOG_PATH" "$target_locale" <<'PY'
 import json
+import plistlib
 import re
 import sys
 from pathlib import Path
@@ -31,6 +33,7 @@ strings = data.get("strings", {})
 widget_catalog_path = Path("OffshoreBudgetingWidgets/Localizable.xcstrings").resolve()
 app_catalog_path = Path("OffshoreBudgeting/Localizable.xcstrings").resolve()
 shortcut_catalog_path = Path("OffshoreBudgeting/AppShortcuts.xcstrings").resolve()
+catalyst_shortcut_catalog_path = Path("OffshoreBudgeting/MacCatalyst/AppShortcuts.xcstrings").resolve()
 generated_help_path = Path("OffshoreBudgeting/CoreViews/Settings/GeneratedHelpContent.swift")
 release_logs_path = Path("OffshoreBudgeting/CoreViews/Settings/SettingsReleaseLogsView.swift")
 about_view_path = Path("OffshoreBudgeting/CoreViews/Settings/SettingsAboutView.swift")
@@ -349,6 +352,7 @@ equals_key_allowlist |= {
     "de": {"In %@", "Museum", "Name A–Z", "Name Z–A", "Optional", "Q", "Start"},
     "fr": {"%lld budgets", "Message", "Mode", "Photo (%@)"},
     "pt-BR": {"30 min", "Email", "Hospital", "Hotel", "Marina", "Spa"},
+    "ru": {"Apple Card", "Apple Intelligence", "iCloud", "Marina", "notification.appName", "Offshore", "settings.icloud"},
 }.get(target_locale, set())
 
 # Match complete printf tokens, including positional, precision and length forms.
@@ -376,7 +380,6 @@ required_widget_keys = [
     "Show upcoming planned expenses for all cards or a selected card.",
 ]
 
-plist_supported_locales = {"es", "fr", "de", "ar", "pt-BR", "zh-Hans"}
 app_plist_required_keys = {
     "CFBundleDisplayName",
     "NSFaceIDUsageDescription",
@@ -423,15 +426,17 @@ def string_units(node, path=()):
             yield from string_units(child, path + (name,))
 
 
-def missing_plural_fallbacks(node, path=()):
+def incomplete_plurals(node, path=()):
     if not isinstance(node, dict):
         return
     plural = node.get("variations", {}).get("plural")
-    if isinstance(plural, dict) and "other" not in plural:
-        yield path + ("variations", "plural", "other")
+    if isinstance(plural, dict):
+        required_forms = {"one", "few", "many", "other"} if target_locale == "ru" else {"other"}
+        for category in sorted(required_forms - plural.keys()):
+            yield path + ("variations", "plural", category)
     for name, child in node.items():
         if isinstance(child, dict):
-            yield from missing_plural_fallbacks(child, path + (name,))
+            yield from incomplete_plurals(child, path + (name,))
 
 
 def source_for_variant(source_units, path, fallback):
@@ -571,6 +576,8 @@ def parse_strings_file(source_path: Path) -> dict[str, str]:
     for match in pattern.finditer(content):
         key = json.loads(f'"{match.group(1)}"')
         value = json.loads(f'"{match.group(2)}"')
+        if key in parsed:
+            raise ValueError(f"{source_path}: duplicate localization key {key!r}")
         parsed[key] = value
     return parsed
 
@@ -623,9 +630,14 @@ for key, entry in strings.items():
         continue
     source_units = dict(string_units(locs.get(source_language, {})))
     target_units = list(string_units(locs.get(target_locale, {})))
-    for path in missing_plural_fallbacks(locs.get(target_locale, {})):
+    for path in incomplete_plurals(locs.get(target_locale, {})):
         missing_count += 1
         missing_items.append(key + " [" + "/".join(path) + "]")
+    if target_locale == "ru" and target_units and any("plural" in path for path in source_units) and not any(
+        "plural" in path for path, _ in target_units
+    ):
+        missing_count += 1
+        missing_items.append(key + " [Russian plural variations]")
     if not target_units:
         missing_count += 1
         missing_items.append(key)
@@ -689,7 +701,7 @@ elif project_catalog:
     widget_coverage_issues += 1
     widget_issue_items.append("missing OffshoreBudgetingWidgets/Localizable.xcstrings")
 
-if target_locale in plist_supported_locales:
+if target_locale != source_language:
     plist_targets: list[tuple[Path, set[str]]] = []
     if catalog_path == app_catalog_path:
         plist_targets.append((Path(f"OffshoreBudgeting/{target_locale}.lproj/InfoPlist.strings"), app_plist_required_keys))
@@ -709,6 +721,23 @@ if target_locale in plist_supported_locales:
             if not isinstance(value, str) or not value.strip():
                 plist_coverage_issues += 1
                 plist_issue_items.append(f"{plist_path} missing {required_key}")
+
+if catalog_path == app_catalog_path:
+    settings_bundle = Path("OffshoreBudgeting/Settings.bundle")
+    for pane_path in sorted(settings_bundle.glob("*.plist")):
+        with pane_path.open("rb") as pane_file:
+            pane = plistlib.load(pane_file)
+        table = pane["StringsTable"]
+        strings_path = settings_bundle / f"{target_locale}.lproj" / f"{table}.strings"
+        localized = parse_strings_file(strings_path)
+        required_keys = set()
+        for specifier in pane["PreferenceSpecifiers"]:
+            required_keys.update(specifier[key] for key in ("Title", "FooterText") if key in specifier)
+            required_keys.update(label for label in specifier.get("Titles", []) if not label.isdecimal())
+        for required_key in sorted(required_keys):
+            if not localized.get(required_key, "").strip():
+                plist_coverage_issues += 1
+                plist_issue_items.append(f"{strings_path} missing {required_key}")
 
 if catalog_path == app_catalog_path:
     for source_text in extract_generated_help_strings(generated_help_path):
@@ -735,18 +764,26 @@ if catalog_path == app_catalog_path:
                 f"{about_view_path} missing catalog key for {source_text!r}"
             )
 
-if catalog_path == shortcut_catalog_path:
+if catalog_path in (shortcut_catalog_path, catalyst_shortcut_catalog_path):
     provider = Path("OffshoreBudgeting/Shortcuts/OffshoreAppShortcuts.swift")
     if provider.exists():
-        template_blocks = re.findall(r"\bphrases:\s*\[(.*?)\]", provider.read_text(encoding="utf-8"), re.DOTALL)
+        source = provider.read_text(encoding="utf-8")
+        if catalog_path == catalyst_shortcut_catalog_path:
+            source = re.sub(r"#if !targetEnvironment\(macCatalyst\).*?#endif", "", source, flags=re.DOTALL)
+        template_blocks = re.findall(r"\bphrases:\s*\[(.*?)\]", source, re.DOTALL)
         phrase_literals = [literal for block in template_blocks for literal in re.findall(r'"(?:[^"\\]|\\.)*"', block)]
+        source_phrases = set()
         for literal in phrase_literals:
             template = literal.replace(r"\(.applicationName)", "${applicationName}")
             template = re.sub(r"\\\(\\\.\$(\w+)\)", lambda match: "${" + match[1] + "}", template)
             key = json.loads(template)
+            source_phrases.add(key)
             if key not in strings:
                 source_coverage_issues += 1
                 source_issue_items.append(f"{provider} missing App Shortcuts phrase {key!r}")
+        for key in sorted(strings.keys() - source_phrases):
+            source_coverage_issues += 1
+            source_issue_items.append(f"{catalog_path} contains an unused App Shortcuts phrase {key!r}")
 
 # Guard against common regressions in critical user-facing views.
 source_watchlist = {

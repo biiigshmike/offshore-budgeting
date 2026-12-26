@@ -51,6 +51,14 @@
             ]
           }
         },
+        "ru" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Добавь расход в ${applicationName}"
+            ]
+          }
+        },
         "zh-Hans" : {
           "stringSet" : {
             "state" : "translated",
@@ -108,6 +116,14 @@
             "state" : "translated",
             "values" : [
               "Adicione uma renda no ${applicationName}"
+            ]
+          }
+        },
+        "ru" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Добавь доход в ${applicationName}"
             ]
           }
         },
@@ -172,6 +188,14 @@
             ]
           }
         },
+        "ru" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Проверь ожидаемые накопления в ${applicationName}"
+            ]
+          }
+        },
         "zh-Hans" : {
           "stringSet" : {
             "state" : "translated",
@@ -230,6 +254,14 @@
             "state" : "translated",
             "values" : [
               "Consulte meu gasto seguro no ${applicationName}"
+            ]
+          }
+        },
+        "ru" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Проверь, сколько ещё можно потратить сегодня в ${applicationName}"
             ]
           }
         },
@@ -294,6 +326,14 @@
             ]
           }
         },
+        "ru" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Покажи расходы за сегодня в ${applicationName}"
+            ]
+          }
+        },
         "zh-Hans" : {
           "stringSet" : {
             "state" : "translated",
@@ -352,6 +392,14 @@
             "state" : "translated",
             "values" : [
               "Ative o modo excursão no ${applicationName}"
+            ]
+          }
+        },
+        "ru" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Включи режим покупок в ${applicationName}"
             ]
           }
         },
@@ -416,6 +464,14 @@
             ]
           }
         },
+        "ru" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Активируй режим покупок в ${applicationName}"
+            ]
+          }
+        },
         "zh-Hans" : {
           "stringSet" : {
             "state" : "translated",
@@ -477,6 +533,14 @@
             ]
           }
         },
+        "ru" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Включи учёт покупок в ${applicationName}"
+            ]
+          }
+        },
         "zh-Hans" : {
           "stringSet" : {
             "state" : "translated",
@@ -534,6 +598,14 @@
             "state" : "translated",
             "values" : [
               "Projete minha economia no ${applicationName}"
+            ]
+          }
+        },
+        "ru" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Покажи прогноз накоплений в ${applicationName}"
             ]
           }
         },
@@ -598,6 +670,14 @@
             ]
           }
         },
+        "ru" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Запиши расход в ${applicationName}"
+            ]
+          }
+        },
         "zh-Hans" : {
           "stringSet" : {
             "state" : "translated",
@@ -656,6 +736,14 @@
             "state" : "translated",
             "values" : [
               "Registre uma renda no ${applicationName}"
+            ]
+          }
+        },
+        "ru" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Запиши доход в ${applicationName}"
             ]
           }
         },
@@ -719,6 +807,14 @@
             ]
           }
         },
+        "ru" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Посмотри сегодняшние расходы в ${applicationName}"
+            ]
+          }
+        },
         "zh-Hans" : {
           "stringSet" : {
             "state" : "translated",
@@ -776,6 +872,14 @@
             "state" : "translated",
             "values" : [
               "Inicie o modo excursão no ${applicationName}"
+            ]
+          }
+        },
+        "ru" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Запусти режим покупок в ${applicationName}"
             ]
           }
         },
@@ -840,6 +944,14 @@
             ]
           }
         },
+        "ru" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Начни покупки в ${applicationName}"
+            ]
+          }
+        },
         "zh-Hans" : {
           "stringSet" : {
             "state" : "translated",
@@ -901,6 +1013,14 @@
             ]
           }
         },
+        "ru" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Начни учёт покупок в ${applicationName}"
+            ]
+          }
+        },
         "zh-Hans" : {
           "stringSet" : {
             "state" : "translated",
@@ -958,6 +1078,14 @@
             "state" : "translated",
             "values" : [
               "Quanto posso gastar hoje segundo o ${applicationName}"
+            ]
+          }
+        },
+        "ru" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Сколько я могу потратить сегодня по данным ${applicationName}"
             ]
           }
         },

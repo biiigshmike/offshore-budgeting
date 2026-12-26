@@ -53,7 +53,7 @@ struct OffshoreAppShortcuts: AppShortcutsProvider {
                 "What can I spend today in \(.applicationName)",
                 "Check safe spending in \(.applicationName)"
             ],
-            shortTitle: "Safe Spend Today",
+            shortTitle: LocalizedStringResource("appShortcut.safeSpend.shortTitle", defaultValue: "Safe Spend Today", comment: "Shortcuts gallery tile title. Keep it short enough for two lines."),
             systemImageName: "dollarsign.circle"
         )
         AppShortcut(
@@ -62,7 +62,7 @@ struct OffshoreAppShortcuts: AppShortcutsProvider {
                 "Forecast savings in \(.applicationName)",
                 "Check projected savings in \(.applicationName)"
             ],
-            shortTitle: "Forecast Savings",
+            shortTitle: LocalizedStringResource("appShortcut.forecastSavings.shortTitle", defaultValue: "Forecast Savings", comment: "Shortcuts gallery tile title. Keep it short enough for two lines."),
             systemImageName: "chart.line.uptrend.xyaxis"
         )
     }

@@ -160,7 +160,7 @@ struct WhatIfScenarioPlannerView: View {
     }
 
     private var savingsLabel: String {
-        scenarioOutcomeForDonut >= 0 ? "Savings" : "Over"
+        scenarioOutcomeForDonut >= 0 ? String(localized: "Savings") : String(localized: "Over")
     }
 
     private var savingsColor: Color {
@@ -173,32 +173,30 @@ struct WhatIfScenarioPlannerView: View {
     }
 
     private var selectedScenarioName: String {
-        guard let id = selectedScenarioID else { return "Scenario" }
-        return scenarios.first(where: { $0.id == id })?.name ?? "Scenario"
+        guard let id = selectedScenarioID else { return String(localized: "Scenario") }
+        return scenarios.first(where: { $0.id == id })?.name ?? String(localized: "Scenario")
     }
 
     // MARK: - Export
 
     private var exportText: String {
-        let header = "What If? • \(workspace.name)\n\(subtitleText)\nScenario: \(selectedScenarioName)\n"
-        let totals =
-        """
-        Outcome (Actual Income): \(formatRange(actualIncomeOutcomeRange))
-        Outcome (Planned Income): \(formatRange(plannedIncomeOutcomeRange))
-        Actual Savings: \(CurrencyFormatter.string(from: actualSavings))
-        Entered Actual Income: \(CurrencyFormatter.string(from: actualIncomeTotal))
-        Entered Planned Income: \(CurrencyFormatter.string(from: plannedIncomeTotal))
-        Scenario Actual Income: \(CurrencyFormatter.string(from: effectiveScenarioActualIncomeTotal))
-        Scenario Planned Income: \(CurrencyFormatter.string(from: effectiveScenarioPlannedIncomeTotal))
-
-        """
+        let header = String(localized: "What If? • \(workspace.name)") + "\n" + subtitleText + "\n" + String(localized: "Scenario: \(selectedScenarioName)") + "\n"
+        let totals = [
+            String(localized: "Outcome (Actual Income): \(formatRange(actualIncomeOutcomeRange))"),
+            String(localized: "Outcome (Planned Income): \(formatRange(plannedIncomeOutcomeRange))"),
+            String(localized: "Actual Savings: \(CurrencyFormatter.string(from: actualSavings))"),
+            String(localized: "Entered Actual Income: \(CurrencyFormatter.string(from: actualIncomeTotal))"),
+            String(localized: "Entered Planned Income: \(CurrencyFormatter.string(from: plannedIncomeTotal))"),
+            String(localized: "Scenario Actual Income: \(CurrencyFormatter.string(from: effectiveScenarioActualIncomeTotal))"),
+            String(localized: "Scenario Planned Income: \(CurrencyFormatter.string(from: effectiveScenarioPlannedIncomeTotal))"),
+        ].joined(separator: "\n") + "\n\n"
 
         let lines: [String] = categories.map { c in
             let baseline = baselineBoundsByCategoryID[c.id, default: .init(min: 0, max: 0)]
             let planned = scenarioBoundsByCategoryID[c.id, default: .init(min: 0, max: 0)]
             let plannedScenario = effectiveScenarioSpend(for: c.id)
             let baselineScenario = baseline.resolvedScenarioSpend(fallback: baseline.midpoint)
-            return "\(c.name): Min \(CurrencyFormatter.string(from: planned.min)), Max \(CurrencyFormatter.string(from: planned.max)), Scenario \(CurrencyFormatter.string(from: plannedScenario)) (Actual Min \(CurrencyFormatter.string(from: baseline.min)), Actual Max \(CurrencyFormatter.string(from: baseline.max)), Actual Scenario \(CurrencyFormatter.string(from: baselineScenario)))"
+            return String(localized: "\(c.name): Min \(CurrencyFormatter.string(from: planned.min)), Max \(CurrencyFormatter.string(from: planned.max)), Scenario \(CurrencyFormatter.string(from: plannedScenario)) (Actual Min \(CurrencyFormatter.string(from: baseline.min)), Actual Max \(CurrencyFormatter.string(from: baseline.max)), Actual Scenario \(CurrencyFormatter.string(from: baselineScenario)))")
         }
 
         return header + "\n" + totals + lines.joined(separator: "\n")
@@ -592,7 +590,7 @@ struct WhatIfScenarioPlannerView: View {
             }
 
             Button {
-                duplicateScenarioName = "\(selectedScenarioName) Copy"
+                duplicateScenarioName = String(localized: "\(selectedScenarioName) Copy")
                 showDuplicatePrompt = true
             } label: {
                 Label(String(localized: "common.duplicate", defaultValue: "Duplicate", comment: "Common action label for duplicating."), systemImage: "doc.on.doc")
@@ -754,29 +752,29 @@ struct WhatIfScenarioPlannerView: View {
 
     private func buildPDFText() -> String {
         var lines: [String] = []
-        lines.append("What If? • \(workspace.name)")
+        lines.append(String(localized: "What If? • \(workspace.name)"))
         lines.append(subtitleText)
-        lines.append("Scenario: \(selectedScenarioName)")
-        lines.append("Generated: \(AppDateFormat.abbreviatedDateTime(.now))")
+        lines.append(String(localized: "Scenario: \(selectedScenarioName)"))
+        lines.append(String(localized: "Generated: \(AppDateFormat.abbreviatedDateTime(.now))"))
         lines.append("")
-        lines.append("Outcome (Actual Income): \(formatRange(actualIncomeOutcomeRange))")
-        lines.append("Outcome (Planned Income): \(formatRange(plannedIncomeOutcomeRange))")
-        lines.append("Entered Actual Income: \(CurrencyFormatter.string(from: actualIncomeTotal))")
-        lines.append("Entered Planned Income: \(CurrencyFormatter.string(from: plannedIncomeTotal))")
-        lines.append("Scenario Actual Income: \(CurrencyFormatter.string(from: effectiveScenarioActualIncomeTotal))")
-        lines.append("Scenario Planned Income: \(CurrencyFormatter.string(from: effectiveScenarioPlannedIncomeTotal))")
-        lines.append("Actual Savings: \(CurrencyFormatter.string(from: actualSavings))")
+        lines.append(String(localized: "Outcome (Actual Income): \(formatRange(actualIncomeOutcomeRange))"))
+        lines.append(String(localized: "Outcome (Planned Income): \(formatRange(plannedIncomeOutcomeRange))"))
+        lines.append(String(localized: "Entered Actual Income: \(CurrencyFormatter.string(from: actualIncomeTotal))"))
+        lines.append(String(localized: "Entered Planned Income: \(CurrencyFormatter.string(from: plannedIncomeTotal))"))
+        lines.append(String(localized: "Scenario Actual Income: \(CurrencyFormatter.string(from: effectiveScenarioActualIncomeTotal))"))
+        lines.append(String(localized: "Scenario Planned Income: \(CurrencyFormatter.string(from: effectiveScenarioPlannedIncomeTotal))"))
+        lines.append(String(localized: "Actual Savings: \(CurrencyFormatter.string(from: actualSavings))"))
         lines.append("")
-        lines.append("Categories")
+        lines.append(String(localized: "Categories"))
 
         for c in categories {
             let bounds = scenarioBoundsByCategoryID[c.id, default: .init(min: 0, max: 0)]
             let scenarioSpend = effectiveScenarioSpend(for: c.id)
-            lines.append("• \(c.name): Min \(CurrencyFormatter.string(from: bounds.min)), Max \(CurrencyFormatter.string(from: bounds.max)), Scenario \(CurrencyFormatter.string(from: scenarioSpend))")
+            lines.append(String(localized: "• \(c.name): Min \(CurrencyFormatter.string(from: bounds.min)), Max \(CurrencyFormatter.string(from: bounds.max)), Scenario \(CurrencyFormatter.string(from: scenarioSpend))"))
         }
 
         lines.append("")
-        lines.append("Scenario Outcome: \(CurrencyFormatter.string(from: scenarioOutcomeForDonut))")
+        lines.append(String(localized: "Scenario Outcome: \(CurrencyFormatter.string(from: scenarioOutcomeForDonut))"))
         return lines.joined(separator: "\n")
     }
 

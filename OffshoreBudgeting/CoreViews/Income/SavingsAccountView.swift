@@ -816,13 +816,13 @@ extension SavingsLedgerEntry {
     var ledgerKindLabel: String {
         switch kind {
         case .periodClose:
-            return "Period Close"
+            return String(localized: "Period Close")
         case .manualAdjustment:
-            return "Manual Adjustment"
+            return String(localized: "Manual Adjustment")
         case .expenseOffset:
-            return "Expense Offset"
+            return String(localized: "Expense Offset")
         case .reconciliationSettlement:
-            return "Reconciliation Settlement"
+            return String(localized: "Reconciliation Settlement")
         }
     }
 
@@ -899,7 +899,7 @@ private struct SavingsLedgerEntryFormView: View {
     private let transferDefaultNote = SavingsLedgerEntry.setAsideDefaultNote
 
     private var saveTitle: String {
-        entry == nil ? "Add Savings Entry" : "Edit Savings Entry"
+        entry == nil ? String(localized: "accounts.addSavingsEntry", defaultValue: "Add Savings Entry") : String(localized: "Edit Savings Entry")
     }
 
     private var isEditingSystemManagedEntry: Bool {
@@ -913,13 +913,13 @@ private struct SavingsLedgerEntryFormView: View {
         let targetKind: SavingsLedgerEntryKind = entry?.kind ?? .manualAdjustment
         switch targetKind {
         case .periodClose:
-            return "Period Close"
+            return String(localized: "Period Close")
         case .manualAdjustment:
-            return "Manual"
+            return String(localized: "Manual")
         case .expenseOffset:
-            return "Expense Offset"
+            return String(localized: "Expense Offset")
         case .reconciliationSettlement:
-            return "Reconciliation Settlement"
+            return String(localized: "Reconciliation Settlement")
         }
     }
 

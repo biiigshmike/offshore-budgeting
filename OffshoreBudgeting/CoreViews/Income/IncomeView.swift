@@ -117,15 +117,6 @@ struct IncomeView: View {
         var isPlanned: Bool {
             self == .planned
         }
-
-        var title: String {
-            switch self {
-            case .actual:
-                return "Actual Income"
-            case .planned:
-                return "Planned Income"
-            }
-        }
     }
 
     // MARK: - Selected Day Range
@@ -855,17 +846,25 @@ struct IncomeView: View {
     }
 
     private var shortcutDeletePickerTitle: String {
-        if let kind = shortcutDeleteKind {
-            return "Delete \(kind.title)"
+        switch shortcutDeleteKind {
+        case .actual:
+            return String(localized: "Delete Actual Income")
+        case .planned:
+            return String(localized: "Delete Planned Income")
+        case nil:
+            return String(localized: "Delete Income")
         }
-        return "Delete Income"
     }
 
     private var shortcutDeletePickerMessage: String {
-        if let kind = shortcutDeleteKind {
-            return "Select which \(kind.title.lowercased()) entry to delete for \(selectedDayTitle)."
+        switch shortcutDeleteKind {
+        case .actual:
+            return String(localized: "Select which actual income entry to delete for \(selectedDayTitle).")
+        case .planned:
+            return String(localized: "Select which planned income entry to delete for \(selectedDayTitle).")
+        case nil:
+            return String(localized: "Select which income entry to delete.")
         }
-        return "Select which income entry to delete."
     }
 
     private func shortcutDeleteCandidateLabel(for income: Income) -> String {

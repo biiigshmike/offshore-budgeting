@@ -316,7 +316,7 @@ struct WhatIfCategoryRowView: View {
     }
 
     private func formatScenarioCurrency(_ value: Double?) -> String {
-        guard let value else { return "Not set" }
+        guard let value else { return String(localized: "Not set") }
         return formatCurrency(value)
     }
 

@@ -235,7 +235,7 @@ struct WhatIfIncomeRowView: View {
     }
 
     private func formatOptionalCurrency(_ value: Double?) -> String {
-        guard let value else { return "Not set" }
+        guard let value else { return String(localized: "Not set") }
         return formatCurrency(value)
     }
 

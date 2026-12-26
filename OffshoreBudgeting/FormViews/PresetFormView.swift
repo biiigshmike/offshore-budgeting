@@ -179,37 +179,37 @@ struct PresetFormView: View {
     private var scheduleHelpText: String {
         switch frequency {
         case .none:
-            return "This expense does not repeat."
+            return String(localized: "This expense does not repeat.")
             
         case .daily:
             return interval == 1
-            ? "An expense that repeats daily."
-            : "An expense that repeats every \(localizedInt(interval)) days."
+            ? String(localized: "An expense that repeats daily.")
+            : String(localized: "preset.form.recurrence.dailyInterval", defaultValue: "An expense that repeats every \(interval) days.", comment: "Preset form helper for a daily recurrence. The placeholder is the number of days between expenses.")
             
         case .weekly:
             let day = weekdayName(weeklyWeekday)
             return interval == 1
-            ? "An expense that repeats weekly on \(day)."
-            : "An expense that repeats every \(localizedInt(interval)) weeks on \(day)."
+            ? String(localized: "An expense that repeats weekly on \(day).")
+            : String(localized: "preset.form.recurrence.weeklyInterval", defaultValue: "An expense that repeats every \(interval) weeks on \(day).", comment: "Preset form helper for a weekly recurrence. The arguments are the number of weeks and weekday name.")
             
         case .monthly:
             if monthlyIsLastDay {
                 return interval == 1
-                ? "An expense that repeats on the last day of every month."
-                : "An expense that repeats on the last day of every \(localizedInt(interval)) months."
+                ? String(localized: "An expense that repeats on the last day of every month.")
+                : String(localized: "preset.form.recurrence.monthlyLastDayInterval", defaultValue: "An expense that repeats on the last day of every \(interval) months.", comment: "Preset form helper for a recurrence on the last day of a month. The placeholder is the number of months.")
             } else {
                 let day = ordinal(monthlyDayOfMonth)
                 return interval == 1
-                ? "An expense that repeats on the \(day) of every month."
-                : "An expense that repeats on the \(day) of every \(localizedInt(interval)) months."
+                ? String(localized: "An expense that repeats on the \(day) of every month.")
+                : String(localized: "preset.form.recurrence.monthlyInterval", defaultValue: "An expense that repeats on the \(day) of every \(interval) months.", comment: "Preset form helper for a monthly recurrence. The arguments are the ordinal day and the number of months.")
             }
             
         case .yearly:
             let month = monthName(yearlyMonth)
             let day = ordinal(yearlyDayOfMonth)
             return interval == 1
-            ? "An expense that repeats yearly on \(month) \(day)."
-            : "An expense that repeats every \(localizedInt(interval)) years on \(month) \(day)."
+            ? String(localized: "An expense that repeats yearly on \(month) \(day).")
+            : String(localized: "preset.form.recurrence.yearlyInterval", defaultValue: "An expense that repeats every \(interval) years on \(month) \(day).", comment: "Preset form helper for a yearly recurrence. The arguments are the number of years, month name, and ordinal day.")
         }
     }
     

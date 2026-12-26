@@ -17,7 +17,7 @@ enum BiometricsKind: Equatable {
         switch self {
         case .faceID: return "Face ID"
         case .touchID: return "Touch ID"
-        case .none: return "Biometrics"
+        case .none: return String(localized: "Biometrics")
         }
     }
 }
@@ -53,7 +53,7 @@ enum LocalAuthenticationService {
     /// Uses deviceOwnerAuthentication so the system can fall back to passcode when appropriate.
     static func authenticateForUnlock(localizedReason: String) async throws -> Bool {
         let context = LAContext()
-        context.localizedCancelTitle = "Cancel"
+        context.localizedCancelTitle = String(localized: "Cancel")
 
         var error: NSError?
         guard context.canEvaluatePolicy(.deviceOwnerAuthentication, error: &error) else {
@@ -87,19 +87,19 @@ enum LocalAuthenticationService {
         if let laError = error as? LAError {
             switch laError.code {
             case .authenticationFailed:
-                return "Authentication failed. Please try again."
+                return String(localized: "Authentication failed. Please try again.")
             case .passcodeNotSet:
-                return "A device passcode is not set. Set a passcode in Settings to use app lock."
+                return String(localized: "A device passcode is not set. Set a passcode in Settings to use app lock.")
             case .biometryNotAvailable:
-                return "Face ID / Touch ID is not available on this device."
+                return String(localized: "Face ID / Touch ID is not available on this device.")
             case .biometryNotEnrolled:
-                return "Face ID / Touch ID is not set up. Enroll in Settings to use app lock."
+                return String(localized: "Face ID / Touch ID is not set up. Enroll in Settings to use app lock.")
             case .biometryLockout:
-                return "Face ID / Touch ID is temporarily locked. Use your device passcode to unlock it."
+                return String(localized: "Face ID / Touch ID is temporarily locked. Use your device passcode to unlock it.")
             case .userCancel, .appCancel, .systemCancel:
-                return "Authentication was canceled."
+                return String(localized: "Authentication was canceled.")
             case .invalidContext:
-                return "Authentication context became invalid. Please try again."
+                return String(localized: "Authentication context became invalid. Please try again.")
             default:
                 return laError.localizedDescription
             }

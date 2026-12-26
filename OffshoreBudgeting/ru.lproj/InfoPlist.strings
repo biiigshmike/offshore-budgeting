@@ -1,0 +1,6 @@
+"CFBundleDisplayName" = "Offshore";
+"NSFaceIDUsageDescription" = "Face ID позволяет заблокировать приложение и защитить ваши данные о бюджете.";
+"NSLocationAlwaysAndWhenInUseUsageDescription" = "В режиме покупок Offshore использует ваше местоположение, чтобы предлагать записать покупки поблизости, даже когда приложение закрыто.";
+"NSLocationUsageDescription" = "В режиме покупок Offshore использует ваше местоположение, чтобы предлагать записать покупки поблизости.";
+"NSLocationWhenInUseUsageDescription" = "В режиме покупок Offshore использует ваше местоположение, чтобы предлагать записать покупки поблизости.";
+"NSPhotoLibraryUsageDescription" = "Offshore использует выбранные вами изображения, чтобы импортировать операции или доходы со снимков экрана.";

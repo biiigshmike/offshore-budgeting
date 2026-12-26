@@ -1102,27 +1102,27 @@ struct CardDetailView: View {
     private func emptyMessage(_ derived: CardDetailDerivedState) -> String {
         if selectedCategoryIDs?.isEmpty == true { return String(localized: "No categories selected") }
         if expenseScope == .planned && derived.hiddenFuturePlannedExpenseCount > 0 {
-            return "No visible expenses. Future planned expenses are hidden."
+            return String(localized: "No visible expenses. Future planned expenses are hidden.")
         }
         if expenseScope == .variable && derived.hiddenFutureVariableExpenseCount > 0 {
-            return "No visible expenses. Future variable expenses are hidden."
+            return String(localized: "No visible expenses. Future variable expenses are hidden.")
         }
         if expenseScope == .unified && (derived.hiddenFuturePlannedExpenseCount > 0 || derived.hiddenFutureVariableExpenseCount > 0) {
             if derived.hiddenFuturePlannedExpenseCount > 0 && derived.hiddenFutureVariableExpenseCount > 0 {
-                return "No visible expenses. Future planned and variable expenses are hidden."
+                return String(localized: "No visible expenses. Future planned and variable expenses are hidden.")
             }
             if derived.hiddenFuturePlannedExpenseCount > 0 {
-                return "No visible expenses. Future planned expenses are hidden."
+                return String(localized: "No visible expenses. Future planned expenses are hidden.")
             }
-            return "No visible expenses. Future variable expenses are hidden."
+            return String(localized: "No visible expenses. Future variable expenses are hidden.")
         }
         if let selectedCategoryIDs {
             if selectedCategoryIDs.count == 1 {
-                return "No expenses match the selected category in this date range."
+                return String(localized: "No expenses match the selected category in this date range.")
             }
-            return "No expenses match the selected categories in this date range."
+            return String(localized: "No expenses match the selected categories in this date range.")
         }
-        return "No expenses yet for this date range."
+        return String(localized: "No expenses yet for this date range.")
     }
 
     // MARK: - Date Range

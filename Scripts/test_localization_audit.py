@@ -119,6 +119,22 @@ class LocalizationAuditTests(unittest.TestCase):
         }}}, source_language="fr")
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
+    def test_russian_plural_requires_all_four_forms(self):
+        key = "%lld budgets"
+        plural = {
+            "one": unit("%lld бюджет"),
+            "few": unit("%lld бюджета"),
+            "many": unit("%lld бюджетов"),
+            "other": unit("%lld бюджета"),
+        }
+        strings = {key: {"localizations": {"ru": {"variations": {"plural": plural}}}}}
+        result = self.audit(strings, locale="ru")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        del plural["few"]
+        result = self.audit(strings, locale="ru")
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn("[variations/plural/few]", result.stdout)
+
     def test_plural_other_branch_is_required(self):
         result = self.audit({"%lld items": {"localizations": {
             "en": {"variations": {"plural": {
@@ -191,11 +207,22 @@ class LocalizationAuditTests(unittest.TestCase):
                         "NSLocationWhenInUseUsageDescription", "NSPhotoLibraryUsageDescription",
                     ]
                 ))
+            shortcut = root / "OffshoreBudgeting/MacCatalyst/AppShortcuts.xcstrings"
+            shortcut.parent.mkdir()
+            key = "Log expense in ${applicationName}"
+            shortcut.write_text(json.dumps({
+                "sourceLanguage": "en",
+                "strings": {key: {"localizations": {
+                    "es": {"stringSet": {"state": "translated", "values": ["Anotar un gasto en ${applicationName}"]}},
+                }}},
+                "version": "1.0",
+            }))
             result = subprocess.run(
                 ["bash", str(script)], cwd="/tmp", capture_output=True, text=True, check=False,
             )
             self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
-            self.assertEqual(result.stdout.count("locale: es\n"), 2)
+            self.assertEqual(result.stdout.count("locale: es\n"), 3)
+            self.assertIn("MacCatalyst/AppShortcuts.xcstrings", result.stdout)
             self.assertNotIn("locale: en\n", result.stdout)
             self.assertIn("placeholder mismatches: 1", result.stdout)
 

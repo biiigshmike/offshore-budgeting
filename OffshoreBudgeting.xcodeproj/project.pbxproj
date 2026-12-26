@@ -326,6 +326,7 @@
 				es,
 				fr,
 				"pt-BR",
+				ru,
 				"zh-Hans",
 				Base,
 			);

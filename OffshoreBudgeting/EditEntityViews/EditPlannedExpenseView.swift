@@ -543,29 +543,29 @@ struct EditPlannedExpenseView: View {
         guard let mode = activeSharedBalanceMode else { return nil }
 
         guard let planned = PresetFormView.parsePlannedAmount(plannedAmountText), planned > 0 else {
-            return "Enter a planned amount first."
+            return String(localized: "Enter a planned amount first.")
         }
 
         let selectedAccountID = mode == .split ? selectedAllocationAccountID : selectedOffsetAccountID
         let rawAmountText = mode == .split ? allocationAmountText : offsetAmountText
 
         guard selectedAccountID != nil else {
-            return "Choose a Reconciliation."
+            return String(localized: "Choose a Reconciliation.")
         }
 
         let trimmedAmount = rawAmountText.trimmingCharacters(in: .whitespacesAndNewlines)
-        if trimmedAmount.isEmpty { return "Enter an amount." }
+        if trimmedAmount.isEmpty { return String(localized: "Enter an amount.") }
 
         guard let parsedAmount = CurrencyFormatter.parseAmount(trimmedAmount) else {
-            return "Enter a valid amount."
+            return String(localized: "Enter a valid amount.")
         }
 
         guard parsedAmount >= 0 else {
-            return "Amount must be 0 or greater."
+            return String(localized: "Amount must be 0 or greater.")
         }
 
         guard parsedAmount <= planned else {
-            return "Amount can't exceed the planned amount."
+            return String(localized: "Amount can't exceed the planned amount.")
         }
 
         return nil

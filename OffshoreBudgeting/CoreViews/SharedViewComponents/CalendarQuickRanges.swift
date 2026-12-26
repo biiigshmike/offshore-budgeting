@@ -53,21 +53,21 @@ enum CalendarQuickRangePreset: String, Identifiable, CaseIterable {
 
     var title: String {
         switch self {
-        case .today: return "Today"
-        case .last30Days: return "Last 30 Days"
-        case .next30Days: return "Next 30 Days"
-        case .lastWeek: return "Last Week"
-        case .currentWeek: return "Current Week"
-        case .nextWeek: return "Next Week"
-        case .lastMonth: return "Last Month"
-        case .currentMonth: return "Current Month"
-        case .nextMonth: return "Next Month"
-        case .lastQuarter: return "Last Quarter"
-        case .currentQuarter: return "Current Quarter"
-        case .nextQuarter: return "Next Quarter"
-        case .lastYear: return "Last Year"
-        case .currentYear: return "Current Year"
-        case .nextYear: return "Next Year"
+        case .today: return String(localized: "Today")
+        case .last30Days: return String(localized: "Last 30 Days")
+        case .next30Days: return String(localized: "Next 30 Days")
+        case .lastWeek: return String(localized: "Last Week")
+        case .currentWeek: return String(localized: "Current Week")
+        case .nextWeek: return String(localized: "Next Week")
+        case .lastMonth: return String(localized: "Last Month")
+        case .currentMonth: return String(localized: "Current Month")
+        case .nextMonth: return String(localized: "Next Month")
+        case .lastQuarter: return String(localized: "Last Quarter")
+        case .currentQuarter: return String(localized: "Current Quarter")
+        case .nextQuarter: return String(localized: "Next Quarter")
+        case .lastYear: return String(localized: "Last Year")
+        case .currentYear: return String(localized: "Current Year")
+        case .nextYear: return String(localized: "Next Year")
         }
     }
 

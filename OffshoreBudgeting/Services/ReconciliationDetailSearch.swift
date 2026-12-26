@@ -25,26 +25,26 @@ enum ReconciliationDetailEmptyState {
     ) -> String {
         if isSearching {
             if selectedCategoryCount == 1 {
-                return "No ledger entries match your search and selected category in this date range."
+                return String(localized: "No ledger entries match your search and selected category in this date range.")
             }
             if selectedCategoryCount > 1 {
-                return "No ledger entries match your search and selected categories in this date range."
+                return String(localized: "No ledger entries match your search and selected categories in this date range.")
             }
             if hasHistory {
-                return "No ledger entries match your search in this date range."
+                return String(localized: "No ledger entries match your search in this date range.")
             }
-            return "No ledger entries match your search."
+            return String(localized: "No ledger entries match your search.")
         }
 
         if selectedCategoryCount == 1 {
-            return "No ledger entries match the selected category in this date range."
+            return String(localized: "No ledger entries match the selected category in this date range.")
         }
         if selectedCategoryCount > 1 {
-            return "No ledger entries match the selected categories in this date range."
+            return String(localized: "No ledger entries match the selected categories in this date range.")
         }
         if hasHistory {
-            return "No ledger entries yet for this date range."
+            return String(localized: "No ledger entries yet for this date range.")
         }
-        return "No ledger entries yet."
+        return String(localized: "No ledger entries yet.")
     }
 }

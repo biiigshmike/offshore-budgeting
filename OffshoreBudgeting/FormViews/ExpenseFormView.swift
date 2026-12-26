@@ -92,19 +92,19 @@ struct ExpenseFormView: View {
 
     private var sharedBalanceSummary: String? {
         if isLegacyDualConfiguration {
-            return "Legacy setup: Split and Offset are both present."
+            return String(localized: "Legacy setup: Split and Offset are both present.")
         }
 
         if hasAllocationConfigured,
            let account = allocationAccounts.first(where: { $0.id == selectedAllocationAccountID }),
            let amount = CurrencyFormatter.parseAmount(allocationAmountText) {
-            return "Split \(CurrencyFormatter.string(from: amount)) to \(account.name)"
+            return String(localized: "Split \(CurrencyFormatter.string(from: amount)) to \(account.name)")
         }
 
         if hasOffsetConfigured,
            let account = allocationAccounts.first(where: { $0.id == selectedOffsetAccountID }),
            let amount = CurrencyFormatter.parseAmount(offsetAmountText) {
-            return "Offset \(CurrencyFormatter.string(from: amount)) from \(account.name)"
+            return String(localized: "Offset \(CurrencyFormatter.string(from: amount)) from \(account.name)")
         }
 
         return nil
@@ -466,22 +466,22 @@ struct ExpenseFormView: View {
         guard applySavingsOffset else { return nil }
 
         guard enteredAmount > 0 else {
-            return "Enter an expense amount first."
+            return String(localized: "Enter an expense amount first.")
         }
 
         let trimmed = savingsOffsetAmountText.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty else { return "Enter an amount." }
+        guard !trimmed.isEmpty else { return String(localized: "Enter an amount.") }
 
         guard let parsed = CurrencyFormatter.parseAmount(trimmed) else {
-            return "Enter a valid amount."
+            return String(localized: "Enter a valid amount.")
         }
 
         guard parsed > 0 else {
-            return "Amount must be greater than 0."
+            return String(localized: "Amount must be greater than 0.")
         }
 
         guard parsed <= enteredAmount else {
-            return "Amount can't exceed the expense amount."
+            return String(localized: "Amount can't exceed the expense amount.")
         }
 
         return nil
@@ -491,29 +491,29 @@ struct ExpenseFormView: View {
         guard let mode = activeSharedBalanceMode else { return nil }
 
         guard enteredAmount > 0 else {
-            return "Enter an expense amount first."
+            return String(localized: "Enter an expense amount first.")
         }
 
         let selectedAccountID = mode == .split ? selectedAllocationAccountID : selectedOffsetAccountID
         let rawAmountText = mode == .split ? allocationAmountText : offsetAmountText
 
         guard selectedAccountID != nil else {
-            return "Choose a Reconciliation."
+            return String(localized: "Choose a Reconciliation.")
         }
 
         let trimmedAmount = rawAmountText.trimmingCharacters(in: .whitespacesAndNewlines)
-        if trimmedAmount.isEmpty { return "Enter an amount." }
+        if trimmedAmount.isEmpty { return String(localized: "Enter an amount.") }
 
         guard let parsedAmount = CurrencyFormatter.parseAmount(trimmedAmount) else {
-            return "Enter a valid amount."
+            return String(localized: "Enter a valid amount.")
         }
 
         guard parsedAmount > 0 else {
-            return "Amount must be greater than 0."
+            return String(localized: "Amount must be greater than 0.")
         }
 
         guard parsedAmount <= enteredAmount else {
-            return "Amount can't exceed the expense amount."
+            return String(localized: "Amount can't exceed the expense amount.")
         }
 
         return nil

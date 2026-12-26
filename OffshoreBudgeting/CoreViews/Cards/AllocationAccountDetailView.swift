@@ -956,22 +956,22 @@ private struct EditSharedBalanceEntryView: View {
     private var linkedCardName: String {
         switch linkedSource {
         case .variable(let expense):
-            return expense.card?.name ?? "No Card"
+            return expense.card?.name ?? String(localized: "No Card")
         case .planned(let plannedExpense):
-            return plannedExpense.card?.name ?? "No Card"
+            return plannedExpense.card?.name ?? String(localized: "No Card")
         case .none:
-            return "No Card"
+            return String(localized: "No Card")
         }
     }
 
     private var linkedCategoryName: String {
         switch linkedSource {
         case .variable(let expense):
-            return expense.category?.name ?? "Uncategorized"
+            return expense.category?.name ?? String(localized: "Uncategorized")
         case .planned(let plannedExpense):
-            return plannedExpense.category?.name ?? "Uncategorized"
+            return plannedExpense.category?.name ?? String(localized: "Uncategorized")
         case .none:
-            return "Uncategorized"
+            return String(localized: "Uncategorized")
         }
     }
 

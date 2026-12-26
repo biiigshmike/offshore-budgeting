@@ -38,6 +38,12 @@
             "value" : "%@"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -82,6 +88,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ - %2$@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ — %2$@"
           }
         },
         "zh-Hans" : {
@@ -130,6 +142,12 @@
             "value" : "%1$@ • %2$@"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ • %2$@"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -170,6 +188,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Restam %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Осталось: %@"
           }
         },
         "zh-Hans" : {
@@ -214,6 +238,12 @@
             "value" : "Limite: %@"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Лимит: %@"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -254,6 +284,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ do limite da categoria utilizado"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Доля использованного лимита: %@"
           }
         },
         "zh-Hans" : {
@@ -298,6 +334,12 @@
             "value" : "Excesso: %@"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сверх лимита: %@"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -337,6 +379,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ previstos"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Прогноз: %@"
           }
         },
         "zh-Hans" : {
@@ -381,6 +429,12 @@
             "value" : "%@ hoje"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ сегодня"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -420,6 +474,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "1 mês"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 мес."
           }
         },
         "zh-Hans" : {
@@ -463,6 +523,12 @@
             "value" : "1 sem."
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 нед."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -502,6 +568,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "1 ano"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 г."
           }
         },
         "zh-Hans" : {
@@ -550,6 +622,12 @@
             "value" : "30 min"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "30 мин"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -590,6 +668,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ação"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Действие"
           }
         },
         "zh-Hans" : {
@@ -638,6 +722,12 @@
             "value" : "Ativo até %@"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Активен до %@"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -684,6 +774,12 @@
             "value" : "Real"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Факт"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -724,6 +820,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Déficit real"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Фактический дефицит"
           }
         },
         "zh-Hans" : {
@@ -768,6 +870,12 @@
             "value" : "Adicionar despesa"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавить расход"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -808,6 +916,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Adicionar renda"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавить доход"
           }
         },
         "zh-Hans" : {
@@ -852,6 +966,12 @@
             "value" : "Todos os cartões"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Все карты"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -894,6 +1014,12 @@
             "value" : "Categoria do orçamento"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Категория бюджета"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -934,6 +1060,12 @@
             "value" : "Período do orçamento: %@"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Период бюджета: %@"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -972,6 +1104,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cartão"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Карта"
           }
         },
         "zh-Hans" : {
@@ -1021,6 +1159,12 @@
             "value" : "Filtro de cartão"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Фильтр по картам"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1059,6 +1203,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Widget de cartão"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Виджет карты"
           }
         },
         "zh-Hans" : {
@@ -1103,6 +1253,12 @@
             "value" : "Cartões"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Карты"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1143,6 +1299,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Categoria"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Категория"
           }
         },
         "zh-Hans" : {
@@ -1187,6 +1349,12 @@
             "value" : "Limite por categoria"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Лимит категории"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1227,6 +1395,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Limite da categoria indisponível"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Лимит категории недоступен"
           }
         },
         "zh-Hans" : {
@@ -1271,6 +1445,12 @@
             "value" : "Uso do limite da categoria"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Использовано от лимита категории"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1309,6 +1489,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Escolher uma categoria"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выбрать категорию"
           }
         },
         "zh-Hans" : {
@@ -1353,6 +1539,12 @@
             "value" : "Escolha uma categoria nos ajustes do widget"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выберите категорию в настройках виджета"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1391,6 +1583,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Configure o período mostrado no widget Renda."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выберите период для виджета «Доходы»."
           }
         },
         "zh-Hans" : {
@@ -1435,6 +1633,12 @@
             "value" : "Veja quanto falta para a próxima renda planejada."
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Узнайте, когда ожидается следующий доход."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1474,6 +1678,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "A poupança real está negativa."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Фактические накопления сейчас отрицательны."
           }
         },
         "zh-Hans" : {
@@ -1523,6 +1733,12 @@
             "value" : "Mês atual"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Текущий месяц"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1565,6 +1781,12 @@
             "value" : "Progresso atual"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Текущий прогресс"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1605,6 +1827,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Progresso atual: %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Текущий прогресс: %@"
           }
         },
         "zh-Hans" : {
@@ -1654,6 +1882,12 @@
             "value" : "Trimestre atual"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Текущий квартал"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1699,6 +1933,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Semana atual"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Текущая неделя"
           }
         },
         "zh-Hans" : {
@@ -1748,6 +1988,12 @@
             "value" : "Ano atual"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Текущий год"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1786,6 +2032,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dias restantes"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Осталось дней"
           }
         },
         "zh-Hans" : {
@@ -1828,6 +2080,12 @@
             "value" : "Dias restantes em %@: %lld"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Осталось дней (%@): %lld"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1866,6 +2124,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dias restantes: %lld"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Осталось дней: %lld"
           }
         },
         "zh-Hans" : {
@@ -1908,6 +2172,12 @@
             "value" : "Dias restantes: %lld · %@"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Осталось дней: %lld · %@"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1946,6 +2216,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Período padrão"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Период по умолчанию"
           }
         },
         "zh-Hans" : {
@@ -1994,6 +2270,12 @@
             "value" : "Concluído"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Готово"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2038,6 +2320,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Encerrado"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Завершён"
           }
         },
         "zh-Hans" : {
@@ -2086,6 +2374,12 @@
             "value" : "Termina %@"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "До %@"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2130,6 +2424,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Modo Excursão"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Режим покупок"
           }
         },
         "zh-Hans" : {
@@ -2178,6 +2478,12 @@
             "value" : "Despesas"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Расходы"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2220,6 +2526,12 @@
             "value" : "Estender modo de excursão"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Продлить режим покупок"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2259,6 +2571,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "A previsão segue conforme o esperado."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Прогноз соответствует плану."
           }
         },
         "zh-Hans" : {
@@ -2303,6 +2621,12 @@
             "value" : "Previsão de economia"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Прогноз накоплений"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2343,6 +2667,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Diferença"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Разница"
           }
         },
         "zh-Hans" : {
@@ -2387,6 +2717,12 @@
             "value" : "Alimentos e itens básicos"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Продукты"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2427,6 +2763,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Máximo"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Макс."
           }
         },
         "zh-Hans" : {
@@ -2471,6 +2813,12 @@
             "value" : "Em %@"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Через %@"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2512,6 +2860,12 @@
             "value" : "Renda"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Доходы"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2550,6 +2904,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Progresso da renda"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Поступление доходов"
           }
         },
         "zh-Hans" : {
@@ -2594,6 +2954,12 @@
             "value" : "Renda indisponível"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Данные о доходах недоступны"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2632,6 +2998,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Widget de renda"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Виджет доходов"
           }
         },
         "zh-Hans" : {
@@ -2680,6 +3052,12 @@
             "value" : "Restante"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Осталось"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2720,6 +3098,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mensal"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "За месяц"
           }
         },
         "zh-Hans" : {
@@ -2764,6 +3148,12 @@
             "value" : "Próxima renda"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Следующий доход"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2804,6 +3194,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Próxima renda em %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Следующий доход через %@"
           }
         },
         "zh-Hans" : {
@@ -2848,6 +3244,12 @@
             "value" : "Próxima renda hoje"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Следующий доход сегодня"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2887,6 +3289,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Próxima despesa planejada"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Следующий запланированный расход"
           }
         },
         "zh-Hans" : {
@@ -2931,6 +3339,12 @@
             "value" : "Próxima despesa planejada em %@"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Следующий запланированный расход через %@"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2971,6 +3385,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Próxima despesa planejada hoje"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Следующий запланированный расход сегодня"
           }
         },
         "zh-Hans" : {
@@ -3015,6 +3435,12 @@
             "value" : "Próxima despesa planejada indisponível"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Следующий запланированный расход недоступен"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3053,6 +3479,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Widget de próxima despesa planejada"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Виджет запланированных расходов"
           }
         },
         "zh-Hans" : {
@@ -3095,6 +3527,12 @@
             "value" : "Nenhum dado de cartão encontrado neste intervalo."
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "За этот период нет данных по карте."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3133,6 +3571,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nenhum dado do cartão encontrado."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нет данных по карте."
           }
         },
         "zh-Hans" : {
@@ -3175,6 +3619,12 @@
             "value" : "Nenhum dado de renda encontrado nesta faixa."
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "За этот период нет данных о доходах."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3215,6 +3665,12 @@
             "value" : "Nenhum dado de renda encontrado."
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нет данных о доходах."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3253,6 +3709,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sem limites no orçamento atual"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В текущем бюджете нет лимитов"
           }
         },
         "zh-Hans" : {
@@ -3297,6 +3759,12 @@
             "value" : "Sem renda planejada"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нет запланированных доходов"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3335,6 +3803,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sem intervalo"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Период не выбран"
           }
         },
         "zh-Hans" : {
@@ -3383,6 +3857,12 @@
             "value" : "Nenhuma entrada recente."
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нет недавних записей."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3427,6 +3907,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sem despesas recentes."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нет недавних расходов."
           }
         },
         "zh-Hans" : {
@@ -3475,6 +3961,12 @@
             "value" : "Nenhuma entrada de renda recente."
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нет недавних доходов."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3513,6 +4005,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Não foram encontrados dados de gastos para este período."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "За этот период нет данных о расходах."
           }
         },
         "zh-Hans" : {
@@ -3557,6 +4055,12 @@
             "value" : "Nenhuma próxima despesa planejada"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нет предстоящих запланированных расходов"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3595,6 +4099,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nenhuma despesa planejada futura encontrada para este período."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На этот период нет запланированных расходов."
           }
         },
         "zh-Hans" : {
@@ -3643,6 +4153,12 @@
             "value" : "Offshore"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Offshore"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3683,6 +4199,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ação do Offshore"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Действие Offshore"
           }
         },
         "zh-Hans" : {
@@ -3731,6 +4253,12 @@
             "value" : "Na meta"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "По плану"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3771,6 +4299,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No caminho certo"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "По плану"
           }
         },
         "zh-Hans" : {
@@ -3815,6 +4349,12 @@
             "value" : "Controle para abrir o Offshore"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открыть Offshore"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3857,6 +4397,12 @@
             "value" : "Abra o Offshore diretamente para adicionar uma despesa rapidamente."
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Откройте форму быстрого добавления расхода в Offshore."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3897,6 +4443,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Abra o Offshore diretamente para adicionar uma renda rapidamente."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Откройте форму быстрого добавления дохода в Offshore."
           }
         },
         "zh-Hans" : {
@@ -3942,6 +4494,12 @@
             "value" : "Abra o Offshore para revisar os gastos de hoje."
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Откройте Offshore, чтобы просмотреть расходы за сегодня."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3980,6 +4538,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Abra Offshore para gerar dados de widget para este período."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Откройте Offshore, чтобы подготовить данные виджета за этот период."
           }
         },
         "zh-Hans" : {
@@ -4022,6 +4586,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Abra o Offshore para atualizar"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Откройте Offshore для обновления"
           }
         },
         "zh-Hans" : {
@@ -4067,6 +4637,12 @@
             "value" : "Abra o Offshore para revisar a orientação de gasto seguro de hoje."
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Откройте Offshore, чтобы узнать, сколько можно потратить сегодня."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4107,6 +4683,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Abra o Offshore para revisar os gastos de hoje."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Откройте Offshore, чтобы просмотреть расходы за сегодня."
           }
         },
         "zh-Hans" : {
@@ -4152,6 +4734,12 @@
             "value" : "Abra o Offshore para revisar sua perspectiva de economia."
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Откройте Offshore, чтобы посмотреть прогноз накоплений."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4190,6 +4778,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Outras"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Другое"
           }
         },
         "zh-Hans" : {
@@ -4238,6 +4832,12 @@
             "value" : "Acima"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Превышение"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4284,6 +4884,12 @@
             "value" : "%@ acima"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Превышение: %@"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4324,6 +4930,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gastos excessivos"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перерасход"
           }
         },
         "zh-Hans" : {
@@ -4367,6 +4979,12 @@
             "value" : "Previsão de gastos acima da renda neste mês."
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В этом месяце ожидается перерасход."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4408,6 +5026,12 @@
             "value" : "Per."
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "П"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4446,6 +5070,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Período"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Период"
           }
         },
         "zh-Hans" : {
@@ -4494,6 +5124,12 @@
             "value" : "Planejado"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "План"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4538,6 +5174,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Progresso —"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Прогресс —"
           }
         },
         "zh-Hans" : {
@@ -4586,6 +5228,12 @@
             "value" : "Progresso %@"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Прогресс: %@"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4626,6 +5274,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "projetado"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "по прогнозу"
           }
         },
         "zh-Hans" : {
@@ -4670,6 +5324,12 @@
             "value" : "Projetado"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Прогноз"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4710,6 +5370,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Poupança projetada"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Прогноз накоплений"
           }
         },
         "zh-Hans" : {
@@ -4753,6 +5419,12 @@
             "value" : "T"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кв."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4792,6 +5464,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "T%lld"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кв.%lld"
           }
         },
         "zh-Hans" : {
@@ -4840,6 +5518,12 @@
             "value" : "Recente"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Недавнее"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4884,6 +5568,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Renda recente"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Недавние доходы"
           }
         },
         "zh-Hans" : {
@@ -4932,6 +5622,12 @@
             "value" : "Faltam %@"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Осталось: %@"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4970,6 +5666,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Disponível no período"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Остаток на период"
           }
         },
         "zh-Hans" : {
@@ -5014,6 +5716,12 @@
             "value" : "Revisar"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Просмотреть"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5054,6 +5762,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Revisar hoje"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Итоги дня"
           }
         },
         "zh-Hans" : {
@@ -5098,6 +5812,12 @@
             "value" : "Revise os cartões selecionados no widget."
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проверьте, какие карты выбраны в настройках виджета."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5138,6 +5858,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gasto seguro de hoje"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Доступно для трат сегодня"
           }
         },
         "zh-Hans" : {
@@ -5182,6 +5908,12 @@
             "value" : "Veja rapidamente um valor seguro para gastar hoje."
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Узнайте, сколько можно потратить сегодня."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5222,6 +5954,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Veja quanto do limite de uma categoria você já usou."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Посмотрите, какая часть лимита категории уже использована."
           }
         },
         "zh-Hans" : {
@@ -5266,6 +6004,12 @@
             "value" : "Veja rapidamente a economia projetada para o fim do mês."
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Посмотрите прогноз накоплений на конец месяца."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5304,6 +6048,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cartões selecionados"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выбранные карты"
           }
         },
         "zh-Hans" : {
@@ -5352,6 +6102,12 @@
             "value" : "Sessão encerrada"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сеанс завершён"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5390,6 +6146,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mostre um cartão e suas despesas para um período selecionado."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показывает карту и её расходы за выбранный период."
           }
         },
         "zh-Hans" : {
@@ -5432,6 +6194,12 @@
             "value" : "Mostre uma prévia do cartão com os gastos de um período selecionado."
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показывает карту и сумму расходов за выбранный период."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5470,6 +6238,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mostre tendências de gastos para todos os cartões ou para um cartão selecionado."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показывает динамику расходов по всем картам или по выбранной карте."
           }
         },
         "zh-Hans" : {
@@ -5511,6 +6285,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mostre a próxima despesa planejada para todos os cartões ou para um cartão selecionado."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показывает следующий запланированный расход по всем картам или по выбранной карте."
           }
         },
         "zh-Hans" : {
@@ -5555,6 +6335,12 @@
             "value" : "Mostra a próxima despesa planejada de todos os cartões ou dos selecionados."
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показывает следующий запланированный расход по всем или по выбранным картам."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5594,6 +6380,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mostre as próximas despesas planejadas para todos os cartões ou para um cartão selecionado."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показывает предстоящие запланированные расходы по всем картам или по выбранной карте."
           }
         },
         "zh-Hans" : {
@@ -5638,6 +6430,12 @@
             "value" : "Mostra as próximas despesas planejadas de todos os cartões ou dos selecionados."
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показывает предстоящие запланированные расходы по всем или по выбранным картам."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5679,6 +6477,12 @@
             "value" : "Tendências de gastos"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Динамика расходов"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5717,6 +6521,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Widget de tendências de gastos"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Виджет динамики расходов"
           }
         },
         "zh-Hans" : {
@@ -5762,6 +6572,12 @@
             "value" : "Inicie uma sessão de Modo excursão de 2 horas no Offshore."
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Включает режим покупок в Offshore на 2 часа."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5804,6 +6620,12 @@
             "value" : "Inicie uma sessão de Modo excursão de 2 horas."
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Включает режим покупок на 2 часа."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5844,6 +6666,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Iniciar modo de excursão"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Включить режим покупок"
           }
         },
         "zh-Hans" : {
@@ -5892,6 +6720,12 @@
             "value" : "Parar"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Остановить"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5932,6 +6766,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Parar o modo de excursão"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Завершить режим покупок"
           }
         },
         "zh-Hans" : {
@@ -5976,6 +6816,12 @@
             "value" : "hoje"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "сегодня"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6016,6 +6862,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hoje"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сегодня"
           }
         },
         "zh-Hans" : {
@@ -6060,6 +6912,12 @@
             "value" : "Principal"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Лидер"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6099,6 +6957,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Categoria com maior gasto"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Крупнейшая категория расходов"
           }
         },
         "zh-Hans" : {
@@ -6143,6 +7007,12 @@
             "value" : "Compare os gastos de uma categoria com seu limite atual."
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сравнивайте расходы по категории с текущим лимитом бюджета."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6183,6 +7053,12 @@
             "value" : "Compare a renda planejada com a renda real no período selecionado."
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сравнивайте запланированные и фактические доходы за выбранный период."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6221,6 +7097,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Acompanhe as tendências de gastos e as principais categorias para um período selecionado."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Следите за динамикой расходов и категориями с наибольшими тратами."
           }
         },
         "zh-Hans" : {
@@ -6265,6 +7147,12 @@
             "value" : "Indisponível"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Недоступно"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6307,6 +7195,12 @@
             "value" : "Cartão indisponível"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Карта недоступна"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6345,6 +7239,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sem categoria"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Без категории"
           }
         },
         "zh-Hans" : {
@@ -6391,6 +7291,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Até %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "До %@"
           }
         },
         "zh-Hans" : {

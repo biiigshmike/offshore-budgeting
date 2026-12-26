@@ -328,7 +328,7 @@ struct SettingsPrivacyView: View {
         guard availability.isAvailable, availability.kind != .none else {
             requireBiometrics = false
             requireBiometricsToggle = false
-            enableErrorMessage = availability.errorMessage ?? "Face ID or Touch ID is not available on this device."
+            enableErrorMessage = availability.errorMessage ?? String(localized: "Face ID or Touch ID is not available on this device.")
             showingEnableError = true
             return
         }
