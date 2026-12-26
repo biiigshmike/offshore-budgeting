@@ -7,6 +7,10 @@
 
 import SwiftUI
 
+// A positive section margin keeps the native inset group corners. The editor
+// supplies the rest of the 20-point inset outside the list.
+private let embeddedEditorSectionMargin: CGFloat = 1
+
 struct HomeEditPinnedCardsView: View {
 
     let cards: [Card]
@@ -36,9 +40,19 @@ struct HomeEditPinnedCardsView: View {
         usesCustomListBackground ? Color(white: 0.95) : nil
     }
 
+    private var embeddedEditorPadding: CGFloat {
+        #if targetEnvironment(macCatalyst)
+        if #available(iOS 26.0, macCatalyst 26.0, *) {
+            return 20 - embeddedEditorSectionMargin
+        }
+        #endif
+        return 0
+    }
+
     var body: some View {
         if isEmbedded {
             editorList
+                .padding(.horizontal, embeddedEditorPadding)
         } else {
             editorList
                 .navigationTitle(
@@ -98,6 +112,7 @@ struct HomeEditPinnedCardsView: View {
                     )
                 }
             }
+            .homeWidgetEditorSectionMargins(isEmbedded: isEmbedded)
 
             // MARK: - Available Widgets
 
@@ -143,6 +158,7 @@ struct HomeEditPinnedCardsView: View {
                     .disabled(!isEditing)
                 }
             }
+            .homeWidgetEditorSectionMargins(isEmbedded: isEmbedded)
 
             // MARK: - Available Cards
 
@@ -188,6 +204,7 @@ struct HomeEditPinnedCardsView: View {
                     .disabled(!isEditing)
                 }
             }
+            .homeWidgetEditorSectionMargins(isEmbedded: isEmbedded)
         }
         .scrollContentBackground(usesCustomListBackground ? .hidden : .automatic)
         .environment(\.editMode, isEmbedded ? .constant(.active) : $editMode)
@@ -308,5 +325,20 @@ struct HomeEditPinnedCardsView: View {
 
     private func deletePinnedItems(at offsets: IndexSet) {
         pinnedItems.remove(atOffsets: offsets)
+    }
+}
+
+private extension View {
+    @ViewBuilder
+    func homeWidgetEditorSectionMargins(isEmbedded: Bool) -> some View {
+        #if targetEnvironment(macCatalyst)
+        if #available(iOS 26.0, macCatalyst 26.0, *), isEmbedded {
+            self.listSectionMargins(.horizontal, embeddedEditorSectionMargin)
+        } else {
+            self
+        }
+        #else
+        self
+        #endif
     }
 }
