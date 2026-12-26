@@ -88,11 +88,17 @@ struct AllocationAccountView: View {
     var body: some View {
         Group {
             if allocationAccounts.isEmpty {
-                ContentUnavailableView(
-                    "No Reconciliations Yet",
-                    systemImage: "person.2",
-                    description: Text("Create an account to track shared expenses and settlements.")
-                )
+                if viewMode == .gallery {
+                    CollectionGallery {
+                        emptyState
+                            .frame(maxWidth: .infinity, alignment: .center)
+                    }
+                } else {
+                    List {
+                        emptyState
+                            .frame(maxWidth: .infinity, alignment: .center)
+                    }
+                }
             } else if viewMode == .list {
                 List(sortedAllocationAccounts) { account in
                     NavigationLink {
@@ -167,6 +173,14 @@ struct AllocationAccountView: View {
             guard commandHub.surface == .cards else { return }
             handleCommand(commandHub.latestCommandID)
         }
+    }
+
+    private var emptyState: some View {
+        ContentUnavailableView(
+            "No Reconciliations Yet",
+            systemImage: "person.2",
+            description: Text("Create an account to track shared expenses and settlements.")
+        )
     }
 
     private var galleryContent: some View {

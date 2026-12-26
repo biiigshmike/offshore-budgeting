@@ -84,11 +84,17 @@ struct CardsView: View {
     var body: some View {
         Group {
             if cards.isEmpty {
-                ContentUnavailableView(
-                    "No Cards Yet",
-                    systemImage: "creditcard",
-                    description: Text("Create a card to start tracking expenses.")
-                )
+                if viewMode == .gallery {
+                    CollectionGallery {
+                        emptyState
+                            .frame(maxWidth: .infinity, alignment: .center)
+                    }
+                } else {
+                    List {
+                        emptyState
+                            .frame(maxWidth: .infinity, alignment: .center)
+                    }
+                }
             } else if viewMode == .list {
                 List(sortedCards) { card in
                     NavigationLink {
@@ -183,6 +189,14 @@ struct CardsView: View {
             guard commandHub.surface == .cards else { return }
             handleCommand(commandHub.latestCommandID)
         }
+    }
+
+    private var emptyState: some View {
+        ContentUnavailableView(
+            "No Cards Yet",
+            systemImage: "creditcard",
+            description: Text("Create a card to start tracking expenses.")
+        )
     }
 
     private var galleryContent: some View {

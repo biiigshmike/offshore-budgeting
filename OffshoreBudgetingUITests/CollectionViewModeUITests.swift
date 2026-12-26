@@ -73,6 +73,59 @@ final class CollectionViewModeUITests: XCTestCase {
         XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 5))
     }
 
+    func testEmptyGalleriesCenterTheirMessages() throws {
+        try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .phone,
+                          "This regression uses phone tab navigation.")
+        let app = XCUIApplication()
+        app.launchArguments = [
+            "-uiTesting", "-uiTestScenarioWorkspaceProgress", "-uiTestProgressCardOnly", "-uiTestProgressNoCard",
+            "-tips_seenKeys", "tip.home.v1,tip.budgets.v1,tip.cards.v1,tip.categories.v1,tip.preset.v1",
+            "-view.budgets.mode", "gallery", "-view.categories.mode", "gallery", "-view.presets.mode", "gallery",
+            "-AppleLanguages", "(en)", "-AppleLocale", "en_US"
+        ]
+        app.launch()
+
+        let budgets = app.tabBars.buttons["Budgets"]
+        XCTAssertTrue(budgets.waitForExistence(timeout: 15))
+        budgets.tap()
+        XCTAssertEqual(app.buttons["collection.viewMenu"].label, "View, Gallery")
+        assertCenteredMessage("No Budgets Yet", in: app)
+
+        app.tabBars.buttons["Settings"].tap()
+        openManagement("Manage Categories", title: "Categories", in: app)
+        XCTAssertEqual(app.buttons["collection.viewMenu"].label, "View, Gallery")
+        XCTAssertTrue(app.buttons["categories.autoConfigureGoals"].exists)
+        assertCenteredMessage("No Categories Yet", in: app)
+        app.navigationBars["Categories"].buttons["Settings"].tap()
+
+        openManagement("Manage Presets", title: "Presets", in: app)
+        XCTAssertEqual(app.buttons["collection.viewMenu"].label, "View, Gallery")
+        assertCenteredMessage("No Presets Yet", in: app)
+        app.tabBars.buttons["Accounts"].tap()
+        app.buttons["accounts.destination.cards"].tap()
+        XCTAssertTrue(app.navigationBars["Cards"].waitForExistence(timeout: 5))
+        assertTopCenteredInBothLayouts("No Cards Yet", in: app)
+
+        app.navigationBars["Cards"].buttons["Accounts"].tap()
+        app.buttons["accounts.destination.sharedBalances"].tap()
+        XCTAssertTrue(app.navigationBars["Reconciliations"].waitForExistence(timeout: 5))
+        assertTopCenteredInBothLayouts("No Reconciliations Yet", in: app)
+    }
+
+    func testBudgetGalleryCentersNoSearchResults() throws {
+        try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .phone,
+                          "This regression uses phone tab navigation.")
+        let app = launchApp(extraArguments: ["-uiTestInMemoryBudgetMenus", "-view.budgets.mode", "gallery"])
+        app.tabBars.buttons["Budgets"].tap()
+        XCTAssertEqual(app.buttons["collection.viewMenu"].label, "View, Gallery")
+
+        let search = app.searchFields.firstMatch
+        XCTAssertTrue(search.waitForExistence(timeout: 5))
+        search.tap()
+        search.typeText("No matching budget 84721")
+        assertCenteredMessage("No Results", in: app)
+    }
+
     func testLayoutPreferenceSurvivesRelaunchWithoutOverridingLaunchDefaults() throws {
         let app = launchApp()
         try XCTSkipUnless(app.tabBars.buttons["Accounts"].exists,
@@ -359,6 +412,25 @@ final class CollectionViewModeUITests: XCTestCase {
         XCTAssertTrue(option.waitForExistence(timeout: 5))
         option.tap()
         XCTAssertEqual(menu.label, "View, \(title)")
+    }
+
+    private func assertTopCenteredInBothLayouts(_ title: String, in app: XCUIApplication) {
+        let topThird = app.frame.minY + app.frame.height / 3
+        for layout in ["List", "Gallery"] {
+            chooseLayout(layout, in: app)
+            assertCenteredMessage(title, in: app)
+            XCTAssertLessThan(app.staticTexts[title].frame.midY, topThird)
+        }
+    }
+
+    private func assertCenteredMessage(_ title: String, in app: XCUIApplication) {
+        let message = app.staticTexts[title]
+        XCTAssertTrue(message.waitForExistence(timeout: 5))
+        XCTAssertEqual(message.frame.midX, app.frame.midX, accuracy: 2)
+        let screenshot = XCTAttachment(screenshot: app.screenshot())
+        screenshot.name = title
+        screenshot.lifetime = .keepAlways
+        add(screenshot)
     }
 
     private func openManagement(_ label: String, title: String, in app: XCUIApplication) {
