@@ -11,6 +11,7 @@ struct ReviewTodayView: View {
     private var defaultBudgetingPeriodRaw = BudgetingPeriod.monthly.rawValue
     @Query private var workspacePresets: [Preset]
     @State private var result: Result<ReviewTodayActivity, any Error>?
+    @State private var addSheet: AddSheet?
     @State private var editingEntry: ReviewTodayActivity.Entry?
     @State private var editingPreset: Preset?
     @State private var pendingDelete: ReviewTodayActivity.Entry?
@@ -20,6 +21,13 @@ struct ReviewTodayView: View {
 
     @State private var breakdown: Breakdown = .category
     @State private var expandedCardID: ReviewTodayActivity.CardTotal.ID?
+
+    private enum AddSheet: String, Identifiable {
+        case income
+        case expense
+
+        var id: String { rawValue }
+    }
 
     private enum Breakdown: Hashable {
         case category
@@ -45,6 +53,17 @@ struct ReviewTodayView: View {
                 .onAppear(perform: reload)
                 .toolbar {
                     SheetCloseToolbarItem { dismiss() }
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Menu("Add", systemImage: "plus") {
+                            Button("Add Income", systemImage: "plus") {
+                                addSheet = .income
+                            }
+                            Button("Add Expense", systemImage: "plus") {
+                                addSheet = .expense
+                            }
+                        }
+                        .labelStyle(.iconOnly)
+                    }
                 }
                 .plannedExpenseRecordingAlert(isPresented: $showingPlannedExpenseRecordingError)
                 .blocksAutomaticExpenseReview(while: showingDeleteConfirm)
@@ -57,6 +76,20 @@ struct ReviewTodayView: View {
                     }
                     Button("Cancel", role: .cancel) {
                         pendingDelete = nil
+                    }
+                }
+                .appSheet(item: $addSheet, onDismiss: reload) { sheet in
+                    NavigationStack {
+                        switch sheet {
+                        case .income:
+                            AddIncomeView(
+                                workspace: workspace,
+                                initialDate: Calendar.current.startOfDay(for: .now),
+                                initialIsPlanned: false
+                            )
+                        case .expense:
+                            AddExpenseView(workspace: workspace)
+                        }
                     }
                 }
                 .appSheet(item: $editingEntry, onDismiss: reload) { entry in
