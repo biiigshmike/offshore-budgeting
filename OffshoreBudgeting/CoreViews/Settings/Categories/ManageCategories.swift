@@ -37,6 +37,7 @@ struct ManageCategoriesView: View {
     }
 
     @State private var selectedGalleryCategory: Category?
+    @State private var galleryGoalsListHeight: CGFloat = 100
     @State private var sheetRoute: SheetRoute? = nil
     @State private var showingCategoryDeleteConfirm: Bool = false
     @State private var pendingCategoryDelete: (() -> Void)? = nil
@@ -54,9 +55,35 @@ struct ManageCategoriesView: View {
     var body: some View {
         Group {
             if viewMode == .list {
-                listContent
+                List {
+                    autoConfigureGoalsSection
+                    listContent
+                }
             } else {
-                galleryContent
+                ScrollView {
+                    LazyVStack(spacing: 12) {
+                        List {
+                            autoConfigureGoalsSection
+                        }
+                        #if !targetEnvironment(macCatalyst)
+                        .contentMargins(.top, 0, for: .scrollContent)
+                        #endif
+                        .scrollDisabled(true)
+                        .onScrollGeometryChange(for: CGFloat.self) { geometry in
+                            geometry.contentSize.height
+                        } action: { _, height in
+                            if height > 0 {
+                                galleryGoalsListHeight = height
+                            }
+                        }
+                        .frame(height: galleryGoalsListHeight)
+
+                        galleryContent
+                            .padding(.horizontal, 16)
+                    }
+                    .padding(.bottom, 12)
+                }
+                .background(Color(.systemGroupedBackground))
             }
         }
         .navigationDestination(item: $selectedGalleryCategory) { category in
@@ -135,65 +162,44 @@ struct ManageCategoriesView: View {
         }
     }
 
-    private func autoConfigureGoalsRow(inGallery: Bool = false) -> some View {
-        NavigationLink {
-            CategoryGoalAutoConfigurationSettingsView(workspace: workspace)
-        } label: {
-            if inGallery {
-                HStack {
-                    Label {
-                        Text("Auto-Configure Goals")
-                            .foregroundStyle(.primary)
-                    } icon: {
-                        Image(systemName: "slider.horizontal.3")
-                            .font(.title3)
-                            .foregroundStyle(.tint)
-                            .frame(minWidth: 32, alignment: .leading)
-                    }
-                    .labelStyle(.titleAndIcon)
-                    Spacer()
-                    Image(systemName: "chevron.forward")
-                        .font(.footnote.weight(.semibold))
-                        .foregroundStyle(.tertiary)
-                        .accessibilityHidden(true)
-                }
-                .padding(.horizontal, 20)
-                .frame(minHeight: 52)
-                .background(Color(.secondarySystemGroupedBackground), in: Capsule())
-                .contentShape(Capsule())
-            } else {
+    private var autoConfigureGoalsSection: some View {
+        Section {
+            NavigationLink {
+                CategoryGoalAutoConfigurationSettingsView(workspace: workspace)
+            } label: {
                 Label("Auto-Configure Goals", systemImage: "slider.horizontal.3")
             }
+            .accessibilityIdentifier("categories.autoConfigureGoals")
         }
-        .accessibilityIdentifier("categories.autoConfigureGoals")
     }
 
+    private var emptyState: some View {
+        ContentUnavailableView(
+            "No Categories Yet",
+            systemImage: "tag",
+            description: Text("Create categories to organize expenses and presets.")
+        )
+        .frame(maxWidth: .infinity, alignment: .center)
+    }
+
+    @ViewBuilder
     private var galleryContent: some View {
-        CollectionGallery {
-            autoConfigureGoalsRow(inGallery: true)
-                .buttonStyle(.plain)
-            if categories.isEmpty {
-                ContentUnavailableView(
-                    "No Categories Yet",
-                    systemImage: "tag",
-                    description: Text("Create categories to organize expenses and presets.")
-                )
-                .frame(maxWidth: .infinity, alignment: .center)
-            } else {
-                if !activeCategories.isEmpty {
-                    CollectionGallerySection {
-                        ForEach(activeCategories) { category in
-                            categoryTile(category)
-                        }
-                    }
-                }
-                if !archivedCategories.isEmpty {
-                    CollectionGallerySection(title: Text("Archived")) {
-                        ForEach(archivedCategories) { category in
-                            categoryTile(category)
-                        }
-                    }
-                }
+        if categories.isEmpty {
+            emptyState
+        } else {
+            if !activeCategories.isEmpty {
+                gallerySection(for: activeCategories)
+            }
+            if !archivedCategories.isEmpty {
+                gallerySection(for: archivedCategories, title: Text("Archived"))
+            }
+        }
+    }
+
+    private func gallerySection(for categories: [Category], title: Text? = nil) -> some View {
+        CollectionGallerySection(title: title) {
+            ForEach(categories) { category in
+                categoryTile(category)
             }
         }
     }
@@ -227,59 +233,50 @@ struct ManageCategoriesView: View {
         .accessibilityIdentifier("categories.row.\(category.id.uuidString)")
     }
 
+    @ViewBuilder
     private var listContent: some View {
-        List {
-            Section {
-                autoConfigureGoalsRow()
-            }
-            if activeCategories.isEmpty && archivedCategories.isEmpty {
-                ContentUnavailableView(
-                    "No Categories Yet",
-                    systemImage: "tag",
-                    description: Text("Create categories to organize expenses and presets.")
-                )
-                .frame(maxWidth: .infinity, alignment: .center)
-            } else {
-                if activeCategories.isEmpty == false {
-                    Section {
-                        CategoryListRows(
-                            categories: activeCategories,
-                            onEdit: { category in
-                                sheetRoute = .edit(category)
-                            },
-                            onArchive: { category in
-                                archive(category)
-                            },
-                            onDelete: { category in
-                                deleteCategoryWithOptionalConfirm(category)
-                            },
-                            destination: { category in
-                                CategoryDetailView(workspace: workspace, category: category)
-                                    .equatable()
-                            }
-                        )
-                    }
+        if categories.isEmpty {
+            emptyState
+        } else {
+            if activeCategories.isEmpty == false {
+                Section {
+                    CategoryListRows(
+                        categories: activeCategories,
+                        onEdit: { category in
+                            sheetRoute = .edit(category)
+                        },
+                        onArchive: { category in
+                            archive(category)
+                        },
+                        onDelete: { category in
+                            deleteCategoryWithOptionalConfirm(category)
+                        },
+                        destination: { category in
+                            CategoryDetailView(workspace: workspace, category: category)
+                                .equatable()
+                        }
+                    )
                 }
+            }
 
-                if archivedCategories.isEmpty == false {
-                    Section("Archived") {
-                        CategoryListRows(
-                            categories: archivedCategories,
-                            onEdit: { category in
-                                sheetRoute = .edit(category)
-                            },
-                            onUnarchive: { category in
-                                unarchive(category)
-                            },
-                            onDelete: { category in
-                                deleteCategoryWithOptionalConfirm(category)
-                            },
-                            destination: { category in
-                                CategoryDetailView(workspace: workspace, category: category)
-                                    .equatable()
-                            }
-                        )
-                    }
+            if archivedCategories.isEmpty == false {
+                Section("Archived") {
+                    CategoryListRows(
+                        categories: archivedCategories,
+                        onEdit: { category in
+                            sheetRoute = .edit(category)
+                        },
+                        onUnarchive: { category in
+                            unarchive(category)
+                        },
+                        onDelete: { category in
+                            deleteCategoryWithOptionalConfirm(category)
+                        },
+                        destination: { category in
+                            CategoryDetailView(workspace: workspace, category: category)
+                                .equatable()
+                        }
+                    )
                 }
             }
         }

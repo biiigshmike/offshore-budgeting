@@ -51,10 +51,41 @@ final class CollectionViewModeUITests: XCTestCase {
     func testCategoryGalleryOpensOnlySelectedCategoryAndReturnsWithOneBack() throws {
         try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .phone,
                           "This regression uses phone Settings navigation.")
-        let app = launchApp(extraArguments: ["-sort.categories.mode", "az"])
+        let app = launchApp(extraArguments: ["-uiTestInMemoryBudgetMenus", "-sort.categories.mode", "az"])
         app.tabBars.buttons["Settings"].tap()
         openManagement("Manage Categories", title: "Categories", in: app)
+
+        let goalsRow = app.buttons["categories.autoConfigureGoals"]
+        chooseLayout("List", in: app)
+        XCTAssertTrue(goalsRow.isHittable)
+        let listFrame = goalsRow.frame
+        goalsRow.tap()
+        let goalsNavigationBar = app.navigationBars["Auto-Configure Goals"]
+        XCTAssertTrue(goalsNavigationBar.waitForExistence(timeout: 5))
+        goalsNavigationBar.buttons["Categories"].tap()
+
         chooseLayout("Gallery", in: app)
+        XCTAssertTrue(goalsRow.isHittable)
+        XCTAssertEqual(goalsRow.frame, listFrame)
+        goalsRow.tap()
+        XCTAssertTrue(goalsNavigationBar.waitForExistence(timeout: 5))
+        goalsNavigationBar.buttons["Categories"].tap()
+
+        let activeTile = app.buttons["categories.row.C1000000-0000-0000-0000-000000000003"]
+        reveal(activeTile, in: app)
+        activeTile.press(forDuration: 1)
+        XCTAssertTrue(app.buttons["Edit"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Archive"].exists)
+        XCTAssertTrue(app.buttons["Delete"].exists)
+        let previewScreenshot = XCTAttachment(screenshot: app.screenshot())
+        previewScreenshot.name = "Category Gallery context menu preview"
+        previewScreenshot.lifetime = .keepAlways
+        add(previewScreenshot)
+        app.buttons["Edit"].tap()
+        let editor = app.navigationBars["Edit Category"]
+        XCTAssertTrue(editor.waitForExistence(timeout: 5))
+        XCTAssertEqual(app.textFields["Name"].value as? String, "Other Detail Category")
+        editor.buttons["Cancel"].tap()
 
         for (id, title) in [
             ("C1000000-0000-0000-0000-000000000003", "Other Detail Category"),
