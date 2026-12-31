@@ -87,13 +87,22 @@ struct SettingsReleaseLogsView: View {
     static let releaseSections: [ReleaseSection] = [
         ReleaseSection(
             version: "2.5.6",
-            build: "37",
+            build: "38",
             items: [
                 ReleaseItem(
-                    systemImage: "tray.and.arrow.down",
-                    title: "Budgeting App Imports",
-                    description: "Import transactions from YNAB, Copilot Money, or Rocket Money. All three imports can set up monthly budgets and suggest recurring bills. With a full YNAB export, Offshore can also use your plan to set category limits.\n\nIn Manage Workspaces, choose Import from Another App. Follow the export steps, match accounts to cards, and review what will be saved.",
-                    isBeta: true
+                    systemImage: "list.bullet.clipboard",
+                    title: "Review Today",
+                    description: "Use the + menu in Review Today to add income or an expense. Today’s date is selected for you."
+                ),
+                ReleaseItem(
+                    systemImage: "globe",
+                    title: "Use Offshore in Russian",
+                    description: "Russian is now available across the app, widgets, and App Shortcuts."
+                ),
+                ReleaseItem(
+                    systemImage: "equal",
+                    title: "Reconciliation Balances",
+                    description: "Fixed an issue where the account balance could differ from the running balance."
                 )
             ]
         ),
