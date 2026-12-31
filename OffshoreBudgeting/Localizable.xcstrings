@@ -743,6 +743,59 @@
         }
       }
     },
+    "%@ Copy" : {
+      "comment" : "Suggested name for a duplicate What If scenario. The placeholder is the original scenario name.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "نسخة من %@"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ (Kopie)"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ Copy"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copia de %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copie de %@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cópia de %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Копия: %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@的副本"
+          }
+        }
+      }
+    },
     "%@ future planned expenses are hidden." : {
       "localizations" : {
         "ar" : {
@@ -1290,6 +1343,59 @@
         }
       }
     },
+    "%@: Min %@, Max %@, Scenario %@ (Actual Min %@, Actual Max %@, Actual Scenario %@)" : {
+      "comment" : "Line of a human-readable What If export. Arguments are category name, scenario minimum, maximum, amount, then actual minimum, maximum, amount.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: الحد الأدنى %@، الحد الأقصى %@، السيناريو %@ (الحد الأدنى الفعلي %@، الحد الأقصى الفعلي %@، السيناريو الفعلي %@)"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: Min. %@, Max. %@, Szenario %@ (tatsächliches Min. %@, tatsächliches Max. %@, tatsächliches Szenario %@)"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: Min %@, Max %@, Scenario %@ (Actual Min %@, Actual Max %@, Actual Scenario %@)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: mín. %@, máx. %@, escenario %@ (mín. real %@, máx. real %@, escenario real %@)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ : min. %@, max. %@, scénario %@ (min. réel %@, max. réel %@, scénario réel %@)"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: mín. %@, máx. %@, cenário %@ (mín. real %@, máx. real %@, cenário real %@)"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: мин. %@, макс. %@, сценарий %@ (фактический мин. %@, фактический макс. %@, фактический сценарий %@)"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@：最低 %@、最高 %@、情景 %@（实际最低 %@、实际最高 %@、实际情景 %@）"
+          }
+        }
+      }
+    },
     "%@↑" : {
       "localizations" : {
         "ar" : {
@@ -1634,12 +1740,6 @@
         "ru" : {
           "variations" : {
             "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld бюджет"
-                }
-              },
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
@@ -1650,6 +1750,12 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld бюджетов"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld бюджет"
                 }
               },
               "other" : {
@@ -1812,12 +1918,6 @@
         "ru" : {
           "variations" : {
             "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld совпадающий платёж"
-                }
-              },
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
@@ -1828,6 +1928,12 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld совпадающих платежей"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld совпадающий платёж"
                 }
               },
               "other" : {
@@ -2094,12 +2200,6 @@
         "ru" : {
           "variations" : {
             "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld запланированный расход"
-                }
-              },
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
@@ -2110,6 +2210,12 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld запланированных расходов"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld запланированный расход"
                 }
               },
               "other" : {
@@ -2179,6 +2285,59 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已选择 %lld 项"
+          }
+        }
+      }
+    },
+    "• %@: Min %@, Max %@, Scenario %@" : {
+      "comment" : "Label or line in the human-readable What If PDF export.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "• %@: الحد الأدنى %@، الحد الأقصى %@، السيناريو %@"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "• %@: Min. %@, Max. %@, Szenario %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "• %@: Min %@, Max %@, Scenario %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "• %@: mín. %@, máx. %@, escenario %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "• %@ : min. %@, max. %@, scénario %@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "• %@: mín. %@, máx. %@, cenário %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "• %@: мин. %@, макс. %@, сценарий %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "• %@：最低 %@、最高 %@、情景 %@"
           }
         }
       }
@@ -2321,112 +2480,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "$↓"
-          }
-        }
-      }
-    },
-    "%@ Copy" : {
-      "comment" : "Suggested name for a duplicate What If scenario. The placeholder is the original scenario name.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ Copy"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Копия: %@"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ (Kopie)"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Copia de %@"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Copie de %@"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cópia de %@"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@的副本"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "نسخة من %@"
-          }
-        }
-      }
-    },
-    "%@: Min %@, Max %@, Scenario %@ (Actual Min %@, Actual Max %@, Actual Scenario %@)" : {
-      "comment" : "Line of a human-readable What If export. Arguments are category name, scenario minimum, maximum, amount, then actual minimum, maximum, amount.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@: Min %@, Max %@, Scenario %@ (Actual Min %@, Actual Max %@, Actual Scenario %@)"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@: мин. %@, макс. %@, сценарий %@ (фактический мин. %@, фактический макс. %@, фактический сценарий %@)"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@: Min. %@, Max. %@, Szenario %@ (tatsächliches Min. %@, tatsächliches Max. %@, tatsächliches Szenario %@)"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@: mín. %@, máx. %@, escenario %@ (mín. real %@, máx. real %@, escenario real %@)"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ : min. %@, max. %@, scénario %@ (min. réel %@, max. réel %@, scénario réel %@)"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@: mín. %@, máx. %@, cenário %@ (mín. real %@, máx. real %@, cenário real %@)"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@：最低 %@、最高 %@、情景 %@（实际最低 %@、实际最高 %@、实际情景 %@）"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@: الحد الأدنى %@، الحد الأقصى %@، السيناريو %@ (الحد الأدنى الفعلي %@، الحد الأقصى الفعلي %@، السيناريو الفعلي %@)"
           }
         }
       }
@@ -3512,22 +3565,22 @@
     "A device passcode is not set. Set a passcode in Settings to use app lock." : {
       "comment" : "Biometric authentication error shown in Offshore.",
       "localizations" : {
-        "en" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A device passcode is not set. Set a passcode in Settings to use app lock."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "На устройстве не установлен код-пароль. Установите его в настройках, чтобы включить блокировку приложения."
+            "value" : "لم يُعيَّن رمز دخول للجهاز. عيّن رمزًا في الإعدادات لاستخدام قفل التطبيق."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Auf dem Gerät ist kein Code eingerichtet. Lege in den Einstellungen einen Code fest, um die App-Sperre zu verwenden."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A device passcode is not set. Set a passcode in Settings to use app lock."
           }
         },
         "es" : {
@@ -3548,16 +3601,16 @@
             "value" : "O dispositivo não tem código de acesso. Configure um código em Ajustes para bloquear o app."
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На устройстве не установлен код-пароль. Установите его в настройках, чтобы включить блокировку приложения."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "设备未设置密码。请在“设置”中设置密码，以使用应用锁。"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "لم يُعيَّن رمز دخول للجهاز. عيّن رمزًا في الإعدادات لاستخدام قفل التطبيق."
           }
         }
       }
@@ -5965,22 +6018,22 @@
     "Actual Savings: %@" : {
       "comment" : "Label and value in a human-readable What If export.",
       "localizations" : {
-        "en" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Actual Savings: %@"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Фактические накопления: %@"
+            "value" : "المدخرات الفعلية: %@"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tatsächliche Ersparnisse: %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Actual Savings: %@"
           }
         },
         "es" : {
@@ -6001,16 +6054,16 @@
             "value" : "Poupança real: %@"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Фактические накопления: %@"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "实际储蓄：%@"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "المدخرات الفعلية: %@"
           }
         }
       }
@@ -9111,22 +9164,22 @@
     "Amount can't exceed the planned amount." : {
       "comment" : "Inline validation in the planned expense form.",
       "localizations" : {
-        "en" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Amount can't exceed the planned amount."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Сумма не может превышать плановую."
+            "value" : "لا يمكن أن يتجاوز المبلغ القيمة المخططة."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Der Betrag darf den geplanten Betrag nicht überschreiten."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Amount can't exceed the planned amount."
           }
         },
         "es" : {
@@ -9147,16 +9200,16 @@
             "value" : "O valor não pode exceder o valor planejado."
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сумма не может превышать плановую."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "金额不能超过计划金额。"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "لا يمكن أن يتجاوز المبلغ القيمة المخططة."
           }
         }
       }
@@ -9210,22 +9263,22 @@
     "Amount must be 0 or greater." : {
       "comment" : "Inline validation in the planned expense form.",
       "localizations" : {
-        "en" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Amount must be 0 or greater."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Сумма должна быть не меньше нуля."
+            "value" : "يجب أن يكون المبلغ 0 أو أكثر."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Der Betrag muss mindestens 0 sein."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Amount must be 0 or greater."
           }
         },
         "es" : {
@@ -9246,16 +9299,16 @@
             "value" : "O valor deve ser igual ou superior a 0."
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сумма должна быть не меньше нуля."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "金额必须大于或等于 0。"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "يجب أن يكون المبلغ 0 أو أكثر."
           }
         }
       }
@@ -9911,22 +9964,22 @@
     "An expense that repeats daily." : {
       "comment" : "Helper text for a preset recurrence in its form.",
       "localizations" : {
-        "en" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "An expense that repeats daily."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Расход повторяется каждый день."
+            "value" : "مصروف يتكرر كل يوم."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Eine Ausgabe, die sich täglich wiederholt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An expense that repeats daily."
           }
         },
         "es" : {
@@ -9947,16 +10000,16 @@
             "value" : "Uma despesa que se repete diariamente."
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Расход повторяется каждый день."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "每天重复的支出。"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "مصروف يتكرر كل يوم."
           }
         }
       }
@@ -9964,22 +10017,22 @@
     "An expense that repeats on the %@ of every month." : {
       "comment" : "Helper text for a preset recurrence in its form.",
       "localizations" : {
-        "en" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "An expense that repeats on the %@ of every month."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Расход повторяется раз в месяц. День месяца: %@."
+            "value" : "مصروف يتكرر في اليوم %@ من كل شهر."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Eine Ausgabe, die sich am %@ Tag jedes Monats wiederholt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An expense that repeats on the %@ of every month."
           }
         },
         "es" : {
@@ -10000,16 +10053,16 @@
             "value" : "Uma despesa que se repete no dia %@ de cada mês."
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Расход повторяется раз в месяц. День месяца: %@."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "每月第 %@ 天重复的支出。"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "مصروف يتكرر في اليوم %@ من كل شهر."
           }
         }
       }
@@ -10017,22 +10070,22 @@
     "An expense that repeats on the last day of every month." : {
       "comment" : "Helper text for a preset recurrence in its form.",
       "localizations" : {
-        "en" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "An expense that repeats on the last day of every month."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Расход повторяется в последний день каждого месяца."
+            "value" : "مصروف يتكرر في آخر يوم من كل شهر."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Eine Ausgabe, die sich am letzten Tag jedes Monats wiederholt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An expense that repeats on the last day of every month."
           }
         },
         "es" : {
@@ -10053,16 +10106,16 @@
             "value" : "Uma despesa que se repete no último dia de cada mês."
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Расход повторяется в последний день каждого месяца."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "每月最后一天重复的支出。"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "مصروف يتكرر في آخر يوم من كل شهر."
           }
         }
       }
@@ -10070,22 +10123,22 @@
     "An expense that repeats weekly on %@." : {
       "comment" : "Helper text for a preset recurrence in its form.",
       "localizations" : {
-        "en" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "An expense that repeats weekly on %@."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Расход повторяется раз в неделю. День недели: %@."
+            "value" : "مصروف يتكرر أسبوعيًا يوم %@."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Eine Ausgabe, die sich wöchentlich am %@ wiederholt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An expense that repeats weekly on %@."
           }
         },
         "es" : {
@@ -10106,16 +10159,16 @@
             "value" : "Uma despesa que se repete toda semana, em %@."
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Расход повторяется раз в неделю. День недели: %@."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "每周在%@重复的支出。"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "مصروف يتكرر أسبوعيًا يوم %@."
           }
         }
       }
@@ -10123,22 +10176,22 @@
     "An expense that repeats yearly on %@ %@." : {
       "comment" : "Helper text for a preset recurrence in its form.",
       "localizations" : {
-        "en" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "An expense that repeats yearly on %@ %@."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Расход повторяется раз в год. Дата: %2$@ (%1$@)."
+            "value" : "مصروف يتكرر كل عام في %2$@ %1$@."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Eine Ausgabe, die sich jährlich am %2$@ %1$@ wiederholt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An expense that repeats yearly on %@ %@."
           }
         },
         "es" : {
@@ -10159,16 +10212,16 @@
             "value" : "Uma despesa que se repete todo ano, em %2$@ de %1$@."
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Расход повторяется раз в год. Дата: %2$@ (%1$@)."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "每年在%1$@%2$@重复的支出。"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "مصروف يتكرر كل عام في %2$@ %1$@."
           }
         }
       }
@@ -11034,112 +11087,6 @@
         }
       }
     },
-    "appShortcut.forecastSavings.shortTitle" : {
-      "comment" : "Shortcuts gallery tile title. Keep it short enough for two lines.",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "توقع المدخرات"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sparprognose"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Forecast Savings"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pronóstico de ahorros"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Prévision d’épargne"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Previsão de economia"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Прогноз накопл."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "储蓄预测"
-          }
-        }
-      }
-    },
-    "appShortcut.safeSpend.shortTitle" : {
-      "comment" : "Shortcuts gallery tile title. Keep it short enough for two lines.",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "الإنفاق الآمن اليوم"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sicher heute ausgeben"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Safe Spend Today"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gasto seguro de hoy"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dépense sûre aujourd’hui"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gasto seguro de hoje"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Можно тратить"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "今日安全支出"
-          }
-        }
-      }
-    },
     "Apply a preset when you save it or from a budget’s Manage Presets screen. Offshore generates planned expenses for occurrences inside that budget’s dates when its default card is linked. Archive a preset in Manage Presets to keep it out of new selections while retaining generated history. Unlinking it from a budget has a separate effect: it removes that budget’s generated rows for the preset, including any with recorded actual amounts." : {
       "localizations" : {
         "ar" : {
@@ -11368,6 +11315,112 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "批准该月的一笔交易即可纳入此预算。"
+          }
+        }
+      }
+    },
+    "appShortcut.forecastSavings.shortTitle" : {
+      "comment" : "Shortcuts gallery tile title. Keep it short enough for two lines.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "توقع المدخرات"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sparprognose"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forecast Savings"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pronóstico de ahorros"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prévision d’épargne"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Previsão de economia"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Прогноз накопл."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "储蓄预测"
+          }
+        }
+      }
+    },
+    "appShortcut.safeSpend.shortTitle" : {
+      "comment" : "Shortcuts gallery tile title. Keep it short enough for two lines.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الإنفاق الآمن اليوم"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sicher heute ausgeben"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Safe Spend Today"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gasto seguro de hoy"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dépense sûre aujourd’hui"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gasto seguro de hoje"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Можно тратить"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今日安全支出"
           }
         }
       }
@@ -12133,22 +12186,22 @@
     "Authentication context became invalid. Please try again." : {
       "comment" : "Biometric authentication error shown in Offshore.",
       "localizations" : {
-        "en" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Authentication context became invalid. Please try again."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Сеанс проверки личности завершён. Повторите попытку."
+            "value" : "لم تعد جلسة المصادقة صالحة. حاول مرة أخرى."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Die Authentifizierungssitzung ist ungültig geworden. Versuche es erneut."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Authentication context became invalid. Please try again."
           }
         },
         "es" : {
@@ -12169,16 +12222,16 @@
             "value" : "A sessão de autenticação deixou de ser válida. Tente novamente."
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сеанс проверки личности завершён. Повторите попытку."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "认证会话已失效，请重试。"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "لم تعد جلسة المصادقة صالحة. حاول مرة أخرى."
           }
         }
       }
@@ -12186,22 +12239,22 @@
     "Authentication failed. Please try again." : {
       "comment" : "Biometric authentication error shown in Offshore.",
       "localizations" : {
-        "en" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Authentication failed. Please try again."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Не удалось подтвердить личность. Повторите попытку."
+            "value" : "فشلت المصادقة. حاول مرة أخرى."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Die Authentifizierung ist fehlgeschlagen. Versuche es erneut."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Authentication failed. Please try again."
           }
         },
         "es" : {
@@ -12222,16 +12275,16 @@
             "value" : "Falha na autenticação. Tente novamente."
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось подтвердить личность. Повторите попытку."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "认证失败，请重试。"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "فشلت المصادقة. حاول مرة أخرى."
           }
         }
       }
@@ -12239,22 +12292,22 @@
     "Authentication was canceled." : {
       "comment" : "Biometric authentication error shown in Offshore.",
       "localizations" : {
-        "en" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Authentication was canceled."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Проверка личности отменена."
+            "value" : "أُلغيت المصادقة."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Die Authentifizierung wurde abgebrochen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Authentication was canceled."
           }
         },
         "es" : {
@@ -12275,16 +12328,16 @@
             "value" : "A autenticação foi cancelada."
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проверка личности отменена."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "认证已取消。"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "أُلغيت المصادقة."
           }
         }
       }
@@ -13680,22 +13733,22 @@
     "Biometrics" : {
       "comment" : "Name of the biometric authentication method when a specific brand cannot be identified.",
       "localizations" : {
-        "en" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Biometrics"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Биометрия"
+            "value" : "المصادقة البيومترية"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Biometrische Authentifizierung"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Biometrics"
           }
         },
         "es" : {
@@ -13716,16 +13769,16 @@
             "value" : "Autenticação biométrica"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Биометрия"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "生物识别"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "المصادقة البيومترية"
           }
         }
       }
@@ -17092,6 +17145,7 @@
       }
     },
     "Bundle" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -32233,22 +32287,22 @@
     "Current Month" : {
       "comment" : "Title of a date range preset in the calendar quick range menu.",
       "localizations" : {
-        "en" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Current Month"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Текущий месяц"
+            "value" : "الشهر الحالي"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aktueller Monat"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Current Month"
           }
         },
         "es" : {
@@ -32269,16 +32323,16 @@
             "value" : "Mês atual"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Текущий месяц"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "本月"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "الشهر الحالي"
           }
         }
       }
@@ -32339,22 +32393,22 @@
     "Current Quarter" : {
       "comment" : "Title of a date range preset in the calendar quick range menu.",
       "localizations" : {
-        "en" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Current Quarter"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Текущий квартал"
+            "value" : "الربع الحالي"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aktuelles Quartal"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Current Quarter"
           }
         },
         "es" : {
@@ -32375,21 +32429,22 @@
             "value" : "Trimestre atual"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Текущий квартал"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "本季度"
           }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "الربع الحالي"
-          }
         }
       }
     },
     "Current Session" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -32538,22 +32593,22 @@
     "Current Week" : {
       "comment" : "Title of a date range preset in the calendar quick range menu.",
       "localizations" : {
-        "en" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Current Week"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Текущая неделя"
+            "value" : "الأسبوع الحالي"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aktuelle Woche"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Current Week"
           }
         },
         "es" : {
@@ -32574,16 +32629,16 @@
             "value" : "Semana atual"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Текущая неделя"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "本周"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "الأسبوع الحالي"
           }
         }
       }
@@ -32591,22 +32646,22 @@
     "Current Year" : {
       "comment" : "Title of a date range preset in the calendar quick range menu.",
       "localizations" : {
-        "en" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Current Year"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Текущий год"
+            "value" : "العام الحالي"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aktuelles Jahr"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Current Year"
           }
         },
         "es" : {
@@ -32627,16 +32682,16 @@
             "value" : "Ano atual"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Текущий год"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "今年"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "العام الحالي"
           }
         }
       }
@@ -33893,6 +33948,7 @@
       }
     },
     "Debug" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -34697,22 +34753,22 @@
     "Delete Income" : {
       "comment" : "Title of the keyboard delete picker for income.",
       "localizations" : {
-        "en" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Delete Income"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Удалить доход"
+            "value" : "حذف دخل"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Einkommen löschen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete Income"
           }
         },
         "es" : {
@@ -34733,16 +34789,16 @@
             "value" : "Excluir renda"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удалить доход"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "删除收入"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "حذف دخل"
           }
         }
       }
@@ -35728,6 +35784,7 @@
       }
     },
     "Displayed Store" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -37107,22 +37164,22 @@
     "Edit Savings Entry" : {
       "comment" : "Navigation title of the savings entry form.",
       "localizations" : {
-        "en" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Edit Savings Entry"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Изменить запись о накоплениях"
+            "value" : "تعديل قيد المدخرات"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Spareintrag bearbeiten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit Savings Entry"
           }
         },
         "es" : {
@@ -37143,16 +37200,16 @@
             "value" : "Editar lançamento de poupança"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Изменить запись о накоплениях"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "编辑储蓄记录"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "تعديل قيد المدخرات"
           }
         }
       }
@@ -38331,22 +38388,22 @@
     "Enter a planned amount first." : {
       "comment" : "Inline validation in the planned expense form.",
       "localizations" : {
-        "en" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Enter a planned amount first."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Сначала введите плановую сумму."
+            "value" : "أدخل المبلغ المخطط أولًا."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gib zuerst einen geplanten Betrag ein."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter a planned amount first."
           }
         },
         "es" : {
@@ -38367,16 +38424,16 @@
             "value" : "Insira primeiro um valor planejado."
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сначала введите плановую сумму."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "请先输入计划金额。"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "أدخل المبلغ المخطط أولًا."
           }
         }
       }
@@ -38760,22 +38817,22 @@
     "Entered Actual Income: %@" : {
       "comment" : "Label and value in a human-readable What If export.",
       "localizations" : {
-        "en" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Entered Actual Income: %@"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Введённый фактический доход: %@"
+            "value" : "الدخل الفعلي المُدخل: %@"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Erfasstes tatsächliches Einkommen: %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entered Actual Income: %@"
           }
         },
         "es" : {
@@ -38796,16 +38853,16 @@
             "value" : "Renda real informada: %@"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Введённый фактический доход: %@"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "已输入的实际收入：%@"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "الدخل الفعلي المُدخل: %@"
           }
         }
       }
@@ -38813,22 +38870,22 @@
     "Entered Planned Income: %@" : {
       "comment" : "Label and value in a human-readable What If export.",
       "localizations" : {
-        "en" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Entered Planned Income: %@"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Введённый запланированный доход: %@"
+            "value" : "الدخل المخطط المُدخل: %@"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Erfasstes geplantes Einkommen: %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entered Planned Income: %@"
           }
         },
         "es" : {
@@ -38849,16 +38906,16 @@
             "value" : "Renda planejada informada: %@"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Введённый запланированный доход: %@"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "已输入的计划收入：%@"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "الدخل المخطط المُدخل: %@"
           }
         }
       }
@@ -40371,22 +40428,22 @@
     "Expense Offset" : {
       "comment" : "Type of savings transaction shown when editing a savings entry.",
       "localizations" : {
-        "en" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Expense Offset"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Покрытие из накоплений"
+            "value" : "تعويض مصروف"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ausgabenausgleich"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Expense Offset"
           }
         },
         "es" : {
@@ -40407,16 +40464,16 @@
             "value" : "Compensação de despesa"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Покрытие из накоплений"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "支出抵消"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "تعويض مصروف"
           }
         }
       }
@@ -41715,22 +41772,22 @@
     "Face ID / Touch ID is not available on this device." : {
       "comment" : "Biometric authentication error shown in Offshore.",
       "localizations" : {
-        "en" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Face ID / Touch ID is not available on this device."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Face ID или Touch ID недоступны на этом устройстве."
+            "value" : "‏Face ID أو Touch ID غير متاح على هذا الجهاز."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Face ID oder Touch ID ist auf diesem Gerät nicht verfügbar."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Face ID / Touch ID is not available on this device."
           }
         },
         "es" : {
@@ -41751,16 +41808,16 @@
             "value" : "O Face ID ou Touch ID não está disponível neste dispositivo."
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Face ID или Touch ID недоступны на этом устройстве."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "此设备无法使用面容 ID 或触控 ID。"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "‏Face ID أو Touch ID غير متاح على هذا الجهاز."
           }
         }
       }
@@ -41768,22 +41825,22 @@
     "Face ID / Touch ID is not set up. Enroll in Settings to use app lock." : {
       "comment" : "Biometric authentication error shown in Offshore.",
       "localizations" : {
-        "en" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Face ID / Touch ID is not set up. Enroll in Settings to use app lock."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Face ID или Touch ID не настроены. Чтобы включить блокировку приложения, настройте их в настройках устройства."
+            "value" : "لم يُعَدّ Face ID أو Touch ID. أكمِل إعداده في الإعدادات لاستخدام قفل التطبيق."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Face ID oder Touch ID ist nicht eingerichtet. Richte es in den Einstellungen ein, um die App-Sperre zu verwenden."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Face ID / Touch ID is not set up. Enroll in Settings to use app lock."
           }
         },
         "es" : {
@@ -41804,16 +41861,16 @@
             "value" : "O Face ID ou Touch ID não está configurado. Configure-o em Ajustes para bloquear o app."
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Face ID или Touch ID не настроены. Чтобы включить блокировку приложения, настройте их в настройках устройства."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "尚未设置面容 ID 或触控 ID。请在“设置”中完成设置，以使用应用锁。"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "لم يُعَدّ Face ID أو Touch ID. أكمِل إعداده في الإعدادات لاستخدام قفل التطبيق."
           }
         }
       }
@@ -41821,22 +41878,22 @@
     "Face ID / Touch ID is temporarily locked. Use your device passcode to unlock it." : {
       "comment" : "Biometric authentication error shown in Offshore.",
       "localizations" : {
-        "en" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Face ID / Touch ID is temporarily locked. Use your device passcode to unlock it."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Face ID или Touch ID временно заблокированы. Используйте код-пароль устройства, чтобы их разблокировать."
+            "value" : "‏Face ID أو Touch ID مقفل مؤقتًا. استخدم رمز دخول جهازك لإلغاء القفل."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Face ID oder Touch ID ist vorübergehend gesperrt. Verwende zum Entsperren den Gerätecode."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Face ID / Touch ID is temporarily locked. Use your device passcode to unlock it."
           }
         },
         "es" : {
@@ -41857,16 +41914,16 @@
             "value" : "O Face ID ou Touch ID está bloqueado temporariamente. Use o código do dispositivo para desbloqueá-lo."
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Face ID или Touch ID временно заблокированы. Используйте код-пароль устройства, чтобы их разблокировать."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "面容 ID 或触控 ID 暂时锁定。请用设备密码解锁。"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "‏Face ID أو Touch ID مقفل مؤقتًا. استخدم رمز دخول جهازك لإلغاء القفل."
           }
         }
       }
@@ -41874,22 +41931,22 @@
     "Face ID or Touch ID is not available on this device." : {
       "comment" : "Fallback error in the biometric lock settings.",
       "localizations" : {
-        "en" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Face ID or Touch ID is not available on this device."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "На этом устройстве нельзя использовать Face ID или Touch ID."
+            "value" : "لا يمكن استخدام Face ID أو Touch ID على هذا الجهاز."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dieses Gerät unterstützt weder Face ID noch Touch ID."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Face ID or Touch ID is not available on this device."
           }
         },
         "es" : {
@@ -41910,21 +41967,22 @@
             "value" : "Este dispositivo não permite usar o Face ID nem o Touch ID."
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На этом устройстве нельзя использовать Face ID или Touch ID."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "此设备不支持面容 ID 或触控 ID。"
           }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "لا يمكن استخدام Face ID أو Touch ID على هذا الجهاز."
-          }
         }
       }
     },
     "Failed: %@" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -43816,22 +43874,22 @@
     "Generated: %@" : {
       "comment" : "Label or line in the human-readable What If PDF export.",
       "localizations" : {
-        "en" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Generated: %@"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Создано: %@"
+            "value" : "تاريخ الإنشاء: %@"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Erstellt: %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Generated: %@"
           }
         },
         "es" : {
@@ -43852,16 +43910,16 @@
             "value" : "Gerado em: %@"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Создано: %@"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "生成时间：%@"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "تاريخ الإنشاء: %@"
           }
         }
       }
@@ -56717,22 +56775,22 @@
     "Last 30 Days" : {
       "comment" : "Title of a date range preset in the calendar quick range menu.",
       "localizations" : {
-        "en" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Last 30 Days"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Последние 30 дней"
+            "value" : "آخر 30 يومًا"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Letzte 30 Tage"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Last 30 Days"
           }
         },
         "es" : {
@@ -56753,16 +56811,16 @@
             "value" : "Últimos 30 dias"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Последние 30 дней"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "过去 30 天"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "آخر 30 يومًا"
           }
         }
       }
@@ -56917,22 +56975,22 @@
     "Last Month" : {
       "comment" : "Title of a date range preset in the calendar quick range menu.",
       "localizations" : {
-        "en" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Last Month"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Прошлый месяц"
+            "value" : "الشهر الماضي"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Letzter Monat"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Last Month"
           }
         },
         "es" : {
@@ -56953,16 +57011,16 @@
             "value" : "Mês passado"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Прошлый месяц"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "上个月"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "الشهر الماضي"
           }
         }
       }
@@ -56970,22 +57028,22 @@
     "Last Quarter" : {
       "comment" : "Title of a date range preset in the calendar quick range menu.",
       "localizations" : {
-        "en" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Last Quarter"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Прошлый квартал"
+            "value" : "الربع الماضي"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Letztes Quartal"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Last Quarter"
           }
         },
         "es" : {
@@ -57006,16 +57064,16 @@
             "value" : "Trimestre passado"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Прошлый квартал"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "上季度"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "الربع الماضي"
           }
         }
       }
@@ -57023,22 +57081,22 @@
     "Last Week" : {
       "comment" : "Title of a date range preset in the calendar quick range menu.",
       "localizations" : {
-        "en" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Last Week"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Прошлая неделя"
+            "value" : "الأسبوع الماضي"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Letzte Woche"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Last Week"
           }
         },
         "es" : {
@@ -57059,16 +57117,16 @@
             "value" : "Semana passada"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Прошлая неделя"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "上周"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "الأسبوع الماضي"
           }
         }
       }
@@ -57076,22 +57134,22 @@
     "Last Year" : {
       "comment" : "Title of a date range preset in the calendar quick range menu.",
       "localizations" : {
-        "en" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Last Year"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Прошлый год"
+            "value" : "العام الماضي"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Letztes Jahr"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Last Year"
           }
         },
         "es" : {
@@ -57112,21 +57170,22 @@
             "value" : "Ano passado"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Прошлый год"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "去年"
           }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "العام الماضي"
-          }
         }
       }
     },
     "Launch Log" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -57405,22 +57464,22 @@
     "Legacy setup: Split and Offset are both present." : {
       "comment" : "Short expense form summary for a reconciliation split or offset. The placeholders are the formatted amount and the user’s reconciliation account name.",
       "localizations" : {
-        "en" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Legacy setup: Split and Offset are both present."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Старая настройка: одновременно указаны разделение и зачёт."
+            "value" : "إعداد سابق: يوجد تقسيم وتعويض معًا."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Frühere Einstellung: Aufteilung und Verrechnung sind beide vorhanden."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Legacy setup: Split and Offset are both present."
           }
         },
         "es" : {
@@ -57441,16 +57500,16 @@
             "value" : "Configuração anterior: há uma divisão e uma compensação."
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Старая настройка: одновременно указаны разделение и зачёт."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "旧版设置：同时存在拆分和抵消。"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "إعداد سابق: يوجد تقسيم وتعويض معًا."
           }
         }
       }
@@ -58356,6 +58415,7 @@
       }
     },
     "Log Contents" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -58448,6 +58508,7 @@
       }
     },
     "Log storage error: %@" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -59289,22 +59350,22 @@
     "Manual" : {
       "comment" : "Type of savings transaction shown when editing a savings entry.",
       "localizations" : {
-        "en" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Manual"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Вручную"
+            "value" : "يدوي"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Manuell"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Manual"
           }
         },
         "es" : {
@@ -59325,16 +59386,16 @@
             "value" : "Lançamento manual"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вручную"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "手动"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "يدوي"
           }
         }
       }
@@ -59342,22 +59403,22 @@
     "Manual Adjustment" : {
       "comment" : "Type of savings transaction shown in the savings activity list.",
       "localizations" : {
-        "en" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Manual Adjustment"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ручная корректировка"
+            "value" : "تعديل يدوي"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Manuelle Korrektur"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Manual Adjustment"
           }
         },
         "es" : {
@@ -59378,16 +59439,16 @@
             "value" : "Ajuste manual"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ручная корректировка"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "手动调整"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "تعديل يدوي"
           }
         }
       }
@@ -60284,6 +60345,7 @@
       }
     },
     "Mode" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -61446,6 +61508,7 @@
       }
     },
     "Near" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -62702,22 +62765,22 @@
     "Next 30 Days" : {
       "comment" : "Title of a date range preset in the calendar quick range menu.",
       "localizations" : {
-        "en" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Next 30 Days"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Следующие 30 дней"
+            "value" : "الأيام الثلاثون القادمة"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nächste 30 Tage"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next 30 Days"
           }
         },
         "es" : {
@@ -62738,16 +62801,16 @@
             "value" : "Próximos 30 dias"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Следующие 30 дней"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "未来 30 天"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "الأيام الثلاثون القادمة"
           }
         }
       }
@@ -63045,22 +63108,22 @@
     "Next Quarter" : {
       "comment" : "Title of a date range preset in the calendar quick range menu.",
       "localizations" : {
-        "en" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Next Quarter"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Следующий квартал"
+            "value" : "الربع القادم"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nächstes Quartal"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next Quarter"
           }
         },
         "es" : {
@@ -63081,16 +63144,16 @@
             "value" : "Próximo trimestre"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Следующий квартал"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "下季度"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "الربع القادم"
           }
         }
       }
@@ -63098,22 +63161,22 @@
     "Next Week" : {
       "comment" : "Title of a date range preset in the calendar quick range menu.",
       "localizations" : {
-        "en" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Next Week"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Следующая неделя"
+            "value" : "الأسبوع القادم"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nächste Woche"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next Week"
           }
         },
         "es" : {
@@ -63134,16 +63197,16 @@
             "value" : "Próxima semana"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Следующая неделя"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "下周"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "الأسبوع القادم"
           }
         }
       }
@@ -63151,22 +63214,22 @@
     "Next Year" : {
       "comment" : "Title of a date range preset in the calendar quick range menu.",
       "localizations" : {
-        "en" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Next Year"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Следующий год"
+            "value" : "العام القادم"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nächstes Jahr"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next Year"
           }
         },
         "es" : {
@@ -63187,16 +63250,16 @@
             "value" : "Próximo ano"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Следующий год"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "明年"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "العام القادم"
           }
         }
       }
@@ -64246,22 +64309,22 @@
     "No expenses match the selected categories in this date range." : {
       "comment" : "Empty state message in the card activity list.",
       "localizations" : {
-        "en" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No expenses match the selected categories in this date range."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "За выбранный период нет расходов в этих категориях."
+            "value" : "لا توجد مصروفات في الفئات المحددة ضمن هذه الفترة."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Im gewählten Zeitraum gibt es keine Ausgaben in den ausgewählten Kategorien."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No expenses match the selected categories in this date range."
           }
         },
         "es" : {
@@ -64282,16 +64345,16 @@
             "value" : "Não há despesas nas categorias selecionadas neste período."
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "За выбранный период нет расходов в этих категориях."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "此日期范围内没有属于所选类别的支出。"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "لا توجد مصروفات في الفئات المحددة ضمن هذه الفترة."
           }
         }
       }
@@ -64299,22 +64362,22 @@
     "No expenses match the selected category in this date range." : {
       "comment" : "Empty state message in the card activity list.",
       "localizations" : {
-        "en" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No expenses match the selected category in this date range."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "За выбранный период нет расходов в этой категории."
+            "value" : "لا توجد مصروفات في الفئة المحددة ضمن هذه الفترة."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Im gewählten Zeitraum gibt es keine Ausgaben in der ausgewählten Kategorie."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No expenses match the selected category in this date range."
           }
         },
         "es" : {
@@ -64335,16 +64398,16 @@
             "value" : "Não há despesas na categoria selecionada neste período."
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "За выбранный период нет расходов в этой категории."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "此日期范围内没有属于所选类别的支出。"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "لا توجد مصروفات في الفئة المحددة ضمن هذه الفترة."
           }
         }
       }
@@ -64448,22 +64511,22 @@
     "No expenses yet for this date range." : {
       "comment" : "Empty state message in the card activity list.",
       "localizations" : {
-        "en" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No expenses yet for this date range."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "За выбранный период пока нет расходов."
+            "value" : "لا توجد مصروفات في هذه الفترة حتى الآن."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "In diesem Zeitraum gibt es noch keine Ausgaben."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No expenses yet for this date range."
           }
         },
         "es" : {
@@ -64484,16 +64547,16 @@
             "value" : "Ainda não há despesas neste período."
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "За выбранный период пока нет расходов."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "此日期范围内暂无支出。"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "لا توجد مصروفات في هذه الفترة حتى الآن."
           }
         }
       }
@@ -64970,22 +65033,22 @@
     "No ledger entries match the selected categories in this date range." : {
       "comment" : "Empty state message in the reconciliation account activity list.",
       "localizations" : {
-        "en" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No ledger entries match the selected categories in this date range."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "За выбранный период нет операций в этих категориях."
+            "value" : "لا توجد قيود في الفئات المحددة ضمن هذه الفترة."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Im gewählten Zeitraum gibt es keine Bucheinträge in den ausgewählten Kategorien."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No ledger entries match the selected categories in this date range."
           }
         },
         "es" : {
@@ -65006,16 +65069,16 @@
             "value" : "Não há lançamentos nas categorias selecionadas neste período."
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "За выбранный период нет операций в этих категориях."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "此日期范围内没有属于所选类别的账目。"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "لا توجد قيود في الفئات المحددة ضمن هذه الفترة."
           }
         }
       }
@@ -65023,22 +65086,22 @@
     "No ledger entries match the selected category in this date range." : {
       "comment" : "Empty state message in the reconciliation account activity list.",
       "localizations" : {
-        "en" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No ledger entries match the selected category in this date range."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "За выбранный период нет операций в этой категории."
+            "value" : "لا توجد قيود في الفئة المحددة ضمن هذه الفترة."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Im gewählten Zeitraum gibt es keine Bucheinträge in der ausgewählten Kategorie."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No ledger entries match the selected category in this date range."
           }
         },
         "es" : {
@@ -65059,16 +65122,16 @@
             "value" : "Não há lançamentos na categoria selecionada neste período."
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "За выбранный период нет операций в этой категории."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "此日期范围内没有属于所选类别的账目。"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "لا توجد قيود في الفئة المحددة ضمن هذه الفترة."
           }
         }
       }
@@ -65076,22 +65139,22 @@
     "No ledger entries match your search and selected categories in this date range." : {
       "comment" : "Empty state message in the reconciliation account activity list.",
       "localizations" : {
-        "en" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No ledger entries match your search and selected categories in this date range."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "За выбранный период в этих категориях нет операций, соответствующих запросу."
+            "value" : "لا توجد قيود تطابق البحث والفئات المحددة ضمن هذه الفترة."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Im gewählten Zeitraum entsprechen keine Bucheinträge der Suche und den ausgewählten Kategorien."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No ledger entries match your search and selected categories in this date range."
           }
         },
         "es" : {
@@ -65112,16 +65175,16 @@
             "value" : "Nenhum lançamento corresponde à busca e às categorias selecionadas neste período."
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "За выбранный период в этих категориях нет операций, соответствующих запросу."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "此日期范围内没有符合搜索条件和所选类别的账目。"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "لا توجد قيود تطابق البحث والفئات المحددة ضمن هذه الفترة."
           }
         }
       }
@@ -65129,22 +65192,22 @@
     "No ledger entries match your search and selected category in this date range." : {
       "comment" : "Empty state message in the reconciliation account activity list.",
       "localizations" : {
-        "en" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No ledger entries match your search and selected category in this date range."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "За выбранный период в этой категории нет операций, соответствующих запросу."
+            "value" : "لا توجد قيود تطابق البحث والفئة المحددة ضمن هذه الفترة."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Im gewählten Zeitraum entsprechen keine Bucheinträge der Suche und der ausgewählten Kategorie."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No ledger entries match your search and selected category in this date range."
           }
         },
         "es" : {
@@ -65165,16 +65228,16 @@
             "value" : "Nenhum lançamento corresponde à busca e à categoria selecionada neste período."
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "За выбранный период в этой категории нет операций, соответствующих запросу."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "此日期范围内没有符合搜索条件和所选类别的账目。"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "لا توجد قيود تطابق البحث والفئة المحددة ضمن هذه الفترة."
           }
         }
       }
@@ -65182,22 +65245,22 @@
     "No ledger entries match your search in this date range." : {
       "comment" : "Empty state message in the reconciliation account activity list.",
       "localizations" : {
-        "en" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No ledger entries match your search in this date range."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "За выбранный период нет операций, соответствующих запросу."
+            "value" : "لا توجد قيود تطابق البحث ضمن هذه الفترة."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "In diesem Zeitraum entsprechen keine Bucheinträge der Suche."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No ledger entries match your search in this date range."
           }
         },
         "es" : {
@@ -65218,16 +65281,16 @@
             "value" : "Nenhum lançamento corresponde à busca neste período."
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "За выбранный период нет операций, соответствующих запросу."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "此日期范围内没有符合搜索条件的账目。"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "لا توجد قيود تطابق البحث ضمن هذه الفترة."
           }
         }
       }
@@ -65235,22 +65298,22 @@
     "No ledger entries match your search." : {
       "comment" : "Empty state message in the reconciliation account activity list.",
       "localizations" : {
-        "en" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No ledger entries match your search."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "По вашему запросу ничего не найдено."
+            "value" : "لا توجد قيود تطابق البحث."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Keine Bucheinträge entsprechen der Suche."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No ledger entries match your search."
           }
         },
         "es" : {
@@ -65271,16 +65334,16 @@
             "value" : "Nenhum lançamento corresponde à busca."
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "По вашему запросу ничего не найдено."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "没有符合搜索条件的账目。"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "لا توجد قيود تطابق البحث."
           }
         }
       }
@@ -65288,22 +65351,22 @@
     "No ledger entries yet for this date range." : {
       "comment" : "Empty state message in the reconciliation account activity list.",
       "localizations" : {
-        "en" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No ledger entries yet for this date range."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "За выбранный период пока нет операций."
+            "value" : "لا توجد قيود في هذه الفترة حتى الآن."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "In diesem Zeitraum gibt es noch keine Bucheinträge."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No ledger entries yet for this date range."
           }
         },
         "es" : {
@@ -65324,16 +65387,16 @@
             "value" : "Ainda não há lançamentos neste período."
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "За выбранный период пока нет операций."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "此日期范围内暂无账目。"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "لا توجد قيود في هذه الفترة حتى الآن."
           }
         }
       }
@@ -66211,6 +66274,7 @@
       }
     },
     "No saved startup logs are available." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -67202,6 +67266,7 @@
       }
     },
     "Normal Debug" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -67248,6 +67313,7 @@
       }
     },
     "Not applicable" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -67635,22 +67701,22 @@
     "Not set" : {
       "comment" : "Displayed when an optional What If amount has not been entered.",
       "localizations" : {
-        "en" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Not set"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Не задано"
+            "value" : "لم يُحدَّد"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nicht festgelegt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not set"
           }
         },
         "es" : {
@@ -67671,16 +67737,16 @@
             "value" : "Não definido"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не задано"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "未设置"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "لم يُحدَّد"
           }
         }
       }
@@ -69081,22 +69147,22 @@
     "Offset %@ from %@" : {
       "comment" : "Short expense form summary for a reconciliation split or offset. The placeholders are the formatted amount and the user’s reconciliation account name.",
       "localizations" : {
-        "en" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Offset %@ from %@"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Зачесть %1$@ со счёта %2$@"
+            "value" : "تعويض %1$@ من %2$@"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ von %2$@ verrechnen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Offset %@ from %@"
           }
         },
         "es" : {
@@ -69117,16 +69183,16 @@
             "value" : "Compensar %1$@ de %2$@"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Зачесть %1$@ со счёта %2$@"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "从 %2$@ 抵消 %1$@"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "تعويض %1$@ من %2$@"
           }
         }
       }
@@ -74894,22 +74960,22 @@
     "Outcome (Actual Income): %@" : {
       "comment" : "Label and value in a human-readable What If export.",
       "localizations" : {
-        "en" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Outcome (Actual Income): %@"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Итог по фактическому доходу: %@"
+            "value" : "النتيجة (الدخل الفعلي): %@"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ergebnis (tatsächliches Einkommen): %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Outcome (Actual Income): %@"
           }
         },
         "es" : {
@@ -74930,16 +74996,16 @@
             "value" : "Resultado (renda real): %@"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Итог по фактическому доходу: %@"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "结果（实际收入）：%@"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "النتيجة (الدخل الفعلي): %@"
           }
         }
       }
@@ -74947,22 +75013,22 @@
     "Outcome (Planned Income): %@" : {
       "comment" : "Label and value in a human-readable What If export.",
       "localizations" : {
-        "en" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Outcome (Planned Income): %@"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Итог по запланированному доходу: %@"
+            "value" : "النتيجة (الدخل المخطط): %@"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ergebnis (geplantes Einkommen): %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Outcome (Planned Income): %@"
           }
         },
         "es" : {
@@ -74983,16 +75049,16 @@
             "value" : "Resultado (renda planejada): %@"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Итог по запланированному доходу: %@"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "结果（计划收入）：%@"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "النتيجة (الدخل المخطط): %@"
           }
         }
       }
@@ -76241,22 +76307,22 @@
     "Period Close" : {
       "comment" : "Type of savings transaction shown when editing a savings entry.",
       "localizations" : {
-        "en" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Period Close"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Закрытие периода"
+            "value" : "إغلاق الفترة"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Periodenabschluss"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Period Close"
           }
         },
         "es" : {
@@ -76277,16 +76343,16 @@
             "value" : "Fechamento do período"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Закрытие периода"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "期间结算"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "إغلاق الفترة"
           }
         }
       }
@@ -79327,49 +79393,13 @@
     "preset.form.recurrence.dailyInterval" : {
       "comment" : "Preset form helper for a daily recurrence. The placeholder is the number of days between expenses.",
       "localizations" : {
-        "en" : {
+        "ar" : {
           "variations" : {
             "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "An expense that repeats every %lld day."
-                }
-              },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "An expense that repeats every %lld days."
-                }
-              }
-            }
-          }
-        },
-        "ru" : {
-          "variations" : {
-            "plural" : {
-              "few" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Расход повторяется раз в %lld дня."
-                }
-              },
-              "many" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Расход повторяется раз в %lld дней."
-                }
-              },
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Расход повторяется раз в %lld день."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Расход повторяется раз в %lld дня."
+                  "value" : "مصروف متكرر. الفاصل بالأيام: %lld."
                 }
               }
             }
@@ -79388,6 +79418,24 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "Eine Ausgabe, die sich alle %lld Tage wiederholt."
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "An expense that repeats every %lld day."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "An expense that repeats every %lld days."
                 }
               }
             }
@@ -79447,6 +79495,36 @@
             }
           }
         },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Расход повторяется раз в %lld дня."
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Расход повторяется раз в %lld дней."
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Расход повторяется раз в %lld день."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Расход повторяется раз в %lld дня."
+                }
+              }
+            }
+          }
+        },
         "zh-Hans" : {
           "variations" : {
             "plural" : {
@@ -79458,67 +79536,19 @@
               }
             }
           }
-        },
-        "ar" : {
-          "variations" : {
-            "plural" : {
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "مصروف متكرر. الفاصل بالأيام: %lld."
-                }
-              }
-            }
-          }
         }
       }
     },
     "preset.form.recurrence.monthlyInterval" : {
       "comment" : "Preset form helper for a monthly recurrence. The arguments are the ordinal day and the number of months.",
       "localizations" : {
-        "en" : {
+        "ar" : {
           "variations" : {
             "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "An expense that repeats on the %@ of every %lld month."
-                }
-              },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "An expense that repeats on the %@ of every %lld months."
-                }
-              }
-            }
-          }
-        },
-        "ru" : {
-          "variations" : {
-            "plural" : {
-              "few" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Расход повторяется раз в %2$lld месяца. День месяца: %1$@."
-                }
-              },
-              "many" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Расход повторяется раз в %2$lld месяцев. День месяца: %1$@."
-                }
-              },
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Расход повторяется раз в %2$lld месяц. День месяца: %1$@."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Расход повторяется раз в %2$lld месяца. День месяца: %1$@."
+                  "value" : "مصروف يتكرر في اليوم %1$@ من الشهر. الفاصل بالأشهر: %2$lld."
                 }
               }
             }
@@ -79537,6 +79567,24 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "Eine Ausgabe, die sich alle %2$lld Monate am %1$@ Tag des Monats wiederholt."
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "An expense that repeats on the %@ of every %lld month."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "An expense that repeats on the %@ of every %lld months."
                 }
               }
             }
@@ -79596,6 +79644,36 @@
             }
           }
         },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Расход повторяется раз в %2$lld месяца. День месяца: %1$@."
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Расход повторяется раз в %2$lld месяцев. День месяца: %1$@."
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Расход повторяется раз в %2$lld месяц. День месяца: %1$@."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Расход повторяется раз в %2$lld месяца. День месяца: %1$@."
+                }
+              }
+            }
+          }
+        },
         "zh-Hans" : {
           "variations" : {
             "plural" : {
@@ -79607,67 +79685,19 @@
               }
             }
           }
-        },
-        "ar" : {
-          "variations" : {
-            "plural" : {
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "مصروف يتكرر في اليوم %1$@ من الشهر. الفاصل بالأشهر: %2$lld."
-                }
-              }
-            }
-          }
         }
       }
     },
     "preset.form.recurrence.monthlyLastDayInterval" : {
       "comment" : "Preset form helper for a recurrence on the last day of a month. The placeholder is the number of months.",
       "localizations" : {
-        "en" : {
+        "ar" : {
           "variations" : {
             "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "An expense that repeats on the last day of every %lld month."
-                }
-              },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "An expense that repeats on the last day of every %lld months."
-                }
-              }
-            }
-          }
-        },
-        "ru" : {
-          "variations" : {
-            "plural" : {
-              "few" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Расход повторяется в последний день месяца раз в %lld месяца."
-                }
-              },
-              "many" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Расход повторяется в последний день месяца раз в %lld месяцев."
-                }
-              },
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Расход повторяется в последний день месяца раз в %lld месяц."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Расход повторяется в последний день месяца раз в %lld месяца."
+                  "value" : "مصروف يتكرر في آخر يوم من الشهر. الفاصل بالأشهر: %lld."
                 }
               }
             }
@@ -79686,6 +79716,24 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "Eine Ausgabe, die sich alle %lld Monate am letzten Tag des Monats wiederholt."
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "An expense that repeats on the last day of every %lld month."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "An expense that repeats on the last day of every %lld months."
                 }
               }
             }
@@ -79745,6 +79793,36 @@
             }
           }
         },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Расход повторяется в последний день месяца раз в %lld месяца."
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Расход повторяется в последний день месяца раз в %lld месяцев."
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Расход повторяется в последний день месяца раз в %lld месяц."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Расход повторяется в последний день месяца раз в %lld месяца."
+                }
+              }
+            }
+          }
+        },
         "zh-Hans" : {
           "variations" : {
             "plural" : {
@@ -79756,67 +79834,19 @@
               }
             }
           }
-        },
-        "ar" : {
-          "variations" : {
-            "plural" : {
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "مصروف يتكرر في آخر يوم من الشهر. الفاصل بالأشهر: %lld."
-                }
-              }
-            }
-          }
         }
       }
     },
     "preset.form.recurrence.weeklyInterval" : {
       "comment" : "Preset form helper for a weekly recurrence. The arguments are the number of weeks and weekday name.",
       "localizations" : {
-        "en" : {
+        "ar" : {
           "variations" : {
             "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "An expense that repeats every %lld week on %@."
-                }
-              },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "An expense that repeats every %lld weeks on %@."
-                }
-              }
-            }
-          }
-        },
-        "ru" : {
-          "variations" : {
-            "plural" : {
-              "few" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Расход повторяется раз в %1$lld недели. День недели: %2$@."
-                }
-              },
-              "many" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Расход повторяется раз в %1$lld недель. День недели: %2$@."
-                }
-              },
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Расход повторяется раз в %1$lld неделю. День недели: %2$@."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Расход повторяется раз в %1$lld недели. День недели: %2$@."
+                  "value" : "مصروف متكرر يوم %2$@. الفاصل بالأسابيع: %1$lld."
                 }
               }
             }
@@ -79835,6 +79865,24 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "Eine Ausgabe, die sich alle %1$lld Wochen am %2$@ wiederholt."
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "An expense that repeats every %lld week on %@."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "An expense that repeats every %lld weeks on %@."
                 }
               }
             }
@@ -79894,6 +79942,36 @@
             }
           }
         },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Расход повторяется раз в %1$lld недели. День недели: %2$@."
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Расход повторяется раз в %1$lld недель. День недели: %2$@."
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Расход повторяется раз в %1$lld неделю. День недели: %2$@."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Расход повторяется раз в %1$lld недели. День недели: %2$@."
+                }
+              }
+            }
+          }
+        },
         "zh-Hans" : {
           "variations" : {
             "plural" : {
@@ -79905,67 +79983,19 @@
               }
             }
           }
-        },
-        "ar" : {
-          "variations" : {
-            "plural" : {
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "مصروف متكرر يوم %2$@. الفاصل بالأسابيع: %1$lld."
-                }
-              }
-            }
-          }
         }
       }
     },
     "preset.form.recurrence.yearlyInterval" : {
       "comment" : "Preset form helper for a yearly recurrence. The arguments are the number of years, month name, and ordinal day.",
       "localizations" : {
-        "en" : {
+        "ar" : {
           "variations" : {
             "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "An expense that repeats every %lld year on %@ %@."
-                }
-              },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "An expense that repeats every %lld years on %@ %@."
-                }
-              }
-            }
-          }
-        },
-        "ru" : {
-          "variations" : {
-            "plural" : {
-              "few" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Расход повторяется раз в %1$lld года. Дата: %3$@ (%2$@)."
-                }
-              },
-              "many" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Расход повторяется раз в %1$lld лет. Дата: %3$@ (%2$@)."
-                }
-              },
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Расход повторяется раз в %1$lld год. Дата: %3$@ (%2$@)."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Расход повторяется раз в %1$lld года. Дата: %3$@ (%2$@)."
+                  "value" : "مصروف يتكرر في %3$@ %2$@. الفاصل بالسنوات: %1$lld."
                 }
               }
             }
@@ -79984,6 +80014,24 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "Eine Ausgabe, die sich alle %1$lld Jahre am %3$@ %2$@ wiederholt."
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "An expense that repeats every %lld year on %@ %@."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "An expense that repeats every %lld years on %@ %@."
                 }
               }
             }
@@ -80043,6 +80091,36 @@
             }
           }
         },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Расход повторяется раз в %1$lld года. Дата: %3$@ (%2$@)."
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Расход повторяется раз в %1$lld лет. Дата: %3$@ (%2$@)."
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Расход повторяется раз в %1$lld год. Дата: %3$@ (%2$@)."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Расход повторяется раз в %1$lld года. Дата: %3$@ (%2$@)."
+                }
+              }
+            }
+          }
+        },
         "zh-Hans" : {
           "variations" : {
             "plural" : {
@@ -80050,18 +80128,6 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "每 %1$lld 年在 %2$@%3$@ 重复一次的支出。"
-                }
-              }
-            }
-          }
-        },
-        "ar" : {
-          "variations" : {
-            "plural" : {
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "مصروف يتكرر في %3$@ %2$@. الفاصل بالسنوات: %1$lld."
                 }
               }
             }
@@ -80207,12 +80273,6 @@
         "ru" : {
           "variations" : {
             "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld связанный бюджет"
-                }
-              },
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
@@ -80223,6 +80283,12 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld связанных бюджетов"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld связанный бюджет"
                 }
               },
               "other" : {
@@ -82035,6 +82101,7 @@
       }
     },
     "Process" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -84131,22 +84198,22 @@
     "Reconciliation Settlement" : {
       "comment" : "Type of savings transaction shown when editing a savings entry.",
       "localizations" : {
-        "en" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Reconciliation Settlement"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Погашение по счёту сверки"
+            "value" : "سداد حساب التسوية"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ausgleich des Abstimmungskontos"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reconciliation Settlement"
           }
         },
         "es" : {
@@ -84167,16 +84234,16 @@
             "value" : "Liquidação de reconciliação"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Погашение по счёту сверки"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "对账结算"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "سداد حساب التسوية"
           }
         }
       }
@@ -85225,6 +85292,7 @@
       }
     },
     "Refresh" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -89901,6 +89969,7 @@
       }
     },
     "Saved Startup Logs" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -90676,22 +90745,22 @@
     "Scenario Actual Income: %@" : {
       "comment" : "Label and value in a human-readable What If export.",
       "localizations" : {
-        "en" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Scenario Actual Income: %@"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Фактический доход по сценарию: %@"
+            "value" : "الدخل الفعلي في السيناريو: %@"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tatsächliches Einkommen im Szenario: %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scenario Actual Income: %@"
           }
         },
         "es" : {
@@ -90712,16 +90781,16 @@
             "value" : "Renda real do cenário: %@"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Фактический доход по сценарию: %@"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "情景中的实际收入：%@"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "الدخل الفعلي في السيناريو: %@"
           }
         }
       }
@@ -90729,22 +90798,22 @@
     "Scenario Outcome: %@" : {
       "comment" : "Label or line in the human-readable What If PDF export.",
       "localizations" : {
-        "en" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Scenario Outcome: %@"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Итог по сценарию: %@"
+            "value" : "نتيجة السيناريو: %@"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Szenarioergebnis: %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scenario Outcome: %@"
           }
         },
         "es" : {
@@ -90765,16 +90834,16 @@
             "value" : "Resultado do cenário: %@"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Итог по сценарию: %@"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "情景结果：%@"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "نتيجة السيناريو: %@"
           }
         }
       }
@@ -90782,22 +90851,22 @@
     "Scenario Planned Income: %@" : {
       "comment" : "Label and value in a human-readable What If export.",
       "localizations" : {
-        "en" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Scenario Planned Income: %@"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Запланированный доход по сценарию: %@"
+            "value" : "الدخل المخطط في السيناريو: %@"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Geplantes Einkommen im Szenario: %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scenario Planned Income: %@"
           }
         },
         "es" : {
@@ -90818,16 +90887,16 @@
             "value" : "Renda planejada do cenário: %@"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запланированный доход по сценарию: %@"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "情景中的计划收入：%@"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "الدخل المخطط في السيناريو: %@"
           }
         }
       }
@@ -90835,22 +90904,22 @@
     "Scenario: %@" : {
       "comment" : "Scenario name in a human-readable What If export.",
       "localizations" : {
-        "en" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Scenario: %@"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Сценарий: %@"
+            "value" : "السيناريو: %@"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Szenario: %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scenario: %@"
           }
         },
         "es" : {
@@ -90871,16 +90940,16 @@
             "value" : "Cenário: %@"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сценарий: %@"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "设想：%@"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "السيناريو: %@"
           }
         }
       }
@@ -91214,6 +91283,7 @@
       }
     },
     "Screenshot Setup Failed" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -91260,6 +91330,7 @@
       }
     },
     "Screenshot Validation" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -91306,6 +91377,7 @@
       }
     },
     "Screenshots (compiled)" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -92784,22 +92856,22 @@
     "Select which actual income entry to delete for %@." : {
       "comment" : "Message in the keyboard delete picker. The placeholder is the selected date.",
       "localizations" : {
-        "en" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Select which actual income entry to delete for %@."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Выберите поступление за %@, которое нужно удалить."
+            "value" : "حدِّد قيد الدخل الفعلي الذي تريد حذفه لتاريخ %@."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Wähle aus, welchen tatsächlichen Einkommenseintrag du für %@ löschen möchtest."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Select which actual income entry to delete for %@."
           }
         },
         "es" : {
@@ -92820,16 +92892,16 @@
             "value" : "Selecione a entrada de renda real de %@ que deseja excluir."
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выберите поступление за %@, которое нужно удалить."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "请选择要删除的 %@ 的实际收入记录。"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "حدِّد قيد الدخل الفعلي الذي تريد حذفه لتاريخ %@."
           }
         }
       }
@@ -92837,22 +92909,22 @@
     "Select which income entry to delete." : {
       "comment" : "Message in the keyboard delete picker.",
       "localizations" : {
-        "en" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Select which income entry to delete."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Выберите запись о доходе, которую нужно удалить."
+            "value" : "حدِّد قيد الدخل الذي تريد حذفه."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Wähle aus, welchen Einkommenseintrag du löschen möchtest."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Select which income entry to delete."
           }
         },
         "es" : {
@@ -92873,16 +92945,16 @@
             "value" : "Selecione a entrada de renda que deseja excluir."
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выберите запись о доходе, которую нужно удалить."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "请选择要删除的收入记录。"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "حدِّد قيد الدخل الذي تريد حذفه."
           }
         }
       }
@@ -92890,22 +92962,22 @@
     "Select which planned income entry to delete for %@." : {
       "comment" : "Message in the keyboard delete picker. The placeholder is the selected date.",
       "localizations" : {
-        "en" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Select which planned income entry to delete for %@."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Выберите запись о запланированном доходе за %@, которую нужно удалить."
+            "value" : "حدِّد قيد الدخل المخطط الذي تريد حذفه لتاريخ %@."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Wähle aus, welchen geplanten Einkommenseintrag du für %@ löschen möchtest."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Select which planned income entry to delete for %@."
           }
         },
         "es" : {
@@ -92926,16 +92998,16 @@
             "value" : "Selecione a entrada de renda planejada de %@ que deseja excluir."
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выберите запись о запланированном доходе за %@, которую нужно удалить."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "请选择要删除的 %@ 的计划收入记录。"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "حدِّد قيد الدخل المخطط الذي تريد حذفه لتاريخ %@."
           }
         }
       }
@@ -95146,6 +95218,7 @@
       }
     },
     "Share Startup Log" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -97775,22 +97848,22 @@
     "Split %@ to %@" : {
       "comment" : "Short expense form summary for a reconciliation split or offset. The placeholders are the formatted amount and the user’s reconciliation account name.",
       "localizations" : {
-        "en" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Split %@ to %@"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Разделить %1$@ с %2$@"
+            "value" : "تقسيم %1$@ على %2$@"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ auf %2$@ aufteilen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Split %@ to %@"
           }
         },
         "es" : {
@@ -97811,16 +97884,16 @@
             "value" : "Dividir %1$@ com %2$@"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Разделить %1$@ с %2$@"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "将 %1$@ 拆分到 %2$@"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "تقسيم %1$@ على %2$@"
           }
         }
       }
@@ -99057,6 +99130,7 @@
       }
     },
     "Startup Diagnostics" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -102434,6 +102508,7 @@
       }
     },
     "The five most recent launches are retained in this app’s sandbox. Each log is limited to 1 MB and remains available when Xcode’s console is disconnected." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -105469,22 +105544,22 @@
     "This expense does not repeat." : {
       "comment" : "Helper text for a preset recurrence in its form.",
       "localizations" : {
-        "en" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This expense does not repeat."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Этот расход не повторяется."
+            "value" : "لا يتكرر هذا المصروف."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Diese Ausgabe wiederholt sich nicht."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This expense does not repeat."
           }
         },
         "es" : {
@@ -105505,16 +105580,16 @@
             "value" : "Esta despesa não se repete."
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Этот расход не повторяется."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "此支出不重复。"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "لا يتكرر هذا المصروف."
           }
         }
       }
@@ -110778,6 +110853,7 @@
       }
     },
     "Unknown" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -110918,22 +110994,22 @@
     "Unlock the app to access your budgeting data." : {
       "comment" : "Reason shown in the system authentication prompt when opening the app.",
       "localizations" : {
-        "en" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Unlock the app to access your budgeting data."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Разблокируйте приложение, чтобы открыть данные бюджета."
+            "value" : "ألغِ قفل التطبيق للوصول إلى بيانات ميزانيتك."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Entsperre die App, um auf deine Budgetdaten zuzugreifen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unlock the app to access your budgeting data."
           }
         },
         "es" : {
@@ -110954,16 +111030,16 @@
             "value" : "Desbloqueie o app para acessar os dados do orçamento."
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Разблокируйте приложение, чтобы открыть данные бюджета."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "解锁应用以访问预算数据。"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ألغِ قفل التطبيق للوصول إلى بيانات ميزانيتك."
           }
         }
       }
@@ -113129,6 +113205,7 @@
       }
     },
     "Valid (%@)" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -115242,6 +115319,59 @@
         }
       }
     },
+    "What If? • %@" : {
+      "comment" : "Heading in a human-readable What If export. The placeholder is the workspace name.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ماذا لو؟ • %@"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Was wäre, wenn? • %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What If? • %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Qué pasaría si…? • %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Et si ? • %@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "E se? • %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Что, если? • %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "情景模拟 • %@"
+          }
+        }
+      }
+    },
     "What If? Scenario Planner" : {
       "localizations" : {
         "ar" : {
@@ -115290,59 +115420,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "如果什么？场景规划器"
-          }
-        }
-      }
-    },
-    "What If? • %@" : {
-      "comment" : "Heading in a human-readable What If export. The placeholder is the workspace name.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "What If? • %@"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Что, если? • %@"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Was wäre, wenn? • %@"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "¿Qué pasaría si…? • %@"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Et si ? • %@"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "E se? • %@"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "情景模拟 • %@"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ماذا لو؟ • %@"
           }
         }
       }
@@ -118584,6 +118661,7 @@
       }
     },
     "Widgets" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -120640,59 +120718,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "动物园"
-          }
-        }
-      }
-    },
-    "• %@: Min %@, Max %@, Scenario %@" : {
-      "comment" : "Label or line in the human-readable What If PDF export.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "• %@: Min %@, Max %@, Scenario %@"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "• %@: мин. %@, макс. %@, сценарий %@"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "• %@: Min. %@, Max. %@, Szenario %@"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "• %@: mín. %@, máx. %@, escenario %@"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "• %@ : min. %@, max. %@, scénario %@"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "• %@: mín. %@, máx. %@, cenário %@"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "• %@：最低 %@、最高 %@、情景 %@"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "• %@: الحد الأدنى %@، الحد الأقصى %@، السيناريو %@"
           }
         }
       }

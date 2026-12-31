@@ -100,7 +100,7 @@ struct SettingsReleaseLogsView: View {
                     description: "Russian is now available across the app, widgets, and App Shortcuts."
                 ),
                 ReleaseItem(
-                    systemImage: "equal",
+                    systemImage: "person.2.fill",
                     title: "Reconciliation Balances",
                     description: "Fixed an issue where the account balance could differ from the running balance."
                 )
