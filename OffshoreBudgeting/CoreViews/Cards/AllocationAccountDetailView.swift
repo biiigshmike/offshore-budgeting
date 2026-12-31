@@ -346,7 +346,7 @@ struct AllocationAccountDetailView: View {
             availableCategories: availableCategories,
             filteredLedgerRows: sortMode.sorted(searchedRows),
             accountBalance: CurrencyFormatter.normalizedCurrencyDisplayValue(
-                AllocationLedgerService.balance(for: account)
+                rows.first?.runningBalance ?? 0
             ),
             filteredChargeTotal: CurrencyFormatter.normalizedCurrencyDisplayValue(
                 AllocationLedgerService.chargeActivity(in: searchedRows)

@@ -106,6 +106,92 @@ struct AllocationLedgerServiceTests {
     }
 
     @MainActor
+    @Test func balances_excludeOrphanedChargesAndKeepFutureSettlementsInAllTime() throws {
+        let context = try makeContext()
+        let workspace = Workspace(name: "WS", hexColor: "#3B82F6")
+        let account = AllocationAccount(name: "Shared", workspace: workspace)
+        let start = Self.makeDate(year: 2026, month: 10, day: 18)
+        let end = Self.makeDate(year: 2026, month: 11, day: 1)
+        let future = Self.makeDate(year: 2030, month: 1, day: 1)
+        let variable = VariableExpense(
+            descriptionText: "Dinner",
+            amount: 40,
+            transactionDate: start.addingTimeInterval(-1),
+            workspace: workspace
+        )
+        let planned = PlannedExpense(title: "Rent", plannedAmount: 80, expenseDate: start, workspace: workspace)
+        let orphan = ExpenseAllocation(allocatedAmount: 21.06, workspace: workspace, account: account)
+
+        context.insert(workspace)
+        context.insert(account)
+        context.insert(variable)
+        context.insert(planned)
+        context.insert(orphan)
+        context.insert(ExpenseAllocation(allocatedAmount: 20, workspace: workspace, account: account, expense: variable))
+        context.insert(ExpenseAllocation(allocatedAmount: 50, workspace: workspace, account: account, plannedExpense: planned))
+        context.insert(AllocationSettlement(
+            date: start.addingTimeInterval(1), note: "Payment", amount: -15, workspace: workspace, account: account
+        ))
+        context.insert(AllocationSettlement(
+            date: end.addingTimeInterval(-0.5), note: "Adjustment", amount: 5, workspace: workspace, account: account
+        ))
+        context.insert(AllocationSettlement(
+            date: future, note: "Future payment", amount: -10, workspace: workspace, account: account
+        ))
+        try context.save()
+
+        let rows = AllocationLedgerService.rows(for: account)
+        let period = AllocationLedgerService.periodSummary(in: rows, during: start..<end)
+        let allTime = AllocationLedgerService.periodSummary(in: rows, during: Date.distantPast..<Date.distantFuture)
+
+        #expect(rows.map(\.linkedExpenseID).compactMap { $0 } == [planned.id, variable.id])
+        #expect(rows.map(\.runningBalance) == [50, 60, 55, 70, 20])
+        #expect(!rows.contains { $0.allocationID == orphan.id })
+        #expect(try context.fetch(FetchDescriptor<ExpenseAllocation>()).contains { $0.id == orphan.id })
+        #expect(period.openingBalance == 20)
+        #expect(period.charges == 50)
+        #expect(period.settlements == -10)
+        #expect(period.closingBalance == 60)
+        #expect(allTime.openingBalance == 0)
+        #expect(allTime.charges == 70)
+        #expect(allTime.settlements == -20)
+        #expect(allTime.closingBalance == 50)
+        #expect(AllocationLedgerService.balance(for: account) == rows.first?.runningBalance)
+    }
+
+    @MainActor
+    @Test func expenseDeletion_removesLinkedAllocationsAndKeepsManualSettlements() throws {
+        let context = try makeContext()
+        let workspace = Workspace(name: "WS", hexColor: "#3B82F6")
+        let account = AllocationAccount(name: "Shared", workspace: workspace)
+        let date = Self.makeDate(year: 2026, month: 10, day: 18)
+        let variable = VariableExpense(descriptionText: "Dinner", amount: 40, transactionDate: date, workspace: workspace)
+        let planned = PlannedExpense(title: "Rent", plannedAmount: 80, expenseDate: date, workspace: workspace)
+
+        context.insert(workspace)
+        context.insert(account)
+        context.insert(variable)
+        context.insert(planned)
+        context.insert(ExpenseAllocation(allocatedAmount: 20, workspace: workspace, account: account, expense: variable))
+        context.insert(ExpenseAllocation(allocatedAmount: 50, workspace: workspace, account: account, plannedExpense: planned))
+        context.insert(AllocationSettlement(date: date, note: "Payment", amount: -15, workspace: workspace, account: account))
+        try context.save()
+        #expect(try context.fetchCount(FetchDescriptor<ExpenseAllocation>()) == 2)
+        #expect(AllocationLedgerService.balance(for: account) == 55)
+
+        VariableExpenseDeletionService.delete(variable, modelContext: context)
+        try context.save()
+        #expect(try context.fetchCount(FetchDescriptor<ExpenseAllocation>()) == 1)
+        #expect(AllocationLedgerService.balance(for: account) == 35)
+
+        PlannedExpenseDeletionService.delete(planned, modelContext: context)
+        try context.save()
+        #expect(try context.fetchCount(FetchDescriptor<ExpenseAllocation>()) == 0)
+        #expect(AllocationLedgerService.rows(for: account).map(\.type) == [.settlement])
+        #expect(AllocationLedgerService.balance(for: account) == -15)
+    }
+
+    @MainActor
     @Test func rows_useAscendingIDTiebreakWhenComputingSameDayRunningBalance() throws {
         let context = try makeContext()
         let workspace = Workspace(name: "WS", hexColor: "#3B82F6")

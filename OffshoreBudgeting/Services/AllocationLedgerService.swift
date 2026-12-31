@@ -37,15 +37,7 @@ enum AllocationLedgerService {
     // MARK: - Balance
 
     static func balance(for account: AllocationAccount) -> Double {
-        let chargeTotal = (account.expenseAllocations ?? []).reduce(0) { partial, allocation in
-            partial + max(0, allocation.allocatedAmount)
-        }
-
-        let settlementTotal = (account.settlements ?? []).reduce(0) { partial, settlement in
-            partial + settlement.amount
-        }
-
-        return chargeTotal + settlementTotal
+        rows(for: account).first?.runningBalance ?? 0
     }
 
     static func chargeActivity(in rows: [LedgerRow]) -> Double {
@@ -102,7 +94,7 @@ enum AllocationLedgerService {
                         date: expense.transactionDate,
                         title: expense.descriptionText,
                         subtitle: "\(cardName) • \(categoryName)",
-                        amount: allocation.allocatedAmount,
+                        amount: max(0, allocation.allocatedAmount),
                         runningBalance: 0,
                         settlementID: nil,
                         allocationID: allocation.id,
@@ -121,7 +113,7 @@ enum AllocationLedgerService {
                         date: plannedExpense.expenseDate,
                         title: plannedExpense.title,
                         subtitle: "\(cardName) • \(categoryName)",
-                        amount: allocation.allocatedAmount,
+                        amount: max(0, allocation.allocatedAmount),
                         runningBalance: 0,
                         settlementID: nil,
                         allocationID: allocation.id,
@@ -185,7 +177,7 @@ enum AllocationLedgerService {
             )
         }
 
-        return rowsWithRunningBalance.sorted(by: descendingCompare)
+        return Array(rowsWithRunningBalance.reversed())
     }
 
     // MARK: - Entry
@@ -200,14 +192,6 @@ enum AllocationLedgerService {
         }
 
         return lhs.id < rhs.id
-    }
-
-    private static func descendingCompare(_ lhs: LedgerRow, _ rhs: LedgerRow) -> Bool {
-        if lhs.date != rhs.date {
-            return lhs.date > rhs.date
-        }
-
-        return lhs.id > rhs.id
     }
 
     private static func normalizedEnd(_ date: Date) -> Date {
